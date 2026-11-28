@@ -1814,6 +1814,23 @@
 
     document.addEventListener('DOMContentLoaded', restoreAndVerifySession);
   </script>
-
+<!-- 基礎防右鍵與開發者快捷鍵防護 -->
+  <script>
+    document.addEventListener('contextmenu', function (e) {
+      if (e.target.tagName !== 'INPUT' && e.target.tagName !== 'TEXTAREA') {
+        e.preventDefault();
+      }
+    });
+    document.addEventListener('keydown', function (e) {
+      // 阻擋 F12、Ctrl+U (檢視原始碼)、Ctrl+S (另存網頁)、Ctrl+Shift+I/J/C (開發人員工具)
+      if (
+        e.key === 'F12' ||
+        (e.ctrlKey && ['u', 'U', 's', 'S'].includes(e.key)) ||
+        (e.ctrlKey && e.shiftKey && ['i', 'I', 'j', 'J', 'c', 'C'].includes(e.key))
+      ) {
+        e.preventDefault();
+      }
+    });
+  </script>
 </body>
 </html>
