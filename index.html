@@ -311,7 +311,7 @@
     .preset-btn:hover { background: #eff6ff; }
     .preset-btn.active { background: #1d4ed8; color: #ffffff; border-color: #1e40af; }
 
-    /* 3 組自設尺寸記憶按鈕 */
+    /* 記憶 1 / 記憶 2 / 自訂 尺寸按鈕 */
     .memory-slot-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
     .memory-btn {
       background: #fefce8; border: 1.5px solid #facc15; color: #854d0e;
@@ -325,6 +325,7 @@
     }
 
     .sidebar-input { padding: 6px 8px; border: 1px solid #cbd5e1; border-radius: 5px; font-size: 14px; background: #fff; font-weight: 600; color: #1e293b; }
+    .sidebar-input:disabled { background: #e2e8f0; color: #64748b; cursor: not-allowed; }
     .hex-input { width: 88px; font-family: monospace; font-size: 14px; font-weight: 700; padding: 5px 7px; border: 1px solid #cbd5e1; border-radius: 5px; text-transform: uppercase; }
     .rgb-mini-input { width: 52px; padding: 5px 3px; font-size: 13.5px; font-weight: 700; border: 1px solid #cbd5e1; border-radius: 5px; text-align: center; }
     .form-line { display: flex; align-items: center; justify-content: space-between; gap: 6px; font-size: 14px; font-weight: 600; }
@@ -527,13 +528,16 @@
       <div class="props-panel-body">
         <!-- 工具分頁 1：尺寸與輸出檔名 -->
         <div id="page-basic" class="tool-page active">
-          <!-- 3 組自設記憶區 -->
+          <!-- 記憶 1 / 記憶 2 / 自訂 尺寸區 -->
           <div class="sub-box" style="background:#fffbeb; border-color:#fde68a;">
-            <strong style="color:#92400e;">💾 自設尺寸記憶 (點選切換/自動存)：</strong>
+            <strong style="color:#92400e;">💾 記憶與自訂尺寸：</strong>
             <div id="memorySlotContainer" class="memory-slot-grid"></div>
-            <div class="form-line" style="margin-top:4px;">
-              <span>寬: <input type="number" id="targetWidth" value="750" min="10" class="sidebar-input" style="width:76px;" oninput="handleDimensionInput()"></span>
-              <span>高: <input type="number" id="targetHeight" value="960" min="10" class="sidebar-input" style="width:76px;" oninput="handleDimensionInput()"></span>
+            <div id="customDimInputsRow" class="form-line" style="margin-top:4px; opacity:0.6; transition:opacity 0.2s;">
+              <span>寬: <input type="number" id="targetWidth" value="750" min="10" class="sidebar-input" style="width:76px;" disabled oninput="handleDimensionInput()"></span>
+              <span>高: <input type="number" id="targetHeight" value="960" min="10" class="sidebar-input" style="width:76px;" disabled oninput="handleDimensionInput()"></span>
+            </div>
+            <div id="customDimHint" style="font-size:11.5px; color:#b45309; font-weight:700;">
+              🔒 點選「自訂」才可於上方手動輸入寬高
             </div>
             <div id="mmDimensionNote" style="font-size:12.5px; color:#0369a1; background:#e0f2fe; padding:5px 7px; border-radius:5px; font-weight:700; text-align:center;">
               📏 實體約：63.5 × 81.3 mm (300dpi)
@@ -663,7 +667,7 @@
     <div>地址：830高雄市鳳山區文清街119巷6號1F ｜ 服務專線：0929-361-899 ｜ 信箱：<a href="mailto:tw.myid@gmail.com">tw.myid@gmail.com</a></div>
   </footer>
 
-  <!-- 1. 全域 UI 互動、左側切換右側屬性面板與 3 組尺寸記憶 -->
+  <!-- 1. 全域 UI 互動、左側切換右側屬性面板與 記憶 1 / 記憶 2 / 自訂 尺寸控制 -->
   <script>
     window.savedCustomerColor = localStorage.getItem('qiao_customer_bg_color') || '#FFFFFF';
     const STORAGE_KEY_HEAD_MARGIN = 'qiao_customer_head_top_margin_mm_v1';
@@ -725,43 +729,61 @@
       handleHeadMarginChange();
     }
 
-    /* 3 組自設尺寸記憶槽 */
-    const STORAGE_KEY_SIZE_SLOTS = 'qiao_customer_saved_size_slots_v2';
-    const DEFAULT_SLOTS = [
-      { width: 600, height: 600 },
-      { width: 500, height: 700 },
-      { width: 1000, height: 1000 }
-    ];
+    /* 記憶 1 (750x960)、記憶 2 (400x440)、自訂 (點選才解鎖寬高輸入) */
+    const STORAGE_KEY_CUSTOM_DIM = 'qiao_customer_custom_dim_v3';
 
-    function loadSizeSlots() {
+    function loadCustomDim() {
       try {
-        const raw = localStorage.getItem(STORAGE_KEY_SIZE_SLOTS);
+        const raw = localStorage.getItem(STORAGE_KEY_CUSTOM_DIM);
         if (raw) {
           const parsed = JSON.parse(raw);
-          if (Array.isArray(parsed) && parsed.length === 3) return parsed;
+          if (parsed && parsed.width >= 10 && parsed.height >= 10) return parsed;
         }
       } catch (e) {}
-      return JSON.parse(JSON.stringify(DEFAULT_SLOTS));
+      return { width: 600, height: 600 };
     }
 
-    let sizeMemorySlots = loadSizeSlots();
-    let activeMemorySlotIndex = -1;
-    let activeStandardPresetIndex = 0;
+    let customDim = loadCustomDim();
+    let activeMemorySlotIndex = 0; // 0 = 記憶 1 (750x960), 1 = 記憶 2 (400x440), 2 = 自訂
+    let activeStandardPresetIndex = -1;
 
-    function saveSizeSlots() {
-      try { localStorage.setItem(STORAGE_KEY_SIZE_SLOTS, JSON.stringify(sizeMemorySlots)); } catch (e) {}
+    function saveCustomDim() {
+      try { localStorage.setItem(STORAGE_KEY_CUSTOM_DIM, JSON.stringify(customDim)); } catch (e) {}
+    }
+
+    function setCustomInputsUnlocked(unlocked) {
+      const wInput = document.getElementById('targetWidth');
+      const hInput = document.getElementById('targetHeight');
+      const row = document.getElementById('customDimInputsRow');
+      const hint = document.getElementById('customDimHint');
+      if (wInput) wInput.disabled = !unlocked;
+      if (hInput) hInput.disabled = !unlocked;
+      if (row) row.style.opacity = unlocked ? '1' : '0.6';
+      if (hint) {
+        hint.textContent = unlocked
+          ? '✏️ 已解鎖自訂模式，可直接修改上方寬高（自動記憶）'
+          : '🔒 點選「自訂」才可於上方手動輸入寬高';
+        hint.style.color = unlocked ? '#15803d' : '#b45309';
+      }
     }
 
     function renderMemorySlots() {
       const container = document.getElementById('memorySlotContainer');
       if (!container) return;
       container.innerHTML = '';
-      sizeMemorySlots.forEach((slot, idx) => {
+
+      const items = [
+        { title: '記憶 1', sub: '750×960', tip: '套用固定尺寸 750×960' },
+        { title: '記憶 2', sub: '400×440', tip: '套用固定尺寸 400×440' },
+        { title: '自訂', sub: `${customDim.width}×${customDim.height}`, tip: '點擊解鎖下方寬高輸入框自訂尺寸' }
+      ];
+
+      items.forEach((item, idx) => {
         const btn = document.createElement('button');
         btn.type = 'button';
         btn.className = 'memory-btn' + (activeMemorySlotIndex === idx ? ' active' : '');
-        btn.innerHTML = `記憶 ${idx + 1}<br><span style="font-weight:700;">${slot.width}×${slot.height}</span>`;
-        btn.title = `點擊套用記憶 ${idx + 1} (${slot.width}×${slot.height})，選取後修改下方寬高會自動存入此格`;
+        btn.innerHTML = `${item.title}<br><span style="font-weight:700;">${item.sub}</span>`;
+        btn.title = item.tip;
         btn.onclick = () => selectMemorySlot(idx);
         container.appendChild(btn);
       });
@@ -770,8 +792,20 @@
     function selectMemorySlot(idx) {
       activeMemorySlotIndex = idx;
       activeStandardPresetIndex = -1;
-      const slot = sizeMemorySlots[idx];
-      applyTargetDimensions(slot.width, slot.height, false);
+
+      if (idx === 0) {
+        setCustomInputsUnlocked(false);
+        applyTargetDimensions(750, 960, false);
+      } else if (idx === 1) {
+        setCustomInputsUnlocked(false);
+        applyTargetDimensions(400, 440, false);
+      } else {
+        setCustomInputsUnlocked(true);
+        applyTargetDimensions(customDim.width, customDim.height, false);
+        const wInput = document.getElementById('targetWidth');
+        if (wInput) wInput.focus();
+      }
+
       renderMemorySlots();
       initPresetButtons();
     }
@@ -799,13 +833,14 @@
     }
 
     function handleDimensionInput() {
+      if (activeMemorySlotIndex !== 2) return;
       const w = parseInt(document.getElementById('targetWidth').value, 10) || 10;
       const h = parseInt(document.getElementById('targetHeight').value, 10) || 10;
       updateMmNote(w, h);
 
-      if (activeMemorySlotIndex >= 0 && activeMemorySlotIndex < 3 && w >= 10 && h >= 10) {
-        sizeMemorySlots[activeMemorySlotIndex] = { width: w, height: h };
-        saveSizeSlots();
+      if (w >= 10 && h >= 10) {
+        customDim = { width: w, height: h };
+        saveCustomDim();
         renderMemorySlots();
       }
 
@@ -847,6 +882,7 @@
         btn.onclick = () => {
           activeMemorySlotIndex = -1;
           activeStandardPresetIndex = i;
+          setCustomInputsUnlocked(false);
           renderMemorySlots();
           initPresetButtons();
           applyTargetDimensions(p.width, p.height, !!p.circle);
@@ -899,6 +935,7 @@
     };
 
     document.addEventListener('DOMContentLoaded', () => {
+      setCustomInputsUnlocked(false);
       renderMemorySlots();
       initPresetButtons();
       syncCustomerColor(window.savedCustomerColor);
