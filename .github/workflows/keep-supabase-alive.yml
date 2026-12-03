@@ -4,19 +4,19 @@ on:
   schedule:
     # 每 5 天的台灣時間早上 08:00 自動執行一次 (UTC 00:00)
     - cron: '0 0 */5 * *'
-  # 允許在後台手動點擊測試執行
   workflow_dispatch:
 
 jobs:
   ping-supabase:
     runs-on: ubuntu-latest
     steps:
-      - name: Ping Supabase REST API
+      - name: Ping Supabase RPC
         run: |
           STATUS=$(curl -s -o /dev/null -w "%{http_code}" \
+            -X POST "https://nzglhrmhktpezyoirhiq.supabase.co/rest/v1/rpc/admin_list_customers" \
             -H "apikey: sb_publishable_99rSNfI0rvI94awm19lrnw_Fzg5QGt3" \
-            -H "Authorization: Bearer sb_publishable_99rSNfI0rvI94awm19lrnw_Fzg5QGt3" \
-            "https://nzglhrmhktpezyoirhiq.supabase.co/rest/v1/")
+            -H "Content-Type: application/json" \
+            -d '{"p_admin_secret": "ping_check"}')
           echo "Supabase HTTP Status: $STATUS"
           if [ "$STATUS" -ne 200 ]; then
             echo "Ping failed!"
