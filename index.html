@@ -663,9 +663,54 @@
 
   <!-- 公司頁尾與技術支援資訊 -->
   <footer class="company-footer">
-    <div><strong>版權所有 © 奇奧戰略科技有限公司 All Rights Reserved.</strong> ｜ 統一編號：53890994</div>
+    <div><strong>版權所有 © 奇奧戰略科技有限公司 All Rights Reserved.</strong> ｜ 統一編號：53890994 ｜ <a href="javascript:void(0)" onclick="document.getElementById('privacyModalOverlay').style.display='flex'" style="color:#fde047; font-weight:700;">🔒 個資法與隱私權聲明</a></div>
     <div>地址：830高雄市鳳山區文清街119巷6號1F ｜ 服務專線：0929-361-899 ｜ 信箱：<a href="mailto:tw.myid@gmail.com">tw.myid@gmail.com</a></div>
   </footer>
+
+  <!-- 個人資料保護法告知暨隱私權聲明彈出視窗 -->
+  <div id="privacyModalOverlay" onclick="if(event.target===this) this.style.display='none'" style="display:none; position:fixed; inset:0; background:rgba(15,23,42,0.78); backdrop-filter:blur(4px); z-index:10000; align-items:center; justify-content:center; padding:16px;">
+    <div style="background:#ffffff; color:#1e293b; width:640px; max-width:95vw; max-height:85vh; border-radius:14px; display:flex; flex-direction:column; box-shadow:0 20px 40px rgba(0,0,0,0.45); overflow:hidden;">
+      <div style="padding:15px 20px; background:#0f294a; color:#ffffff; display:flex; justify-content:space-between; align-items:center;">
+        <strong style="font-size:16.5px;">🔒 智剪 AI ‧ 個人資料保護法告知暨隱私權聲明</strong>
+        <button type="button" onclick="document.getElementById('privacyModalOverlay').style.display='none'" style="background:rgba(255,255,255,0.18); border:none; color:#fff; width:30px; height:30px; border-radius:6px; font-size:16px; cursor:pointer; font-weight:700;">✕</button>
+      </div>
+      <div style="padding:20px 22px; overflow-y:auto; font-size:13.5px; line-height:1.7; text-align:left; display:flex; flex-direction:column; gap:12px;">
+        <div>
+          <strong>奇奧戰略科技有限公司</strong>（以下簡稱「本公司」，統一編號：53890994）非常重視您的個人資料與企業資訊安全，謹依中華民國《個人資料保護法》第 8 條第 1 項規定，向您明確告知下列事項：
+        </div>
+        <div>
+          <strong style="color:#1e40af;">一、蒐集之目的</strong><br>
+          1. 企業客戶帳號建立、身分與單一裝置授權驗證（法定特定目的項目：090 消費者、客戶管理與服務、136 資（通）訊與資料庫管理、157 調查、統計與研究分析）。<br>
+          2. 耗材張數額度計算、扣點紀錄核對、續約與技術支援聯繫。
+        </div>
+        <div>
+          <strong style="color:#1e40af;">二、蒐集之個人資料類別</strong><br>
+          1. <strong>識別類（C001）：</strong>企業名稱、統一編號、聯絡人姓名、聯絡電話、電子郵件信箱。<br>
+          2. <strong>系統紀錄類：</strong>帳號登入驗證權杖（Session Token）、額度使用與儲值異動紀錄。<br>
+          <div style="margin-top:6px; padding:9px 12px; background:#f0fdf4; border:1px solid #86efac; border-radius:8px; color:#166534;">
+            <strong>【影像資料零上傳機制】</strong>本系統採用本機端 AI 邊緣運算架構，客戶端所匯入之所有人像照片、去背檔及裁切成品，<strong>僅於使用者本機電腦瀏覽器記憶體中即時運算，關閉或重新整理網頁即自動清除，全程不傳輸、不上傳亦不儲存於本公司雲端資料庫</strong>。
+          </div>
+        </div>
+        <div>
+          <strong style="color:#1e40af;">三、個人資料利用之期間、地區、對象及方式</strong><br>
+          1. <strong>期間：</strong>自開通帳號之日起至合約終止或請求刪除帳號之日止（稅務與交易憑證依相關法令規定保存）。<br>
+          2. <strong>地區：</strong>中華民國境內及本系統雲端資料庫合法託管伺服器所在地。<br>
+          3. <strong>對象及方式：</strong>僅限本公司內部授權人員為履行合約、系統維護及客戶服務之必要範圍內利用，不出售、出租或任意揭露予無關第三方（依法令規定或司法機關合法調閱者除外）。
+        </div>
+        <div>
+          <strong style="color:#1e40af;">四、當事人依《個人資料保護法》第 3 條得行使之權利及方式</strong><br>
+          您就本公司保有之您的個人資料，得隨時請求查詢或閱覽、製給複製本、補充或更正、請求停止蒐集／處理／利用及請求刪除。請洽本公司客服專線 <strong>0929-361-899</strong> 或信箱 <strong>tw.myid@gmail.com</strong>，本公司將於確認身分後依法辦理。
+        </div>
+        <div>
+          <strong style="color:#1e40af;">五、不提供個人資料所致權益之影響</strong><br>
+          您得自由選擇是否提供相關資料，惟若拒絕提供開通帳號及授權驗證所需之必要資訊（如統一編號與聯絡方式），將無法啟用本系統及享有耗材額度服務。
+        </div>
+      </div>
+      <div style="padding:12px 20px; background:#f8fafc; border-top:1px solid #e2e8f0; text-align:right;">
+        <button type="button" onclick="document.getElementById('privacyModalOverlay').style.display='none'" style="background:#1d4ed8; color:#ffffff; border:none; padding:8px 20px; border-radius:7px; font-size:14px; font-weight:700; cursor:pointer;">我已了解並關閉</button>
+      </div>
+    </div>
+  </div>
 
   <!-- 1. 全域 UI 互動、左側切換右側屬性面板與 記憶 1 / 記憶 2 / 自訂 尺寸控制 -->
   <script>
