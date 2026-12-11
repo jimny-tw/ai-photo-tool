@@ -425,8 +425,9 @@
       <input type="password" id="custPwdInput" class="auth-input" placeholder="請輸入專屬登入密碼" onkeydown="if(event.key==='Enter') handleCustomerLogin()">
       <button type="button" id="custLoginBtn" class="auth-submit-btn" onclick="handleCustomerLogin()">登入並開啟工作台</button>
       <div id="custAuthMsg" style="color:#dc2626; font-size:13.5px; font-weight:700; margin-top:10px; min-height:20px;"></div>
-      <div style="margin-top:12px; padding-top:10px; border-top:1px solid #e2e8f0; font-size:12px; color:#64748b;">
-        奇奧戰略科技有限公司 ｜ 額度儲值與客服專線：<strong>0929-361-899</strong>
+      <div style="margin-top:12px; padding-top:10px; border-top:1px solid #e2e8f0; font-size:12px; color:#64748b; line-height:1.6;">
+        奇奧戰略科技有限公司 ｜ 額度儲值與客服專線：<strong>0929-361-899</strong><br>
+        <a href="javascript:void(0)" onclick="openPrivacyModal(false)" style="color:#2563eb; font-weight:700; text-decoration:underline;">🔒 個人資料保護法告知暨隱私權聲明（本機運算不上傳照片）</a>
       </div>
     </div>
   </div>
@@ -663,16 +664,16 @@
 
   <!-- 公司頁尾與技術支援資訊 -->
   <footer class="company-footer">
-    <div><strong>版權所有 © 奇奧戰略科技有限公司 All Rights Reserved.</strong> ｜ 統一編號：53890994 ｜ <a href="javascript:void(0)" onclick="document.getElementById('privacyModalOverlay').style.display='flex'" style="color:#fde047; font-weight:700;">🔒 個資法與隱私權聲明</a></div>
+    <div><strong>版權所有 © 奇奧戰略科技有限公司 All Rights Reserved.</strong> ｜ 統一編號：53890994 ｜ <a href="javascript:void(0)" onclick="openPrivacyModal(false)" style="color:#fde047; font-weight:700;">🔒 個資法與隱私權聲明</a></div>
     <div>地址：830高雄市鳳山區文清街119巷6號1F ｜ 服務專線：0929-361-899 ｜ 信箱：<a href="mailto:tw.myid@gmail.com">tw.myid@gmail.com</a></div>
   </footer>
 
-  <!-- 個人資料保護法告知暨隱私權聲明彈出視窗 -->
-  <div id="privacyModalOverlay" onclick="if(event.target===this) this.style.display='none'" style="display:none; position:fixed; inset:0; background:rgba(15,23,42,0.78); backdrop-filter:blur(4px); z-index:10000; align-items:center; justify-content:center; padding:16px;">
+  <!-- 個人資料保護法告知暨隱私權聲明彈出視窗（首次登入強制確認一次） -->
+  <div id="privacyModalOverlay" style="display:none; position:fixed; inset:0; background:rgba(15,23,42,0.78); backdrop-filter:blur(4px); z-index:10000; align-items:center; justify-content:center; padding:16px;">
     <div style="background:#ffffff; color:#1e293b; width:640px; max-width:95vw; max-height:85vh; border-radius:14px; display:flex; flex-direction:column; box-shadow:0 20px 40px rgba(0,0,0,0.45); overflow:hidden;">
       <div style="padding:15px 20px; background:#0f294a; color:#ffffff; display:flex; justify-content:space-between; align-items:center;">
         <strong style="font-size:16.5px;">🔒 智剪 AI ‧ 個人資料保護法告知暨隱私權聲明</strong>
-        <button type="button" onclick="document.getElementById('privacyModalOverlay').style.display='none'" style="background:rgba(255,255,255,0.18); border:none; color:#fff; width:30px; height:30px; border-radius:6px; font-size:16px; cursor:pointer; font-weight:700;">✕</button>
+        <button type="button" id="privacyCloseXBtn" onclick="document.getElementById('privacyModalOverlay').style.display='none'" style="background:rgba(255,255,255,0.18); border:none; color:#fff; width:30px; height:30px; border-radius:6px; font-size:16px; cursor:pointer; font-weight:700;">✕</button>
       </div>
       <div style="padding:20px 22px; overflow-y:auto; font-size:13.5px; line-height:1.7; text-align:left; display:flex; flex-direction:column; gap:12px;">
         <div>
@@ -707,7 +708,7 @@
         </div>
       </div>
       <div style="padding:12px 20px; background:#f8fafc; border-top:1px solid #e2e8f0; text-align:right;">
-        <button type="button" onclick="document.getElementById('privacyModalOverlay').style.display='none'" style="background:#1d4ed8; color:#ffffff; border:none; padding:8px 20px; border-radius:7px; font-size:14px; font-weight:700; cursor:pointer;">我已了解並關閉</button>
+        <button type="button" onclick="acknowledgePrivacyModal()" style="background:#1d4ed8; color:#ffffff; border:none; padding:9px 22px; border-radius:7px; font-size:14.5px; font-weight:700; cursor:pointer;">✓ 我已閱讀並同意</button>
       </div>
     </div>
   </div>
@@ -717,6 +718,26 @@
     window.savedCustomerColor = localStorage.getItem('qiao_customer_bg_color') || '#FFFFFF';
     const STORAGE_KEY_HEAD_MARGIN = 'qiao_customer_head_top_margin_mm_v1';
     const STORAGE_KEY_FACE_RATIO = 'qiao_customer_face_ratio_pct_v2';
+    const STORAGE_KEY_PRIVACY_ACK = 'qiao_privacy_ack_v1';
+
+    function openPrivacyModal(forceAck = false) {
+      const overlay = document.getElementById('privacyModalOverlay');
+      const closeXBtn = document.getElementById('privacyCloseXBtn');
+      if (closeXBtn) {
+        closeXBtn.style.display = forceAck ? 'none' : 'inline-block';
+      }
+      if (overlay) {
+        overlay.style.display = 'flex';
+      }
+    }
+
+    function acknowledgePrivacyModal() {
+      localStorage.setItem(STORAGE_KEY_PRIVACY_ACK, '1');
+      const closeXBtn = document.getElementById('privacyCloseXBtn');
+      const overlay = document.getElementById('privacyModalOverlay');
+      if (closeXBtn) closeXBtn.style.display = 'inline-block';
+      if (overlay) overlay.style.display = 'none';
+    }
 
     function switchToolPage(pageId, titleText, btnEl) {
       document.getElementById('rightPanelTitle').textContent = titleText;
@@ -789,7 +810,7 @@
     }
 
     let customDim = loadCustomDim();
-    let activeMemorySlotIndex = 0; // 0 = 記憶 1 (750x960), 1 = 記憶 2 (400x440), 2 = 自訂
+    let activeMemorySlotIndex = 0;
     let activeStandardPresetIndex = -1;
 
     function saveCustomDim() {
@@ -1776,6 +1797,10 @@
         localStorage.setItem(AUTH_STORAGE_KEY, JSON.stringify(currentSession));
         updateCreditUI(data.company_name, data.credits, data.expire_at);
         document.getElementById('authGateOverlay').style.display = 'none';
+
+        if (!localStorage.getItem(STORAGE_KEY_PRIVACY_ACK)) {
+          openPrivacyModal(true);
+        }
       } catch (e) {
         msgEl.textContent = '網路連線異常，請檢查網路設定';
       } finally {
@@ -1847,6 +1872,10 @@
           localStorage.setItem(AUTH_STORAGE_KEY, JSON.stringify(currentSession));
           updateCreditUI(data.company_name, data.credits, data.expire_at);
           document.getElementById('authGateOverlay').style.display = 'none';
+
+          if (!localStorage.getItem(STORAGE_KEY_PRIVACY_ACK)) {
+            openPrivacyModal(true);
+          }
         } else {
           handleCustomerLogout(data?.reason || '登入已失效，請重新登入');
         }
@@ -1859,7 +1888,8 @@
 
     document.addEventListener('DOMContentLoaded', restoreAndVerifySession);
   </script>
-<!-- 基礎防右鍵與開發者快捷鍵防護 -->
+
+  <!-- 基礎防右鍵與開發者快捷鍵防護 -->
   <script>
     document.addEventListener('contextmenu', function (e) {
       if (e.target.tagName !== 'INPUT' && e.target.tagName !== 'TEXTAREA') {
@@ -1867,7 +1897,6 @@
       }
     });
     document.addEventListener('keydown', function (e) {
-      // 阻擋 F12、Ctrl+U (檢視原始碼)、Ctrl+S (另存網頁)、Ctrl+Shift+I/J/C (開發人員工具)
       if (
         e.key === 'F12' ||
         (e.ctrlKey && ['u', 'U', 's', 'S'].includes(e.key)) ||
