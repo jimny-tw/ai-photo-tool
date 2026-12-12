@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="robots" content="noindex, nofollow">
-  <title>奇奧戰略科技 · 大卡同業專屬線上自助估價系統</title>
+  <title>奇奧戰略科技 · 大卡同業專屬線上自助估價系統 v1.0</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; }
     body { background: #f1f5f9; color: #0f172a; line-height: 1.55; }
@@ -40,7 +40,11 @@
       background: #0f172a; color: #fff; padding: 14px 20px; border-radius: 12px; margin-bottom: 10px;
       display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;
     }
-    .topbar-title { font-size: 1.15rem; font-weight: 900; display: flex; align-items: center; gap: 8px; }
+    .topbar-title { font-size: 1.15rem; font-weight: 900; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .version-tag {
+      background: #334155; color: #e2e8f0; border: 1px solid #64748b;
+      font-size: 0.75rem; font-weight: 800; padding: 2px 8px; border-radius: 12px; font-family: monospace;
+    }
     .peer-pill { background: #1e293b; border: 1px solid #38bdf8; color: #7dd3fc; padding: 4px 12px; border-radius: 20px; font-size: 0.85rem; font-weight: 700; }
     .vip-pill { background: #14532d; border: 1px solid #4ade80; color: #86efac; padding: 4px 12px; border-radius: 20px; font-size: 0.85rem; font-weight: 900; }
 
@@ -160,7 +164,7 @@
 
 <div id="login-screen">
   <div class="login-card">
-    <div class="login-badge">CHIAO B2B PORTAL · 統一編號實名驗證</div>
+    <div class="login-badge" id="login-version-badge">CHIAO B2B PORTAL · 統一編號實名驗證 · v1.0</div>
     <h1>大卡同業自助線上估價系統</h1>
     <p>請輸入已向奇奧開通之「8 碼公司統一編號」登入</p>
     <input type="text" id="taxid-input" class="login-input" maxlength="8" inputmode="numeric" placeholder="輸入 8 碼統一編號" onkeydown="if(event.key==='Enter') handlePeerLogin()">
@@ -172,7 +176,10 @@
 
 <div class="container" id="app-main" style="display:none;">
   <div class="topbar">
-    <div class="topbar-title">⚡ 奇奧戰略科技 · 大卡同業快速估價平台</div>
+    <div class="topbar-title">
+      <span>⚡ 奇奧戰略科技 · 大卡同業快速估價平台</span>
+      <span class="version-tag" id="topbar-version-tag">v1.0</span>
+    </div>
     <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
       <span class="vip-pill" id="vip-discount-badge" style="display:none;">🌟 專屬 7 折 VIP</span>
       <span class="peer-pill" id="peer-company-badge">🔒 已鎖定統編</span>
@@ -483,6 +490,7 @@
 </div>
 
 <script>
+  const APP_VERSION = "v1.0";
   const GAS_API_URL = "https://script.google.com/macros/s/AKfycbzh3EjwKPqPavG1ABPyEnALHUbY_J2_goY-DUoBo63w2rG0xKI848Bs_d_vln3q9D6Irw/exec";
 
   // 價目表已清空，完全由 Google 試算表後端驗證登入後動態載入，避免前端原始碼外洩底價
@@ -506,6 +514,13 @@
   let deliveryMode = "";
   let lockedPeerSession = null;
   let lastQuoteResult = {};
+
+  (function initVersionDisplay() {
+    const loginBadge = document.getElementById("login-version-badge");
+    if (loginBadge) loginBadge.innerText = `CHIAO B2B PORTAL · 統一編號實名驗證 · ${APP_VERSION}`;
+    const topTag = document.getElementById("topbar-version-tag");
+    if (topTag) topTag.innerText = APP_VERSION;
+  })();
 
   function isThinArtCard(matName) {
     const clean = (matName || "").replace(/\s+/g, "").replace(/．/g, ".");
@@ -545,7 +560,7 @@
     try {
       const res = await fetch(GAS_API_URL, {
         method: "POST",
-        body: JSON.stringify({ action: "login", taxId: taxId })
+        body: JSON.stringify({ action: "login", taxId: taxId, appVersion: APP_VERSION })
       });
       const data = await res.json();
       if (data.status === "ok") {
@@ -1107,6 +1122,7 @@
     const combinedNote = `${tags.join(" ")} ${noteRaw}`.trim();
 
     lastQuoteResult = {
+      appVersion: APP_VERSION,
       peerTaxId: lockedPeerSession ? lockedPeerSession.taxId : document.getElementById("peer-taxid").value.trim(),
       peerCompany: lockedPeerSession ? lockedPeerSession.company : document.getElementById("peer-company").value.trim(),
       discountRate: discountRate,
@@ -1199,8 +1215,8 @@
       if (data.status === "ok") {
         statusBox.style.color = "#15803d";
         statusBox.innerText = data.clientSent
-          ? `✅ 初估單已送出（單號：${data.quoteId}）！已同步寄出存查信至奇奧與您的信箱 (${q.peerEmail})。`
-          : `✅ 初估單已送出（單號：${data.quoteId}）！奇奧已收到通知（因未填寫收件信箱，未寄出客戶副本）。`;
+          ? `✅ 初估單已送出（單號：${data.quoteId}｜系統 ${APP_VERSION}）！已同步寄出存查信至奇奧與您的信箱 (${q.peerEmail})。`
+          : `✅ 初估單已送出（單號：${data.quoteId}｜系統 ${APP_VERSION}）！奇奧已收到通知（因未填寫收件信箱，未寄出客戶副本）。`;
       } else {
         statusBox.style.color = "#dc2626";
         statusBox.innerText = "❌ 送出失敗：" + (data.message || "未知錯誤");
@@ -1240,7 +1256,7 @@ VIP 專屬 ${zheLabel} 折優惠折讓：- NT$ ${q.discountAmount.toLocaleString
       : "\n⏱️【標準交期】稿件確認後 3～7 個工作天（若特殊急件交期請告知我司另外報價）。";
 
     const txt =
-`📋【奇奧大卡同業線上初估報價（非正式報價）】
+`📋【奇奧大卡同業線上初估報價（非正式報價 · ${APP_VERSION}）】
 統一編號：${q.peerTaxId}
 同業公司：${q.peerCompany} (${q.peerContact || "窗口"})
 案件名稱：${q.projectName || "大卡印製"}
@@ -1262,7 +1278,7 @@ ${priceBlock}
 📌【重要聲明】此次線上估價僅為初估報價（非正式報價），若確認下單並傳送檔案後，我司將重新依原線上報價為基礎進行報價增減。`;
 
     navigator.clipboard.writeText(txt).then(() => {
-      alert("✅ 已複製初估報價明細！可直接貼上 LINE 傳送。");
+      alert(`✅ 已複製初估報價明細（${APP_VERSION}）！可直接貼上 LINE 傳送。`);
     });
   }
 </script>
