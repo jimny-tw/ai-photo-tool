@@ -501,8 +501,9 @@
   let lockedPeerSession = null;
   let lastQuoteResult = {};
 
-  function isThinArtCard(matName) {
-    return (matName || "").replace(/\s+/g, "").includes("銅西紙卡(0.3mm)");
+  ffunction isThinArtCard(matName) {
+    const clean = (matName || "").replace(/\s+/g, "");
+    return clean.includes("銅西紙卡") && clean.includes("0.3mm");
   }
 
   async function handlePeerLogin() {
