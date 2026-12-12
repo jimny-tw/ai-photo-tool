@@ -824,5 +824,34 @@ ${priceBlock}
     });
   }
 </script>
+
+<script>
+  // 1. 禁止滑鼠右鍵選單
+  document.addEventListener("contextmenu", function(e) {
+    e.preventDefault();
+  });
+
+  // 2. 禁止文字反白選取（保留輸入框可正常打字與選取）
+  document.addEventListener("selectstart", function(e) {
+    if (e.target.tagName !== "INPUT" && e.target.tagName !== "TEXTAREA") {
+      e.preventDefault();
+    }
+  });
+
+  // 3. 禁止 F12、Ctrl+U (檢視原始碼)、Ctrl+S (另存網頁)、開發者工具快捷鍵
+  document.addEventListener("keydown", function(e) {
+    const key = e.key.toUpperCase();
+    if (
+      e.key === "F12" ||
+      (e.ctrlKey && e.shiftKey && ["I", "J", "C"].includes(key)) ||
+      (e.ctrlKey && ["U", "S"].includes(key)) ||
+      (e.metaKey && e.altKey && ["I", "J", "C"].includes(key)) ||
+      (e.metaKey && ["U", "S"].includes(key))
+    ) {
+      e.preventDefault();
+      return false;
+    }
+  });
+</script>
 </body>
 </html>
