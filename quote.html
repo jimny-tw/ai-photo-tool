@@ -121,6 +121,11 @@
       margin-bottom: 12px; font-size: 0.85rem; font-weight: 800; display: flex; align-items: center; gap: 7px;
     }
 
+    .express-notice-box {
+      background: #fef2f2; border: 1.5px solid #dc2626; color: #991b1b; border-radius: 7px; padding: 8px 11px;
+      margin-top: 7px; font-size: 0.82rem; font-weight: 800; line-height: 1.45;
+    }
+
     .red-alert-banner {
       background: #dc2626; color: #ffffff; border-radius: 8px; padding: 10px 13px; margin-top: 10px;
       font-size: 0.9rem; font-weight: 900; display: flex; align-items: center; gap: 8px;
@@ -307,7 +312,7 @@
       </div>
 
       <div class="card">
-        <div class="step-title">⚙️ 6. 表面處理（必選）、打孔加工、邊角與配送點數</div>
+        <div class="step-title">⚙️ 6. 表面處理（必選）、打孔加工、邊角與寄送方式</div>
 
         <div id="material-lock-notice" class="material-lock-banner" style="display:none;">
           <span>🔒</span>
@@ -348,8 +353,19 @@
             </select>
           </div>
           <div class="field-group">
-            <label class="field-label">寄送點數（基本費含 1 點）：</label>
+            <label class="field-label">寄送點數（滿 $3,500 免運 1 點）：</label>
             <input type="number" id="inp-ship-points" min="1" value="1" oninput="recalcAll()">
+          </div>
+        </div>
+
+        <div class="field-group">
+          <label class="field-label">寄送方式（交易金額未滿 NT$ 3,500 收取運費 NT$ 120）：</label>
+          <select id="sel-ship-method" onchange="recalcAll()">
+            <option value="standard" selected>一般貨運 / 宅配（滿 $3,500 免運；未滿 $3,500 收取運費 $120）</option>
+            <option value="express">🚚 改寄國內快捷（額外費用會在正式下單時提列在正式報價單上）</option>
+          </select>
+          <div id="express-ship-notice" class="express-notice-box" style="display:none;">
+            🚨 <b>國內快捷提醒：</b>選擇改寄國內快捷，額外快捷運費將於正式下單確認重量／材積與收件地區後，提列在正式報價單上。
           </div>
         </div>
 
@@ -404,7 +420,7 @@
         <div class="sum-row"><span>超出版數加費 (第4版起)</span><span id="val-extra-layout">NT$ 0</span></div>
         <div class="sum-row"><span>變數套印 / 檔案處理費</span><span id="val-var-pos">NT$ 0</span></div>
         <div class="sum-row"><span>表面處理 / 打孔 / 圓角</span><span id="val-process-fee" style="color:#dc2626; font-weight:800;">請先選霧膜/亮面</span></div>
-        <div class="sum-row"><span>多點寄送額外運費</span><span id="val-ship-fee">NT$ 0</span></div>
+        <div class="sum-row"><span>運費 (<span id="lbl-ship-detail">未滿$3,500收$120</span>)</span><span id="val-ship-fee">NT$ 0</span></div>
         <div class="sum-row"><span>交期排程條件</span><span id="val-delivery-status" style="color:#0f766e; font-weight:800;">定稿後 3～7 工作天</span></div>
 
         <div class="sum-divider"></div>
@@ -432,6 +448,9 @@
           <div class="avg-unit-tag" id="val-avg-unit">請先完成第 6 步「表面處理」必選項目後顯示單價</div>
           <div id="summary-caveat-note" style="margin-top:6px; font-size:0.78rem; font-weight:900; color:#dc2626; background:#fee2e2; padding:4px 6px; border-radius:4px;">
             ⚠️ 有可能會有多版面多變數檔案處理費，需看到檔案才能做最後報價
+          </div>
+          <div id="summary-express-note" style="display:none; margin-top:5px; font-size:0.78rem; font-weight:900; color:#991b1b; background:#fee2e2; border:1px solid #f87171; padding:4px 6px; border-radius:4px;">
+            🚚 改寄國內快捷：額外費用會在正式下單時提列在正式報價單上
           </div>
           <div id="summary-urgent-note" style="display:none; margin-top:5px; font-size:0.78rem; font-weight:900; color:#ffffff; background:#dc2626; padding:4px 6px; border-radius:4px;">
             🚨 特殊急件交期：標準為稿件確認後 3～7 個工作天，急件請告知我司另外報價
@@ -492,7 +511,9 @@
     TWO_HOLE_UNIT_FEE: 1,
     ROUND_CORNER_UNIT_FEE: 0,
     GLOSSY_SURFACE_UNIT_FEE: 0,
-    EXTRA_SHIP_POINT_FEE: 100
+    EXTRA_SHIP_POINT_FEE: 100,
+    MIN_FREE_SHIP_AMOUNT: 3500,
+    UNDER_MIN_SHIP_FEE: 120
   };
 
   let varOwnerMode = "chiao";
@@ -706,6 +727,17 @@
     const holeSpec = isLockedThin ? "不打孔" : document.getElementById("sel-hole").value;
     const cornerSpec = isLockedThin ? "直角（不導圓角）" : document.getElementById("sel-corner").value;
     const shipPoints = Math.max(1, parseInt(document.getElementById("inp-ship-points").value) || 1);
+    const shipMethod = document.getElementById("sel-ship-method").value;
+
+    const expressNotice = document.getElementById("express-ship-notice");
+    const sumExpressNote = document.getElementById("summary-express-note");
+    if (shipMethod === "express") {
+      if (expressNotice) expressNotice.style.display = "block";
+      if (sumExpressNote) sumExpressNote.style.display = "block";
+    } else {
+      if (expressNotice) expressNotice.style.display = "none";
+      if (sumExpressNote) sumExpressNote.style.display = "none";
+    }
 
     const item = PRICE_MATRIX.find(x => x.material === mat && x.size === size);
     let baseTierPrice = 0;
@@ -752,14 +784,23 @@
     const surfaceFee = (!isLockedThin && surfaceSpec === "亮面") ? (qty * CFG.GLOSSY_SURFACE_UNIT_FEE) : 0;
     const processFee = Math.round(holeFee + cornerFee + surfaceFee);
 
-    const shipFee = Math.max(0, shipPoints - 1) * CFG.EXTRA_SHIP_POINT_FEE;
-    const rawSubtotal = cardCost + appliedBaseFee + extraLayoutFee + diffVarFee + processFee + shipFee;
-
     const discountRate = (lockedPeerSession && typeof lockedPeerSession.discount === "number") ? lockedPeerSession.discount : 1.0;
     const hasDiscount = discountRate < 1;
     const zheLabel = Math.round(discountRate * 100) / 10;
 
-    const finalSubtotal = hasDiscount ? Math.round(rawSubtotal * discountRate) : rawSubtotal;
+    // 1. 先計算不含運費的製作項目小計（用來判斷交易金額是否滿 3,500 元）
+    const prodRawSubtotal = cardCost + appliedBaseFee + extraLayoutFee + diffVarFee + processFee;
+    const prodNetAmount = hasDiscount ? Math.round(prodRawSubtotal * discountRate) : prodRawSubtotal;
+
+    // 2. 運費計算：交易金額未滿 3,500 元收取基本運費 120 元；多點寄送每多 1 點加收 100 元
+    const minFreeThreshold = CFG.MIN_FREE_SHIP_AMOUNT || 3500;
+    const underMinShipFee = (prodNetAmount < minFreeThreshold) ? (CFG.UNDER_MIN_SHIP_FEE || 120) : 0;
+    const extraPointShipFee = Math.max(0, shipPoints - 1) * (CFG.EXTRA_SHIP_POINT_FEE || 100);
+    const totalShipFee = underMinShipFee + extraPointShipFee;
+
+    // 3. 含運費之未稅總計與折扣折讓
+    const rawSubtotal = prodRawSubtotal + totalShipFee;
+    const finalSubtotal = prodNetAmount + totalShipFee;
     const discountAmount = rawSubtotal - finalSubtotal;
 
     const tax = Math.round(finalSubtotal * 0.05);
@@ -804,7 +845,23 @@
     document.getElementById("lbl-base-tier").innerText = baseTierLabel;
     document.getElementById("val-base-fee").innerText = `NT$ ${appliedBaseFee.toLocaleString()}`;
     document.getElementById("val-extra-layout").innerText = `NT$ ${extraLayoutFee.toLocaleString()}`;
-    document.getElementById("val-ship-fee").innerText = `NT$ ${shipFee.toLocaleString()}`;
+
+    const lblShipDetail = document.getElementById("lbl-ship-detail");
+    const valShipFee = document.getElementById("val-ship-fee");
+    let shipDetailText = "";
+    if (underMinShipFee > 0 && extraPointShipFee > 0) {
+      shipDetailText = `未滿$${minFreeThreshold.toLocaleString()}收$${underMinShipFee}+多點$${extraPointShipFee}`;
+    } else if (underMinShipFee > 0) {
+      shipDetailText = `未滿$${minFreeThreshold.toLocaleString()}收$${underMinShipFee}`;
+    } else if (extraPointShipFee > 0) {
+      shipDetailText = `滿額免運1點+多點$${extraPointShipFee}`;
+    } else {
+      shipDetailText = `滿$${minFreeThreshold.toLocaleString()}免運`;
+    }
+    lblShipDetail.innerText = shipDetailText;
+    valShipFee.innerHTML = shipMethod === "express"
+      ? `NT$ ${totalShipFee.toLocaleString()} <span style="font-size:0.75rem; color:#dc2626; font-weight:800;">(+快捷另計)</span>`
+      : `NT$ ${totalShipFee.toLocaleString()}`;
 
     const procEl = document.getElementById("val-process-fee");
     const grandBox = document.getElementById("grand-box-container");
@@ -872,10 +929,16 @@
       btnCopy.innerText = "📋 複製初估明細貼至 LINE";
     }
 
+    const shipMethodLabel = (shipMethod === "express")
+      ? "改寄國內快捷（額外費用會在正式下單時提列在正式報價單上）"
+      : `一般貨運/宅配（${shipDetailText}）`;
+
     const noteRaw = document.getElementById("inp-note").value.trim();
-    const combinedNote = deliveryMode === "urgent"
-      ? `[🚨特殊急件交期-需另外報價] ${noteRaw}`
-      : `[標準工作天:定稿後3~7工作天] ${noteRaw}`;
+    const tags = [];
+    if (deliveryMode === "urgent") tags.push("[🚨特殊急件交期-需另外報價]");
+    else tags.push("[標準工作天:定稿後3~7工作天]");
+    if (shipMethod === "express") tags.push("[🚚改寄國內快捷-正式下單提列額外費用]");
+    const combinedNote = `${tags.join(" ")} ${noteRaw}`.trim();
 
     lastQuoteResult = {
       peerTaxId: lockedPeerSession ? lockedPeerSession.taxId : document.getElementById("peer-taxid").value.trim(),
@@ -898,6 +961,9 @@
       holeSpec: holeSpec,
       cornerSpec: cornerSpec,
       shipPoints: shipPoints,
+      shipMethod: shipMethod,
+      shipMethodLabel: shipMethodLabel,
+      totalShipFee: totalShipFee,
       deliveryMode: deliveryMode,
       deliveryLabel: deliveryLabel,
       unitAvgPrice: unitAvgPrice,
@@ -906,7 +972,7 @@
       subtotal: finalSubtotal,
       tax: tax,
       grandTotal: grandTotal,
-      note: combinedNote.trim()
+      note: combinedNote
     };
   }
 
@@ -1002,6 +1068,10 @@ VIP 專屬 ${zheLabel} 折優惠折讓：- NT$ ${q.discountAmount.toLocaleString
       ? "\n🚨【檔案處理提醒】客戶自行完成變數：可能會另外額外收取處理費，需看到檔案才能最終報價（請勿拼大版，須提供單張含四邊2mm出血之多頁PDF）。"
       : "\n🚨【檔案處理提醒】替客戶套印變數：有可能會有多版面／多變數的檔案處理費，一樣需看到檔案才能做最後報價。";
 
+    const expressLine = (q.shipMethod === "express")
+      ? "\n🚚【國內快捷運費提醒】本案指定「改寄國內快捷」，額外費用會在正式下單時提列在正式報價單上。"
+      : "";
+
     const urgentLine = (q.deliveryMode === "urgent")
       ? "\n🚨【交期與急件提醒】標準工作天為「稿件確認後 3～7 個工作天」；本案為特殊急件交期，已告知需由貴司確認排程並另外報價。"
       : "\n⏱️【標準交期】稿件確認後 3～7 個工作天（若特殊急件交期請告知我司另外報價）。";
@@ -1017,14 +1087,14 @@ VIP 專屬 ${zheLabel} 折優惠折讓：- NT$ ${q.discountAmount.toLocaleString
 3. 數量：${q.qty.toLocaleString()} 張 (牌價單張 $${q.baseTierPrice} / 級距基本費 $${q.appliedBaseFee.toLocaleString()})
 4. 底稿版數：共 ${q.layoutCount} 版
 5. 變數處理：${q.varPosLabel}
-6. 後加工：表面【${q.surfaceSpec}】｜${q.holeSpec}｜${q.cornerSpec}｜寄送 ${q.shipPoints} 點
+6. 後加工與寄送：表面【${q.surfaceSpec}】｜${q.holeSpec}｜${q.cornerSpec}｜寄送 ${q.shipPoints} 點（運費 NT$ ${q.totalShipFee.toLocaleString()} / ${q.shipMethodLabel}）
 7. 交期條件：${q.deliveryLabel}
 ────────────────
 ${priceBlock}
 營業稅(5%)：NT$ ${q.tax.toLocaleString()}
 含稅初估總金額：NT$ ${q.grandTotal.toLocaleString()}
 均攤未稅單價：NT$ ${q.unitAvgPrice} / 張
-備註：${q.note || "無"}${caveatLine}${urgentLine}
+備註：${q.note || "無"}${caveatLine}${expressLine}${urgentLine}
 ────────────────
 📌【重要聲明】此次線上估價僅為初估報價（非正式報價），若確認下單並傳送檔案後，我司將重新依原線上報價為基礎進行報價增減。`;
 
