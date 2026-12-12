@@ -116,9 +116,15 @@
     .btn-submit:disabled { opacity: 0.65; cursor: not-allowed; background: #94a3b8; }
     .btn-copy {
       width: 100%; padding: 10px; background: #1e3a8a; color: #fff; border: none; border-radius: 8px;
-      font-size: 0.92rem; font-weight: 800; cursor: pointer;
+      font-size: 0.92rem; font-weight: 800; cursor: pointer; margin-bottom: 8px;
     }
     .btn-copy:disabled { opacity: 0.65; cursor: not-allowed; background: #94a3b8; }
+    .btn-reset {
+      width: 100%; padding: 9px; background: #f8fafc; color: #334155; border: 1.5px solid #94a3b8; border-radius: 8px;
+      font-size: 0.88rem; font-weight: 800; cursor: pointer; transition: all 0.15s;
+    }
+    .btn-reset:hover { background: #e2e8f0; color: #0f172a; }
+
     .tier-hint-bar { background: #f0fdf4; border: 1px solid #86efac; border-radius: 6px; padding: 7px 10px; font-size: 0.8rem; color: #166534; margin-top: 6px; line-height: 1.5; }
     .tier-hint-bar.unselected-hint { background: #fef2f2; border-color: #fca5a5; color: #b91c1c; font-weight: 800; }
     .sub-box { background: #f8fafc; border: 1.5px dashed #93c5fd; border-radius: 8px; padding: 10px 12px; margin-top: 10px; }
@@ -176,7 +182,7 @@
 
   <div class="global-notice-bar">
     <span style="font-size:1.25rem;">📢</span>
-    <span>【報價性質提醒】此次線上估價僅為「初估報價」，非正式報價單；為確保規格無誤，所有紅色框線項目均須親手點選確認後才會顯示報價金額。</span>
+    <span>【報價性質提醒】此次線上估價僅為「初估報價」，非正式報價單；紅色框線項目均須親手點選確認後才會顯示報價金額。</span>
   </div>
 
   <div class="grid-main">
@@ -213,7 +219,7 @@
         </div>
       </div>
 
-      <div class="card">
+      <div class="card" id="step-1-card">
         <div class="step-title">📐 1. 材質（必選）＋ 2. 尺寸（必選）＋ 3. 數量</div>
         <div style="display:grid; grid-template-columns: 1fr 1fr; gap:10px;">
           <div class="field-group">
@@ -321,7 +327,7 @@
       </div>
 
       <div class="card">
-        <div class="step-title">⚙️ 6. 表面處理、邊角處理、打孔加工與寄送方式（皆為必選）</div>
+        <div class="step-title">⚙️ 6. 表面處理（必選）、邊角、打孔加工與寄送方式</div>
 
         <div id="material-lock-notice" class="material-lock-banner" style="display:none;">
           <span>🔒</span>
@@ -339,10 +345,9 @@
             </select>
           </div>
           <div class="field-group">
-            <label class="field-label unselected-label" id="lbl-corner-title">邊角處理（必選・圓角 / 直角）*：</label>
-            <select id="sel-corner" class="required-unselected" onchange="onCornerChange()">
-              <option value="" selected disabled>-- 請務必選擇圓角或直角 --</option>
-              <option value="四邊導圓角">四邊導圓角</option>
+            <label class="field-label" id="lbl-corner-title">邊角處理（預設導圓角）：</label>
+            <select id="sel-corner" onchange="recalcAll()">
+              <option value="四邊導圓角" selected>四邊導圓角（預設）</option>
               <option value="直角（不導圓角）">直角（不導圓角）</option>
             </select>
           </div>
@@ -350,10 +355,9 @@
 
         <div style="display:grid; grid-template-columns: 1.4fr 1fr; gap:10px;">
           <div class="field-group">
-            <label class="field-label unselected-label" id="lbl-hole-title">打孔規格（必選・1孔不加價 / 2孔 +NT$1/張）*：</label>
-            <select id="sel-hole" class="required-unselected" onchange="onHoleChange()">
-              <option value="" selected disabled>-- 請務必選擇是否打孔及孔型 --</option>
-              <option value="不打孔">不打孔 (NT$ 0)</option>
+            <label class="field-label" id="lbl-hole-title">打孔規格（預設不打孔；2孔 +NT$1/張）：</label>
+            <select id="sel-hole" onchange="recalcAll()">
+              <option value="不打孔" selected>不打孔 (NT$ 0)</option>
               <option value="1孔 - 橫孔 (4×15mm長條孔)">1孔 - 橫孔 / 4×15mm長條孔 (不加價)</option>
               <option value="1孔 - 圓孔">1孔 - 圓孔 (不加價)</option>
               <option value="2孔 - 橫孔 (4×15mm長條孔)">2孔 - 橫孔 / 4×15mm長條孔 (+NT$ 1 / 張)</option>
@@ -367,10 +371,9 @@
         </div>
 
         <div class="field-group">
-          <label class="field-label unselected-label" id="lbl-ship-method-title">寄送方式（必選・未滿 NT$ 3,500 收取運費 NT$ 120）*：</label>
-          <select id="sel-ship-method" class="required-unselected" onchange="onShipMethodChange()">
-            <option value="" selected disabled>-- 請務必選擇一般貨運或改寄國內快捷 --</option>
-            <option value="standard">一般貨運 / 宅配（滿 $3,500 免運；未滿 $3,500 收取運費 $120）</option>
+          <label class="field-label">寄送方式（交易金額未滿 NT$ 3,500 收取運費 NT$ 120）：</label>
+          <select id="sel-ship-method" onchange="recalcAll()">
+            <option value="standard" selected>一般貨運 / 宅配（滿 $3,500 免運；未滿 $3,500 收取運費 $120）</option>
             <option value="express">🚚 改寄國內快捷（額外費用會在正式下單時提列在正式報價單上）</option>
           </select>
           <div id="express-ship-notice" class="express-notice-box" style="display:none;">
@@ -428,8 +431,8 @@
         <div class="sum-row"><span>級距基本費 (<span id="lbl-base-tier">待選</span>)</span><span id="val-base-fee" style="color:#dc2626; font-weight:800;">待點選</span></div>
         <div class="sum-row"><span>超出版數加費 (第4版起)</span><span id="val-extra-layout">NT$ 0</span></div>
         <div class="sum-row"><span>變數套印 / 檔案處理費</span><span id="val-var-pos" style="color:#dc2626; font-weight:800;">待點選</span></div>
-        <div class="sum-row"><span>表面處理 / 打孔 / 圓角</span><span id="val-process-fee" style="color:#dc2626; font-weight:800;">待點選</span></div>
-        <div class="sum-row"><span>運費 (<span id="lbl-ship-detail">待選寄送方式</span>)</span><span id="val-ship-fee" style="color:#dc2626; font-weight:800;">待點選</span></div>
+        <div class="sum-row"><span>表面處理 / 打孔 / 圓角</span><span id="val-process-fee" style="color:#dc2626; font-weight:800;">待選表面處理</span></div>
+        <div class="sum-row"><span>運費 (<span id="lbl-ship-detail">未滿$3,500收$120</span>)</span><span id="val-ship-fee">NT$ 0</span></div>
         <div class="sum-row"><span>交期排程條件</span><span id="val-delivery-status" style="color:#dc2626; font-weight:800;">待點選交期</span></div>
 
         <div class="sum-divider"></div>
@@ -472,6 +475,7 @@
 
         <button type="button" class="btn-submit" id="btn-send-quote" disabled onclick="submitQuoteToChiao()">🔒 請先完成所有紅色框線必選項目</button>
         <button type="button" class="btn-copy" id="btn-copy-quote" disabled onclick="copyLineQuote()">🔒 請先完成所有紅色框線必選項目</button>
+        <button type="button" class="btn-reset" onclick="resetForNewQuote()">🔄 再估一筆（保留聯絡資料・重設規格）</button>
         <div id="submit-status-box" style="margin-top:10px; font-size:0.85rem; font-weight:700; text-align:center;"></div>
       </div>
     </div>
@@ -481,36 +485,8 @@
 <script>
   const GAS_API_URL = "https://script.google.com/macros/s/AKfycbzh3EjwKPqPavG1ABPyEnALHUbY_J2_goY-DUoBo63w2rG0xKI848Bs_d_vln3q9D6Irw/exec";
 
-  let PRICE_MATRIX = [
-    { material: "PP合成卡 (0.94mm)", size: "10 × 14 cm", baseFees: [{ minQty: 1, fee: 1700 }, { minQty: 301, fee: 1500 }, { minQty: 601, fee: 850 }], tiers: [{ minQty: 1, price: 35 }, { minQty: 101, price: 33 }, { minQty: 301, price: 30 }, { minQty: 601, price: 28 }] },
-    { material: "PP合成卡 (0.94mm)", size: "10 × 15 cm", baseFees: [{ minQty: 1, fee: 1700 }, { minQty: 301, fee: 1500 }, { minQty: 601, fee: 850 }], tiers: [{ minQty: 1, price: 35 }, { minQty: 101, price: 33 }, { minQty: 301, price: 30 }, { minQty: 601, price: 28 }] },
-    { material: "PP合成卡 (0.94mm)", size: "8 × 11 cm",  baseFees: [{ minQty: 1, fee: 1600 }, { minQty: 301, fee: 1400 }, { minQty: 601, fee: 800 }], tiers: [{ minQty: 1, price: 32 }, { minQty: 101, price: 30 }, { minQty: 301, price: 28 }, { minQty: 601, price: 26 }] },
-    { material: "PP合成卡 (0.94mm)", size: "8 × 12 cm",  baseFees: [{ minQty: 1, fee: 1600 }, { minQty: 301, fee: 1400 }, { minQty: 601, fee: 800 }], tiers: [{ minQty: 1, price: 32 }, { minQty: 101, price: 30 }, { minQty: 301, price: 28 }, { minQty: 601, price: 26 }] },
-    { material: "PP合成卡 (0.94mm)", size: "9 × 12 cm",  baseFees: [{ minQty: 1, fee: 1600 }, { minQty: 301, fee: 1400 }, { minQty: 601, fee: 800 }], tiers: [{ minQty: 1, price: 32 }, { minQty: 101, price: 30 }, { minQty: 301, price: 28 }, { minQty: 601, price: 26 }] },
-    { material: "PP合成卡 (0.94mm)", size: "9 × 13 cm",  baseFees: [{ minQty: 1, fee: 1600 }, { minQty: 301, fee: 1400 }, { minQty: 601, fee: 800 }], tiers: [{ minQty: 1, price: 32 }, { minQty: 101, price: 30 }, { minQty: 301, price: 28 }, { minQty: 601, price: 26 }] },
-    { material: "PP合成卡 (0.94mm)", size: "6 × 9 cm",   baseFees: [{ minQty: 1, fee: 1600 }, { minQty: 301, fee: 1400 }, { minQty: 601, fee: 800 }], tiers: [{ minQty: 1, price: 25 }, { minQty: 101, price: 23 }, { minQty: 301, price: 21 }, { minQty: 601, price: 19 }] },
-    { material: "PP合成卡 (0.94mm)", size: "7 × 10 cm",  baseFees: [{ minQty: 1, fee: 1600 }, { minQty: 301, fee: 1400 }, { minQty: 601, fee: 800 }], tiers: [{ minQty: 1, price: 25 }, { minQty: 101, price: 23 }, { minQty: 301, price: 21 }, { minQty: 601, price: 19 }] },
-    { material: "銅西紙卡 (0.3mm)",  size: "10 × 14 cm", baseFees: [{ minQty: 1, fee: 1000 }, { minQty: 301, fee: 800 },  { minQty: 601, fee: 500 }], tiers: [{ minQty: 1, price: 10 }, { minQty: 101, price: 9 },   { minQty: 301, price: 8.5 }, { minQty: 601, price: 8 }] },
-    { material: "銅西紙卡 (0.3mm)",  size: "10 × 15 cm", baseFees: [{ minQty: 1, fee: 1000 }, { minQty: 301, fee: 800 },  { minQty: 601, fee: 650 }], tiers: [{ minQty: 1, price: 10 }, { minQty: 101, price: 9 },   { minQty: 301, price: 8.5 }, { minQty: 601, price: 8 }] },
-    { material: "銅西紙卡 (0.3mm)",  size: "8 × 11 cm",  baseFees: [{ minQty: 1, fee: 1000 }, { minQty: 301, fee: 800 },  { minQty: 601, fee: 650 }], tiers: [{ minQty: 1, price: 8 },  { minQty: 101, price: 7.5 }, { minQty: 301, price: 7 },   { minQty: 601, price: 6.5 }] },
-    { material: "銅西紙卡 (0.3mm)",  size: "8 × 12 cm",  baseFees: [{ minQty: 1, fee: 1000 }, { minQty: 301, fee: 800 },  { minQty: 601, fee: 650 }], tiers: [{ minQty: 1, price: 8 },  { minQty: 101, price: 7.5 }, { minQty: 301, price: 7 },   { minQty: 601, price: 6.5 }] },
-    { material: "銅西紙卡 (0.3mm)",  size: "9 × 12 cm",  baseFees: [{ minQty: 1, fee: 1000 }, { minQty: 301, fee: 800 },  { minQty: 601, fee: 650 }], tiers: [{ minQty: 1, price: 8 },  { minQty: 101, price: 7.5 }, { minQty: 301, price: 7 },   { minQty: 601, price: 6.5 }] },
-    { material: "銅西紙卡 (0.3mm)",  size: "9 × 13 cm",  baseFees: [{ minQty: 1, fee: 1000 }, { minQty: 301, fee: 800 },  { minQty: 601, fee: 650 }], tiers: [{ minQty: 1, price: 8 },  { minQty: 101, price: 7.5 }, { minQty: 301, price: 7 },   { minQty: 601, price: 6.5 }] },
-    { material: "銅西紙卡 (0.48mm)", size: "10 × 14 cm", baseFees: [{ minQty: 1, fee: 1300 }, { minQty: 301, fee: 1100 }, { minQty: 601, fee: 650 }], tiers: [{ minQty: 1, price: 12 }, { minQty: 101, price: 11 }, { minQty: 301, price: 10 }, { minQty: 601, price: 9 }] },
-    { material: "銅西紙卡 (0.48mm)", size: "10 × 15 cm", baseFees: [{ minQty: 1, fee: 1300 }, { minQty: 301, fee: 1100 }, { minQty: 601, fee: 650 }], tiers: [{ minQty: 1, price: 12 }, { minQty: 101, price: 11 }, { minQty: 301, price: 10 }, { minQty: 601, price: 9 }] },
-    { material: "銅西紙卡 (0.48mm)", size: "8 × 11 cm",  baseFees: [{ minQty: 1, fee: 1300 }, { minQty: 301, fee: 1100 }, { minQty: 601, fee: 650 }], tiers: [{ minQty: 1, price: 9 },  { minQty: 101, price: 8 },  { minQty: 301, price: 7 },  { minQty: 601, price: 6 }] },
-    { material: "銅西紙卡 (0.48mm)", size: "8 × 12 cm",  baseFees: [{ minQty: 1, fee: 1300 }, { minQty: 301, fee: 1100 }, { minQty: 601, fee: 650 }], tiers: [{ minQty: 1, price: 9 },  { minQty: 101, price: 8 },  { minQty: 301, price: 7 },  { minQty: 601, price: 6 }] },
-    { material: "銅西紙卡 (0.48mm)", size: "9 × 12 cm",  baseFees: [{ minQty: 1, fee: 1300 }, { minQty: 301, fee: 1100 }, { minQty: 601, fee: 650 }], tiers: [{ minQty: 1, price: 9 },  { minQty: 101, price: 8 },  { minQty: 301, price: 7 },  { minQty: 601, price: 6 }] },
-    { material: "銅西紙卡 (0.48mm)", size: "9 × 13 cm",  baseFees: [{ minQty: 1, fee: 1300 }, { minQty: 301, fee: 1100 }, { minQty: 601, fee: 650 }], tiers: [{ minQty: 1, price: 9 },  { minQty: 101, price: 8 },  { minQty: 301, price: 7 },  { minQty: 601, price: 6 }] },
-    { material: "銅西紙卡 (0.9mm)",  size: "10 × 14 cm", baseFees: [{ minQty: 1, fee: 1700 }, { minQty: 301, fee: 1500 }, { minQty: 601, fee: 850 }], tiers: [{ minQty: 1, price: 24 }, { minQty: 101, price: 23 }, { minQty: 301, price: 22 }, { minQty: 601, price: 21 }] },
-    { material: "銅西紙卡 (0.9mm)",  size: "10 × 15 cm", baseFees: [{ minQty: 1, fee: 1700 }, { minQty: 301, fee: 1500 }, { minQty: 601, fee: 850 }], tiers: [{ minQty: 1, price: 24 }, { minQty: 101, price: 23 }, { minQty: 301, price: 22 }, { minQty: 601, price: 21 }] },
-    { material: "銅西紙卡 (0.9mm)",  size: "8 × 11 cm",  baseFees: [{ minQty: 1, fee: 1700 }, { minQty: 301, fee: 1500 }, { minQty: 601, fee: 850 }], tiers: [{ minQty: 1, price: 18 }, { minQty: 101, price: 17 }, { minQty: 301, price: 16 }, { minQty: 601, price: 15 }] },
-    { material: "銅西紙卡 (0.9mm)",  size: "8 × 12 cm",  baseFees: [{ minQty: 1, fee: 1700 }, { minQty: 301, fee: 1500 }, { minQty: 601, fee: 850 }], tiers: [{ minQty: 1, price: 18 }, { minQty: 101, price: 17 }, { minQty: 301, price: 16 }, { minQty: 601, price: 15 }] },
-    { material: "銅西紙卡 (0.9mm)",  size: "9 × 12 cm",  baseFees: [{ minQty: 1, fee: 1700 }, { minQty: 301, fee: 1500 }, { minQty: 601, fee: 850 }], tiers: [{ minQty: 1, price: 18 }, { minQty: 101, price: 17 }, { minQty: 301, price: 16 }, { minQty: 601, price: 15 }] },
-    { material: "銅西紙卡 (0.9mm)",  size: "9 × 13 cm",  baseFees: [{ minQty: 1, fee: 1700 }, { minQty: 301, fee: 1500 }, { minQty: 601, fee: 850 }], tiers: [{ minQty: 1, price: 18 }, { minQty: 101, price: 17 }, { minQty: 301, price: 16 }, { minQty: 601, price: 15 }] },
-    { material: "PVC卡 (0.76mm 直噴)", size: "8.5 × 11 cm (85×110mm)", baseFees: [{ minQty: 1, fee: 800 }, { minQty: 301, fee: 500 }, { minQty: 601, fee: 400 }], tiers: [{ minQty: 1, price: 80 }, { minQty: 101, price: 70 }, { minQty: 301, price: 60 }, { minQty: 601, price: 50 }] },
-    { material: "PVC卡 (0.76mm 直噴)", size: "5.4 × 8.6 cm (54×86mm)", baseFees: [{ minQty: 1, fee: 800 }, { minQty: 301, fee: 500 }, { minQty: 601, fee: 400 }], tiers: [{ minQty: 1, price: 40 }, { minQty: 101, price: 35 }, { minQty: 301, price: 30 }, { minQty: 601, price: 25 }] }
-  ];
+  // 價目表已清空，完全由 Google 試算表後端驗證登入後動態載入，避免前端原始碼外洩底價
+  let PRICE_MATRIX = [];
 
   let CFG = {
     FREE_LAYOUTS: 3,
@@ -563,7 +539,7 @@
     }
 
     btn.disabled = true;
-    btn.innerText = "⏳ 正在驗證統編並載入專屬折扣...";
+    btn.innerText = "⏳ 正在驗證統編並載入專屬價目表...";
     errEl.innerText = "";
 
     try {
@@ -573,7 +549,13 @@
       });
       const data = await res.json();
       if (data.status === "ok") {
-        if (Array.isArray(data.prices) && data.prices.length > 0) PRICE_MATRIX = data.prices;
+        if (!Array.isArray(data.prices) || data.prices.length === 0) {
+          errEl.innerText = "價目表資料載入異常，請聯繫奇奧人員確認試算表設定。";
+          btn.disabled = false;
+          btn.innerText = "🔓 驗證統一編號並進入系統";
+          return;
+        }
+        PRICE_MATRIX = data.prices;
         if (data.settings) CFG = Object.assign(CFG, data.settings);
         enterPortal(data.peer);
       } else {
@@ -614,9 +596,16 @@
 
   function logoutPeer() {
     lockedPeerSession = null;
+    PRICE_MATRIX = [];
     document.getElementById("app-main").style.display = "none";
     document.getElementById("login-screen").style.display = "flex";
     document.getElementById("taxid-input").value = "";
+  }
+
+  function resetForNewQuote() {
+    resetAndInitForm();
+    document.getElementById("submit-status-box").innerText = "";
+    document.getElementById("step-1-card")?.scrollIntoView({ behavior: "smooth", block: "start" });
   }
 
   function resetAndInitForm() {
@@ -634,6 +623,11 @@
     selSize.innerHTML = `<option value="" selected disabled>-- 請先選擇上方材質 --</option>`;
     setSelectState(selSize, document.getElementById("lbl-size-title"), false, "2. 選擇卡片尺寸：", "2. 選擇卡片尺寸（必選）*：");
 
+    document.getElementById("inp-qty").value = 300;
+    document.getElementById("inp-layouts").value = 1;
+    document.getElementById("inp-ship-points").value = 1;
+    document.getElementById("inp-note").value = "";
+
     document.querySelectorAll("#var-owner-group .radio-card").forEach(c => {
       c.classList.remove("active", "active-danger");
       c.classList.add("unselected-card");
@@ -641,6 +635,7 @@
       if (r) r.checked = false;
     });
     document.getElementById("lbl-var-owner-title").classList.add("unselected-label");
+    document.getElementById("lbl-var-owner-title").innerText = "步驟 A：請點選變數資料處理方式（必選）*：";
     document.getElementById("chiao-var-wrap").style.display = "none";
     document.getElementById("client-var-caveat-wrap").style.display = "none";
 
@@ -651,6 +646,14 @@
       if (r) r.checked = false;
     });
     document.getElementById("lbl-var-pos-title").classList.add("unselected-label");
+    document.getElementById("lbl-var-pos-title").innerText = "步驟 B：請點選各版變數（姓名 / 編號 / QR Code）位置是否相同（必選）*：";
+
+    const chkChiao = document.getElementById("chk-agree-chiao-caveat");
+    if (chkChiao) chkChiao.checked = false;
+    const chkClient = document.getElementById("chk-agree-caveat");
+    if (chkClient) chkClient.checked = false;
+    const chkUrgent = document.getElementById("chk-agree-urgent");
+    if (chkUrgent) chkUrgent.checked = false;
 
     const selSurface = document.getElementById("sel-surface");
     selSurface.disabled = false;
@@ -661,18 +664,17 @@
     const selCorner = document.getElementById("sel-corner");
     selCorner.disabled = false;
     selCorner.classList.remove("locked-select");
-    selCorner.value = "";
-    setSelectState(selCorner, document.getElementById("lbl-corner-title"), false, "邊角處理：", "邊角處理（必選・圓角 / 直角）*：");
+    selCorner.value = "四邊導圓角";
+    document.getElementById("lbl-corner-title").innerText = "邊角處理（預設導圓角）：";
 
     const selHole = document.getElementById("sel-hole");
     selHole.disabled = false;
     selHole.classList.remove("locked-select");
-    selHole.value = "";
-    setSelectState(selHole, document.getElementById("lbl-hole-title"), false, "打孔規格：", "打孔規格（必選・1孔不加價 / 2孔 +NT$1/張）*：");
+    selHole.value = "不打孔";
+    document.getElementById("lbl-hole-title").innerText = "打孔規格（預設不打孔；2孔 +NT$1/張）：";
 
     const selShip = document.getElementById("sel-ship-method");
-    selShip.value = "";
-    setSelectState(selShip, document.getElementById("lbl-ship-method-title"), false, "寄送方式：", "寄送方式（必選・未滿 NT$ 3,500 收取運費 NT$ 120）*：");
+    selShip.value = "standard";
 
     document.querySelectorAll("#delivery-mode-group .radio-card").forEach(c => {
       c.classList.remove("active", "active-danger");
@@ -681,6 +683,7 @@
       if (r) r.checked = false;
     });
     document.getElementById("lbl-delivery-title").classList.add("unselected-label");
+    document.getElementById("lbl-delivery-title").innerText = "請點選確認本案交期需求（必選）*：";
     document.getElementById("urgent-caveat-wrap").style.display = "none";
 
     document.getElementById("material-lock-notice").style.display = "none";
@@ -710,16 +713,12 @@
 
       selCorner.value = "直角（不導圓角）";
       selCorner.disabled = true;
-      selCorner.classList.remove("required-unselected");
       selCorner.classList.add("locked-select");
-      lblCorner.classList.remove("unselected-label");
       lblCorner.innerText = "🔒 邊角處理（銅西 0.3mm 自動鎖定）：";
 
       selHole.value = "不打孔";
       selHole.disabled = true;
-      selHole.classList.remove("required-unselected");
       selHole.classList.add("locked-select");
-      lblHole.classList.remove("unselected-label");
       lblHole.innerText = "🔒 打孔規格（銅西 0.3mm 自動鎖定）：";
     } else {
       lockNotice.style.display = "none";
@@ -734,16 +733,16 @@
       if (selCorner.disabled) {
         selCorner.disabled = false;
         selCorner.classList.remove("locked-select");
-        selCorner.value = "";
+        selCorner.value = "四邊導圓角";
+        lblCorner.innerText = "邊角處理（預設導圓角）：";
       }
-      setSelectState(selCorner, lblCorner, !!selCorner.value, "邊角處理：", "邊角處理（必選・圓角 / 直角）*：");
 
       if (selHole.disabled) {
         selHole.disabled = false;
         selHole.classList.remove("locked-select");
-        selHole.value = "";
+        selHole.value = "不打孔";
+        lblHole.innerText = "打孔規格（預設不打孔；2孔 +NT$1/張）：";
       }
-      setSelectState(selHole, lblHole, !!selHole.value, "打孔規格：", "打孔規格（必選・1孔不加價 / 2孔 +NT$1/張）*：");
     }
   }
 
@@ -772,24 +771,6 @@
     const sel = document.getElementById("sel-surface");
     const valid = (sel.value === "霧膜" || sel.value === "亮面");
     setSelectState(sel, document.getElementById("lbl-surface-title"), valid, "表面處理（霧膜 / 亮面）：", "表面處理（必選・霧膜 / 亮面）*：");
-    recalcAll();
-  }
-
-  function onCornerChange() {
-    const sel = document.getElementById("sel-corner");
-    setSelectState(sel, document.getElementById("lbl-corner-title"), !!sel.value, "邊角處理：", "邊角處理（必選・圓角 / 直角）*：");
-    recalcAll();
-  }
-
-  function onHoleChange() {
-    const sel = document.getElementById("sel-hole");
-    setSelectState(sel, document.getElementById("lbl-hole-title"), !!sel.value, "打孔規格：", "打孔規格（必選・1孔不加價 / 2孔 +NT$1/張）*：");
-    recalcAll();
-  }
-
-  function onShipMethodChange() {
-    const sel = document.getElementById("sel-ship-method");
-    setSelectState(sel, document.getElementById("lbl-ship-method-title"), !!sel.value, "寄送方式：", "寄送方式（必選・未滿 NT$ 3,500 收取運費 NT$ 120）*：");
     recalcAll();
   }
 
@@ -851,9 +832,6 @@
     const size = document.getElementById("sel-size").value;
     const isLockedThin = isThinArtCard(mat);
     const surfaceSpec = isLockedThin ? "不上膜" : document.getElementById("sel-surface").value;
-    const cornerSpec = isLockedThin ? "直角（不導圓角）" : document.getElementById("sel-corner").value;
-    const holeSpec = isLockedThin ? "不打孔" : document.getElementById("sel-hole").value;
-    const shipMethod = document.getElementById("sel-ship-method").value;
 
     const missing = [];
     if (!mat) missing.push("卡片材質");
@@ -861,9 +839,6 @@
     if (!varOwnerMode) missing.push("變數處理方式");
     if (varOwnerMode === "chiao" && !varPosMode) missing.push("變數位置規則");
     if (!isLockedThin && surfaceSpec !== "霧膜" && surfaceSpec !== "亮面") missing.push("表面處理");
-    if (!isLockedThin && !cornerSpec) missing.push("邊角處理");
-    if (!isLockedThin && !holeSpec) missing.push("打孔規格");
-    if (!shipMethod) missing.push("寄送方式");
     if (!deliveryMode) missing.push("交期條件");
     return missing;
   }
@@ -976,7 +951,7 @@
       if (sumCaveatEl) sumCaveatEl.innerText = "⚠️ 有可能會有多版面多變數檔案處理費，需看到檔案才能做最後報價";
     }
 
-    const isPostProcessReady = isLockedThin || ((surfaceSpec === "霧膜" || surfaceSpec === "亮面") && !!cornerSpec && !!holeSpec);
+    const isSurfaceReady = isLockedThin || (surfaceSpec === "霧膜" || surfaceSpec === "亮面");
     const isTwoHole = !isLockedThin && holeSpec.startsWith("2孔");
     const holeFee = isTwoHole ? (qty * CFG.TWO_HOLE_UNIT_FEE) : 0;
     const cornerFee = (!isLockedThin && cornerSpec === "四邊導圓角") ? (qty * CFG.ROUND_CORNER_UNIT_FEE) : 0;
@@ -984,10 +959,10 @@
     const processFee = Math.round(holeFee + cornerFee + surfaceFee);
 
     const procEl = document.getElementById("val-process-fee");
-    if (!isPostProcessReady) {
+    if (!isSurfaceReady) {
       procEl.style.color = "#dc2626";
       procEl.style.fontWeight = "800";
-      procEl.innerText = "待點選";
+      procEl.innerText = "待選表面處理";
     } else if (isLockedThin) {
       procEl.style.color = "#1e3a8a";
       procEl.style.fontWeight = "800";
@@ -1013,11 +988,10 @@
     const lblShipDetail = document.getElementById("lbl-ship-detail");
     const valShipFee = document.getElementById("val-ship-fee");
     let shipDetailText = "";
-    if (!shipMethod || !item) {
-      lblShipDetail.innerText = "待選寄送方式";
-      valShipFee.style.color = "#dc2626";
-      valShipFee.style.fontWeight = "800";
-      valShipFee.innerText = "待點選";
+    if (!item) {
+      lblShipDetail.innerText = `未滿$${minFreeThreshold.toLocaleString()}收$${CFG.UNDER_MIN_SHIP_FEE || 120}`;
+      valShipFee.style.color = "#64748b";
+      valShipFee.innerText = "待計算";
     } else {
       if (underMinShipFee > 0 && extraPointShipFee > 0) {
         shipDetailText = `未滿$${minFreeThreshold.toLocaleString()}收$${underMinShipFee}+多點$${extraPointShipFee}`;
@@ -1030,7 +1004,6 @@
       }
       lblShipDetail.innerText = shipDetailText;
       valShipFee.style.color = "#334155";
-      valShipFee.style.fontWeight = "normal";
       valShipFee.innerHTML = shipMethod === "express"
         ? `NT$ ${totalShipFee.toLocaleString()} <span style="font-size:0.75rem; color:#dc2626; font-weight:800;">(+快捷另計)</span>`
         : `NT$ ${totalShipFee.toLocaleString()}`;
