@@ -311,7 +311,7 @@
 
         <div id="material-lock-notice" class="material-lock-banner" style="display:none;">
           <span>🔒</span>
-          <span>此材質（銅西紙卡 0.3mm）規格限制：系統已強制鎖定為「不上膜」、「不打孔」、「直角（不導圓角）」，無法變更。</span>
+          <span>此材質（銅西 0.3mm）規格限制：系統已自動設定為「不上膜」、「不打孔」、「直角（不導圓角）」，可直接試算報價。</span>
         </div>
 
         <div style="display:grid; grid-template-columns: 1fr 1fr; gap:10px;">
@@ -501,9 +501,9 @@
   let lockedPeerSession = null;
   let lastQuoteResult = {};
 
-  ffunction isThinArtCard(matName) {
-    const clean = (matName || "").replace(/\s+/g, "");
-    return clean.includes("銅西紙卡") && clean.includes("0.3mm");
+  function isThinArtCard(matName) {
+    const clean = (matName || "").replace(/\s+/g, "").replace(/．/g, ".");
+    return clean.includes("銅西") && clean.includes("0.3");
   }
 
   async function handlePeerLogin() {
@@ -597,9 +597,9 @@
       selSurface.classList.remove("required-unselected");
       selSurface.classList.add("locked-select");
       lblSurfaceTitle.style.color = "#1e3a8a";
-      lblSurfaceTitle.innerText = "🔒 表面處理（銅西 0.3mm 強制鎖定）：";
+      lblSurfaceTitle.innerText = "🔒 表面處理（銅西 0.3mm 免選鎖定）：";
       surfaceHint.style.color = "#1e3a8a";
-      surfaceHint.innerText = "🔒 此材質強制為【不上膜】";
+      surfaceHint.innerText = "🔒 此材質自動設為【不上膜】";
 
       selCorner.value = "直角（不導圓角）";
       selCorner.disabled = true;
