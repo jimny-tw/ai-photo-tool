@@ -1,4 +1,1472 @@
-tierBar.classList.remove("unselected-hint");
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex, nofollow">
+  <title>奇奧戰略科技 · 大卡與手環同業專屬線上自助估價系統 v1.2</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; }
+    body { background: #f1f5f9; color: #0f172a; line-height: 1.55; }
+    .container { max-width: 1260px; margin: 22px auto; padding: 0 18px 64px 18px; }
+
+    #login-screen {
+      position: fixed; inset: 0; background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%);
+      display: flex; align-items: center; justify-content: center; z-index: 9999; padding: 16px;
+    }
+    .login-card {
+      background: #fff; width: 100%; max-width: 440px; border-radius: 14px; padding: 28px 26px;
+      box-shadow: 0 20px 45px rgba(0,0,0,0.4); text-align: center;
+    }
+    .login-badge { display: inline-block; background: #dbeafe; color: #1e3a8a; font-weight: 800; font-size: 12px; padding: 4px 10px; border-radius: 20px; margin-bottom: 10px; }
+    .login-card h1 { font-size: 1.35rem; color: #0f172a; margin-bottom: 6px; }
+    .login-card p { font-size: 0.88rem; color: #64748b; margin-bottom: 16px; }
+    .login-input {
+      width: 100%; padding: 12px 14px; font-size: 1.2rem; font-weight: 900; text-align: center; letter-spacing: 3px;
+      border: 2px solid #cbd5e1; border-radius: 8px; margin-bottom: 10px; font-family: monospace;
+    }
+    .login-input:focus { outline: none; border-color: #2563eb; }
+    .login-audit-hint {
+      font-size: 0.78rem; color: #92400e; background: #fffbeb; border: 1px solid #fde68a;
+      border-radius: 6px; padding: 6px 8px; margin-bottom: 12px; font-weight: 700;
+    }
+    .btn-login {
+      width: 100%; padding: 12px; background: #1e3a8a; color: #fff; border: none; border-radius: 8px;
+      font-size: 1rem; font-weight: 800; cursor: pointer;
+    }
+    .btn-login:hover { background: #1d4ed8; }
+
+    .topbar {
+      background: #0f172a; color: #fff; padding: 15px 22px; border-radius: 12px; margin-bottom: 12px;
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;
+    }
+    .topbar-title { font-size: 1.2rem; font-weight: 900; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .version-tag {
+      background: #334155; color: #e2e8f0; border: 1px solid #64748b;
+      font-size: 0.75rem; font-weight: 800; padding: 2px 8px; border-radius: 12px; font-family: monospace;
+    }
+    .peer-pill { background: #1e293b; border: 1px solid #38bdf8; color: #7dd3fc; padding: 4px 12px; border-radius: 20px; font-size: 0.85rem; font-weight: 700; }
+    .vip-pill { background: #14532d; border: 1px solid #4ade80; color: #86efac; padding: 4px 12px; border-radius: 20px; font-size: 0.85rem; font-weight: 900; }
+
+    /* 產品線頂部無縫切換列（支援單一權限拉滿整排） */
+    .product-switcher-bar {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 14px;
+    }
+    .product-switcher-bar.single-mode {
+      grid-template-columns: 1fr;
+    }
+    @media (max-width: 600px) { .product-switcher-bar { grid-template-columns: 1fr; } }
+    .prod-tab-btn {
+      padding: 13px 16px; border-radius: 11px; border: 2px solid #cbd5e1; background: #fff;
+      color: #334155; font-size: 1.02rem; font-weight: 900; cursor: pointer;
+      display: flex; align-items: center; justify-content: center; gap: 8px; transition: all 0.16s ease;
+    }
+    .prod-tab-btn:hover { border-color: #60a5fa; background: #f8fafc; }
+    .prod-tab-btn.active-card-tab {
+      border-color: #1e3a8a; background: linear-gradient(135deg, #1e3a8a, #2563eb); color: #fff;
+      box-shadow: 0 5px 14px rgba(30, 58, 138, 0.25);
+    }
+    .prod-tab-btn.active-wb-tab {
+      border-color: #0f766e; background: linear-gradient(135deg, #0f766e, #0d9488); color: #fff;
+      box-shadow: 0 5px 14px rgba(15, 118, 110, 0.25);
+    }
+    .prod-tab-sub { font-size: 0.76rem; font-weight: 700; opacity: 0.9; }
+
+    .global-notice-bar {
+      background: #fffbeb; border: 1.5px solid #f59e0b; border-radius: 10px; padding: 11px 16px;
+      margin-bottom: 18px; color: #92400e; font-size: 0.92rem; font-weight: 800;
+      display: flex; align-items: center; gap: 8px; line-height: 1.5;
+    }
+
+    .grid-main { display: grid; grid-template-columns: 1.55fr 1fr; gap: 20px; }
+    @media (max-width: 960px) { .grid-main { grid-template-columns: 1fr; } }
+
+    .card { background: #fff; border: 1.5px solid #cbd5e1; border-radius: 12px; padding: 20px 22px; margin-bottom: 16px; }
+    .step-title { font-size: 1.06rem; font-weight: 800; color: #1e3a8a; margin-bottom: 14px; display: flex; align-items: center; gap: 6px; border-bottom: 1.5px solid #e2e8f0; padding-bottom: 8px; }
+
+    .field-group { margin-bottom: 14px; }
+    .field-label { display: block; font-size: 0.92rem; font-weight: 800; color: #334155; margin-bottom: 6px; }
+    .field-label.unselected-label { color: #dc2626; }
+
+    select, input[type="text"], input[type="email"], input[type="number"] {
+      width: 100%; padding: 10px 12px; border: 1.5px solid #cbd5e1; border-radius: 7px; font-size: 0.96rem; background: #fff; transition: all 0.15s;
+    }
+    select:focus, input:focus { outline: none; border-color: #2563eb; }
+    input.locked-field, select.locked-select {
+      background: #f1f5f9; color: #1e3a8a; font-weight: 800; border-color: #94a3b8; cursor: not-allowed;
+    }
+    select.required-unselected {
+      border: 2px solid #dc2626; background: #fef2f2; color: #b91c1c; font-weight: 800;
+    }
+
+    /* 放大版第 4 項視覺圖示卡片（手環模式切換為單欄大橫排） */
+    .visual-mode-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; margin-top: 8px; }
+    .visual-mode-grid.wb-stack { grid-template-columns: 1fr; }
+    .visual-mode-grid.wb-stack .visual-mode-card { padding: 15px 18px; }
+    .visual-mode-grid.wb-stack .vm-svg-wrap { padding: 12px 14px; }
+    @media (max-width: 640px) { .visual-mode-grid { grid-template-columns: 1fr; } }
+
+    .visual-mode-card {
+      border: 1.5px solid #cbd5e1; border-radius: 12px; padding: 14px 15px; cursor: pointer;
+      background: #f8fafc; transition: all 0.16s ease; display: flex; flex-direction: column; justify-content: space-between;
+    }
+    .visual-mode-card:hover { border-color: #60a5fa; background: #f0f9ff; transform: translateY(-2px); }
+    .visual-mode-card.unselected-card { border: 2px solid #dc2626; background: #fef2f2; }
+    .visual-mode-card.active { border: 2.5px solid #2563eb; background: #eff6ff; box-shadow: 0 6px 16px rgba(37, 99, 235, 0.16); }
+    .visual-mode-card.active-warning { border: 2.5px solid #d97706; background: #fffbeb; box-shadow: 0 6px 16px rgba(217, 119, 6, 0.18); }
+    .vm-header { display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-bottom: 8px; flex-wrap: wrap; }
+    .vm-title { font-size: 0.96rem; font-weight: 900; color: #0f172a; }
+    .vm-badge { font-size: 0.74rem; font-weight: 800; padding: 3px 8px; border-radius: 999px; white-space: nowrap; }
+    .vm-badge-blue { background: #dbeafe; color: #1e40af; }
+    .vm-badge-teal { background: #ccfbf1; color: #0f766e; }
+    .vm-badge-amber { background: #fef3c7; color: #b45309; border: 1px solid #f59e0b; }
+    .vm-svg-wrap { background: #fff; border: 1px solid #e2e8f0; border-radius: 9px; padding: 10px 8px; display: flex; align-items: center; justify-content: center; margin-bottom: 9px; }
+    .vm-desc { font-size: 0.84rem; color: #475569; line-height: 1.48; font-weight: 600; }
+
+    .radio-cards-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    @media (max-width: 600px) { .radio-cards-2 { grid-template-columns: 1fr; } }
+    .radio-card {
+      border: 1.5px solid #cbd5e1; border-radius: 9px; padding: 11px 13px; cursor: pointer; display: flex; align-items: flex-start; gap: 9px;
+      font-size: 0.9rem; font-weight: 700; background: #f8fafc; transition: all 0.15s;
+    }
+    .radio-card.unselected-card { border: 2px solid #dc2626; background: #fef2f2; color: #991b1b; }
+    .radio-card.active { border-color: #2563eb; background: #eff6ff; color: #1e3a8a; }
+    .radio-card.active-danger { border-color: #dc2626; background: #fef2f2; color: #991b1b; }
+    .radio-card input { margin-top: 4px; }
+
+    .summary-card { background: #fff; border: 2px solid #0d9488; border-radius: 12px; padding: 20px 22px; position: sticky; top: 18px; }
+    .sum-row { display: flex; justify-content: space-between; font-size: 0.94rem; margin-bottom: 8px; color: #334155; }
+    .sum-row.bold { font-weight: 800; color: #0f172a; }
+    .sum-row.strike { color: #64748b; text-decoration: line-through; }
+    .sum-row.vip-deduct { background: #f0fdf4; border: 1.5px solid #4ade80; border-radius: 6px; padding: 7px 10px; color: #15803d; font-weight: 900; margin: 7px 0; }
+    .sum-divider { height: 1px; background: #e2e8f0; margin: 10px 0; }
+
+    /* 動態規格模擬圖示區塊 */
+    .spec-preview-box {
+      background: #f8fafc; border: 1.5px solid #cbd5e1; border-radius: 9px;
+      padding: 10px 12px; margin-bottom: 12px; text-align: center;
+    }
+    .spec-preview-title {
+      font-size: 0.8rem; font-weight: 800; color: #475569; margin-bottom: 6px;
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    .spec-preview-tags {
+      display: flex; justify-content: center; gap: 6px; flex-wrap: wrap; margin-top: 6px;
+    }
+    .spec-tag {
+      font-size: 0.74rem; font-weight: 800; padding: 2px 8px; border-radius: 999px;
+      background: #e2e8f0; color: #1e293b;
+    }
+
+    .grand-box { background: #fffbeb; border: 2px solid #f59e0b; border-radius: 9px; padding: 14px; text-align: center; margin: 14px 0; }
+    .grand-box.locked-state { background: #fef2f2; border-color: #dc2626; }
+    .grand-amount { font-size: 2rem; font-weight: 900; color: #b45309; }
+    .grand-box.locked-state .grand-amount { font-size: 1.18rem; color: #dc2626; line-height: 1.4; }
+    .avg-unit-tag { font-size: 0.88rem; font-weight: 800; color: #0f766e; margin-top: 5px; }
+    .grand-box.locked-state .avg-unit-tag { color: #991b1b; font-size: 0.82rem; }
+
+    .preliminary-quote-box { background: #eff6ff; border: 1.5px solid #93c5fd; border-radius: 8px; padding: 9px 11px; margin-bottom: 12px; font-size: 0.82rem; font-weight: 800; color: #1e3a8a; line-height: 1.48; }
+
+    .btn-submit { width: 100%; padding: 13px; background: linear-gradient(135deg, #0f766e, #0d9488); color: #fff; border: none; border-radius: 8px; font-size: 1.02rem; font-weight: 900; cursor: pointer; margin-bottom: 9px; }
+    .btn-submit:disabled { opacity: 0.65; cursor: not-allowed; background: #94a3b8; }
+    .btn-copy { width: 100%; padding: 11px; background: #1e3a8a; color: #fff; border: none; border-radius: 8px; font-size: 0.94rem; font-weight: 800; cursor: pointer; margin-bottom: 9px; }
+    .btn-copy:disabled { opacity: 0.65; cursor: not-allowed; background: #94a3b8; }
+    .btn-reset { width: 100%; padding: 10px; background: #f8fafc; color: #334155; border: 1.5px solid #94a3b8; border-radius: 8px; font-size: 0.9rem; font-weight: 800; cursor: pointer; transition: all 0.15s; }
+    .btn-reset:hover { background: #e2e8f0; color: #0f172a; }
+
+    .tier-hint-bar { background: #f0fdf4; border: 1px solid #86efac; border-radius: 7px; padding: 8px 11px; font-size: 0.84rem; color: #166534; margin-top: 7px; line-height: 1.5; }
+    .tier-hint-bar.unselected-hint { background: #fef2f2; border-color: #fca5a5; color: #b91c1c; font-weight: 800; }
+    .sub-box { background: #f8fafc; border: 1.5px dashed #93c5fd; border-radius: 9px; padding: 13px 14px; margin-top: 12px; }
+
+    .material-lock-banner { background: #eff6ff; border: 1.5px solid #3b82f6; color: #1e3a8a; border-radius: 8px; padding: 10px 13px; margin-bottom: 13px; font-size: 0.88rem; font-weight: 800; display: flex; align-items: center; gap: 8px; line-height: 1.48; }
+    .express-notice-box { background: #fef2f2; border: 1.5px solid #dc2626; color: #991b1b; border-radius: 7px; padding: 8px 11px; margin-top: 7px; font-size: 0.84rem; font-weight: 800; line-height: 1.45; }
+
+    .red-alert-banner { background: #dc2626; color: #fff; border-radius: 8px; padding: 11px 14px; margin-top: 11px; font-size: 0.9rem; font-weight: 900; display: flex; align-items: center; gap: 8px; box-shadow: 0 3px 10px rgba(220,38,38,0.25); line-height: 1.45; }
+    .amber-alert-banner { background: #d97706; color: #fff; border-radius: 8px; padding: 11px 14px; margin-top: 11px; font-size: 0.9rem; font-weight: 900; display: flex; align-items: center; gap: 8px; box-shadow: 0 3px 10px rgba(217,119,6,0.25); line-height: 1.45; }
+    .caveat-box { background: #fef2f2; border: 1.5px solid #f87171; border-radius: 8px; padding: 12px 14px; margin-top: 9px; color: #7f1d1d; font-size: 0.86rem; line-height: 1.55; }
+    .caveat-box.amber-box { background: #fffbeb; border-color: #f59e0b; color: #78350f; }
+    .caveat-list { padding-left: 18px; margin-bottom: 9px; }
+    .caveat-list li { margin-bottom: 5px; }
+    .caveat-agree-label { display: flex; align-items: flex-start; gap: 8px; background: #fff; border: 1.5px solid #dc2626; padding: 9px 11px; border-radius: 6px; font-weight: 800; color: #b91c1c; cursor: pointer; font-size: 0.86rem; line-height: 1.45; }
+    .caveat-agree-label input { margin-top: 3px; }
+    .caveat-agree-label.amber-agree { border-color: #d97706; color: #92400e; }
+  </style>
+</head>
+<body>
+
+<div id="login-screen">
+  <div class="login-card">
+    <div class="login-badge" id="login-version-badge">CHIAO B2B PORTAL · 統一編號實名驗證 · v1.2</div>
+    <h1>大卡／手環同業自助估價系統</h1>
+    <p>請輸入已向奇奧開通之「8 碼公司統一編號」登入</p>
+    <input type="text" id="taxid-input" class="login-input" maxlength="8" inputmode="numeric" placeholder="輸入 8 碼統一編號" onkeydown="if(event.key==='Enter') handlePeerLogin()">
+    <div class="login-audit-hint">🔒 系統將自動鎖定您的公司統編、專屬折扣率與登入紀錄</div>
+    <button type="button" class="btn-login" id="btn-login-submit" onclick="handlePeerLogin()">🔓 驗證統一編號並進入系統</button>
+    <div id="login-error-msg" style="color:#dc2626; font-size:0.85rem; font-weight:700; margin-top:10px;"></div>
+  </div>
+</div>
+
+<div class="container" id="app-main" style="display:none;">
+  <div class="topbar">
+    <div class="topbar-title">
+      <span>⚡ 奇奧戰略科技 · 同業快速自助估價平台</span>
+      <span class="version-tag" id="topbar-version-tag">v1.2</span>
+    </div>
+    <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+      <span class="vip-pill" id="vip-discount-badge" style="display:none;">🌟 專屬 7 折 VIP</span>
+      <span class="peer-pill" id="peer-company-badge">🔒 已鎖定統編</span>
+      <button type="button" onclick="logoutPeer()" style="background:#334155; color:#fff; border:none; padding:5px 10px; border-radius:6px; font-size:12px; cursor:pointer;">登出</button>
+    </div>
+  </div>
+
+  <!-- 產品線頂部無縫切換列（依客戶權限動態顯示） -->
+  <div class="product-switcher-bar" id="product-switcher-bar">
+    <button type="button" id="tab-btn-card" class="prod-tab-btn active-card-tab" onclick="switchProductCategory('card')">
+      <span>🪪 大卡 / 工作證估價</span>
+      <span class="prod-tab-sub">（PVC / PP / 銅西 / UV直噴）</span>
+    </button>
+    <button type="button" id="tab-btn-wristband" class="prod-tab-btn" onclick="switchProductCategory('wristband')">
+      <span>🎗️ 無紡布（不織布）手環估價</span>
+      <span class="prod-tab-sub">（19×250mm · 每款基本10條 · 左側34mm破壞刀留白）</span>
+    </button>
+  </div>
+
+  <div class="global-notice-bar">
+    <span style="font-size:1.3rem;">📢</span>
+    <span>【報價性質提醒】此次線上估價僅為「初估報價」，非正式報價單；紅色框線項目均須親手點選確認後才會顯示報價金額。</span>
+  </div>
+
+  <div class="grid-main">
+    <div>
+      <!-- 聯絡資訊 -->
+      <div class="card">
+        <div class="step-title">🏢 詢價案件與聯絡資訊（公司統編與專屬折扣已由系統鎖定）</div>
+        <div style="display:grid; grid-template-columns: 1fr 1.4fr; gap:12px;">
+          <div class="field-group">
+            <label class="field-label">🔒 統一編號（已鎖定）：</label>
+            <input type="text" id="peer-taxid" class="locked-field" readonly>
+          </div>
+          <div class="field-group">
+            <label class="field-label">🔒 同業公司名稱（已鎖定）：</label>
+            <input type="text" id="peer-company" class="locked-field" readonly>
+          </div>
+        </div>
+        <div style="display:grid; grid-template-columns: 1fr 1fr; gap:12px;">
+          <div class="field-group">
+            <label class="field-label">案件 / 專案名稱：</label>
+            <input type="text" id="project-name" placeholder="例如：路跑活動工作證 / 園遊會入場手環">
+          </div>
+          <div class="field-group">
+            <label class="field-label">聯絡人：</label>
+            <input type="text" id="peer-contact" placeholder="窗口姓名">
+          </div>
+          <div class="field-group">
+            <label class="field-label">聯絡電話 / LINE：</label>
+            <input type="text" id="peer-phone" placeholder="手機或分機">
+          </div>
+          <div class="field-group">
+            <label class="field-label">收件 Email（自動寄送存查單）：</label>
+            <input type="email" id="peer-email" placeholder="example@company.com.tw">
+          </div>
+        </div>
+      </div>
+
+      <!-- 步驟 1-3 -->
+      <div class="card" id="step-1-card">
+        <div class="step-title" id="step1-title-text">📐 1. 材質（必選）＋ 2. 尺寸（必選）＋ 3. 數量</div>
+        <div style="display:grid; grid-template-columns: 1fr 1fr; gap:12px;">
+          <div class="field-group">
+            <label class="field-label unselected-label" id="lbl-material-title">1. 選擇材質（必選）*：</label>
+            <select id="sel-material" class="required-unselected" onchange="onMaterialChange()"></select>
+          </div>
+          <div class="field-group">
+            <label class="field-label unselected-label" id="lbl-size-title">2. 選擇尺寸（必選）*：</label>
+            <select id="sel-size" class="required-unselected" onchange="onSizeChange()">
+              <option value="" selected disabled>-- 請先選擇上方材質 --</option>
+            </select>
+          </div>
+        </div>
+        <div class="field-group" style="margin-bottom:0;">
+          <label class="field-label" id="lbl-qty-title">3. 總製作數量 (張)：</label>
+          <input type="number" id="inp-qty" min="1" value="300" oninput="recalcAll()" style="font-weight:900; font-size:1.12rem; color:#1e3a8a;">
+          <div class="tier-hint-bar unselected-hint" id="tier-display-bar">⚠️ 請先選擇「1. 材質」與「2. 尺寸」以顯示適用計價</div>
+        </div>
+      </div>
+
+      <!-- 步驟 4 版面圖式與變數方式（大卡雙欄 / 手環寬幅大橫排） -->
+      <div class="card">
+        <div class="step-title">🎨 4. 版面圖式與變數方式選擇（必選・點擊下方圖卡）</div>
+        <div class="field-group" style="margin-bottom:0;">
+          <label class="field-label unselected-label" id="lbl-visual-mode-title">步驟 A：請依據稿件結構點選對應圖卡（必選）*：</label>
+
+          <div class="visual-mode-grid" id="visual-mode-group">
+            <div class="visual-mode-card unselected-card" data-mode="single" onclick="selectVisualMode('single', this)">
+              <div>
+                <div class="vm-header">
+                  <span class="vm-title">① 單一版面（無變數）</span>
+                  <span class="vm-badge vm-badge-teal">基本費內含</span>
+                </div>
+                <div class="vm-svg-wrap" id="vm-svg-single"></div>
+              </div>
+              <div class="vm-desc" id="vm-desc-single">所有卡片正面／背面圖案完全一致，無需套印個人姓名、編號或條碼。</div>
+            </div>
+
+            <div class="visual-mode-card unselected-card" data-mode="multi_static" onclick="selectVisualMode('multi_static', this)">
+              <div>
+                <div class="vm-header">
+                  <span class="vm-title" id="vm-title-multi">② 多版面混搭（無變數）</span>
+                  <span class="vm-badge vm-badge-blue">含3版・第4版+$300</span>
+                </div>
+                <div class="vm-svg-wrap" id="vm-svg-multi"></div>
+              </div>
+              <div class="vm-desc" id="vm-desc-multi">同尺寸多款固定底圖（如貴賓/工作/志工證）混搭湊總張數，無個人變數。</div>
+            </div>
+
+            <div class="visual-mode-card unselected-card" data-mode="var_text" onclick="selectVisualMode('var_text', this)">
+              <div>
+                <div class="vm-header">
+                  <span class="vm-title" id="vm-title-vartext">③ 套印文字／編號／QR</span>
+                  <span class="vm-badge vm-badge-teal">代套基本免費</span>
+                </div>
+                <div class="vm-svg-wrap" id="vm-svg-vartext"></div>
+              </div>
+              <div class="vm-desc" id="vm-desc-vartext">逐張變動姓名、職稱、流水號或 QR Code（不含個人大頭照）。</div>
+            </div>
+
+            <!-- 手環專用第4張圖卡：多款多色＋套印文字/編號/QR -->
+            <div class="visual-mode-card unselected-card" id="vm-card-wb-multivar" data-mode="var_multi_color" onclick="selectVisualMode('var_multi_color', this)" style="display:none;">
+              <div>
+                <div class="vm-header">
+                  <span class="vm-title">④ 多款多色＋套印文字／編號／QR</span>
+                  <span class="vm-badge vm-badge-blue">含3版・第4版+$300</span>
+                </div>
+                <div class="vm-svg-wrap" id="vm-svg-wb-multivar"></div>
+              </div>
+              <div class="vm-desc">同尺寸多款分色底圖（如休閒組水藍＋挑戰組活力橘），且各款皆須逐條套印流水號、組別編號或 QR Code（每款基本起印 10 條）。</div>
+            </div>
+
+            <!-- 大卡專用第4張圖卡：含大頭照 -->
+            <div class="visual-mode-card unselected-card" id="vm-card-photo" data-mode="var_photo" onclick="selectVisualMode('var_photo', this)">
+              <div>
+                <div class="vm-header">
+                  <span class="vm-title">④ 含大頭照／個人圖檔</span>
+                  <span class="vm-badge vm-badge-amber">※ 須另外報價</span>
+                </div>
+                <div class="vm-svg-wrap">
+                  <svg width="100%" height="112" viewBox="0 0 240 100" xmlns="http://www.w3.org/2000/svg">
+                    <rect x="14" y="7" width="82" height="86" rx="5" fill="#fffbeb" stroke="#d97706" stroke-width="1.8"/>
+                    <rect x="37" y="15" width="36" height="40" rx="3.5" fill="#fef3c7" stroke="#d97706" stroke-width="1.6" stroke-dasharray="3 2"/>
+                    <circle cx="55" cy="29" r="7.5" fill="#d97706"/>
+                    <path d="M41 50 C41 41, 69 41, 69 50" fill="#d97706"/>
+                    <text x="55" y="70" font-size="9" font-weight="bold" fill="#92400e" text-anchor="middle">A001.jpg + 姓名</text>
+                    <text x="55" y="84" font-size="8.2" font-weight="bold" fill="#b45309" text-anchor="middle">逐張不同人像照</text>
+
+                    <rect x="106" y="15" width="120" height="70" rx="6" fill="#fef3c7" stroke="#f59e0b" stroke-width="1.6"/>
+                    <text x="166" y="36" font-size="10" font-weight="bold" fill="#b45309" text-anchor="middle">⚠️ 專案人工核價</text>
+                    <text x="166" y="54" font-size="8.8" fill="#78350f" text-anchor="middle">涉及照片裁切對位</text>
+                    <text x="166" y="70" font-size="8.8" fill="#78350f" text-anchor="middle">與獨立圖檔名關聯</text>
+                  </svg>
+                </div>
+              </div>
+              <div class="vm-desc">每張卡片需套印不同個人大頭照或獨立圖片，須另外人工報價。</div>
+            </div>
+          </div>
+
+          <div id="layout-count-subbox" class="sub-box" style="display:none;">
+            <label class="field-label" id="lbl-layout-count-title">底稿版面／變數模板總數（基本費內含 3 組，第 4 組起每多 1 組 +NT$ 300）：</label>
+            <input type="number" id="inp-layouts" min="1" value="1" oninput="recalcAll()" style="font-weight:800; font-size:1.05rem;">
+            <div id="layout-count-hint" style="font-size:0.82rem; color:#475569; margin-top:5px;"></div>
+          </div>
+
+          <div id="var-owner-subbox" class="sub-box" style="display:none;">
+            <label class="field-label unselected-label" id="lbl-var-owner-title">步驟 B：請點選變數資料製作方式（必選）*：</label>
+            <div class="radio-cards-2" id="var-owner-group">
+              <label class="radio-card unselected-card" onclick="selectVarOwner('chiao', this)">
+                <input type="radio" name="var-owner" value="chiao">
+                <div>
+                  <div>1. 委託我司代套變數（基本免費，但若是太複雜可能會收額外費用）</div>
+                  <div style="font-size:0.78rem; color:#0f766e; margin-top:2px;">請提供乾淨底圖（AI/PDF）與欄位整理完成之 Excel 名冊</div>
+                </div>
+              </label>
+              <label class="radio-card unselected-card" onclick="selectVarOwner('client', this)">
+                <input type="radio" name="var-owner" value="client">
+                <div>
+                  <div>2. 客戶自行完成變數（可存 AI 或多頁 PDF 交檔）</div>
+                  <div style="font-size:0.78rem; color:#dc2626; margin-top:2px;">⚠️ 可能會另外額外收取處理費，需看到檔案才能報價</div>
+                </div>
+              </label>
+            </div>
+
+            <div id="chiao-var-wrap" style="display:none; margin-top:11px;">
+              <label class="field-label unselected-label" id="lbl-var-pos-title">步驟 C：請點選各版面變數位置、排法或顏色是否相同（必選）*：</label>
+              <div class="radio-cards-2" id="var-pos-group">
+                <label class="radio-card unselected-card" onclick="selectVarPos('same', this)">
+                  <input type="radio" name="var-pos" value="same">
+                  <div>
+                    <div>單一底圖／各版變數位置、排法與顏色完全相同</div>
+                    <div style="font-size:0.78rem; color:#0f766e;">基本免費（基本費內含 2 組同位置同規格變數）</div>
+                  </div>
+                </label>
+                <label class="radio-card unselected-card" onclick="selectVarPos('different', this)">
+                  <input type="radio" name="var-pos" value="different">
+                  <div>
+                    <div>多版面／變數位置、排法或文字顏色不同</div>
+                    <div style="font-size:0.78rem; color:#dc2626;">含同底圖但排法/顏色不同，依模板總數計費（初估每組 +NT$ 300）</div>
+                  </div>
+                </label>
+              </div>
+
+              <div id="diff-pos-excel-hint" style="display:none; background:#fffbeb; border:1px solid #f59e0b; border-radius:6px; padding:9px 11px; margin-top:9px; font-size:0.83rem; color:#92400e; font-weight:700;">
+                📑 <b>多版面／不同變數排法或顏色交檔規定：</b>即使底圖相同，只要變數位置、排法（單行／多行）或文字顏色不同，即視為不同變數模板。請將 Excel 名冊依照「版面款式／變數排法或顏色」<b>分工作表（Sheet）</b>整理，並在底稿標明各組字級與色值，切勿混在同一張總表內。
+              </div>
+
+              <div class="red-alert-banner">
+                <span style="font-size:1.3rem;">🚨</span>
+                <span>重要警示：委託我司代套變數基本免費，但若是太複雜（如多版面、同底圖但變數排法/顏色不同，或多組欄位）可能會收額外處理費，需看到檔案才能做最後報價！</span>
+              </div>
+              <div class="caveat-box">
+                <ul class="caveat-list">
+                  <li><b>審檔確認最終報價：</b>純文字／序號／QR Code 變數代套基本免費；若實際案件涉及<b>多版面變數位置不同、同底圖但變數排法或文字顏色不同、多組複雜欄位或 Excel 名冊需人工整理對位</b>，將視變數模板總數與複雜度酌收額外檔案處理費，<b>須看到底稿與名冊檔案才能確認最終報價</b>。</li>
+                  <li><b>交檔建議：</b>請提供分層明確、未含刀模線的底稿（AI / PDF）與依模板分工作表整理完成之 Excel 名冊。</li>
+                </ul>
+                <label class="caveat-agree-label">
+                  <input type="checkbox" id="chk-agree-chiao-caveat" onchange="recalcAll()">
+                  <span>我已了解並同意：委託代套變數基本免費，但若涉及多版面、不同變數排法/顏色或排版過於複雜，需提供檔案檢視並可能酌收額外處理費</span>
+                </label>
+              </div>
+            </div>
+
+            <div id="client-var-caveat-wrap" style="display:none; margin-top:11px;">
+              <div class="red-alert-banner">
+                <span style="font-size:1.3rem;">🚨</span>
+                <span>重要警示：客戶自行完成變數「可能會另外額外收取處理費，需看到檔案才能最終報價」！</span>
+              </div>
+              <div class="caveat-box">
+                <ul class="caveat-list">
+                  <li><b>審檔確認費用：</b>自排變數檔案若發生<b>自行拼大版（無法直接上機）</b>、<b>未留四邊出血</b>、<b>文字未轉外框</b>或圖層異常等狀況，生管需耗時拆檔重整，<b>將會另外加收人工檔案處理費，必須先提供檔案檢視後才能確認最終報價</b>。</li>
+                  <li><b>標準交稿格式：</b>請勿自行拼大版，請以<b>「單張成品尺寸＋四邊出血」</b>輸出為<b>AI（文字轉外框）或多頁 PDF 檔</b>（1 頁 = 1 枚）。</li>
+                  <li><b>內容校對責任：</b>自排變數之姓名錯字、編號跳號、重複或條碼/QR Code 掃描異常，均由客戶端自行校對負責，我司依來稿原檔直接輸出。</li>
+                </ul>
+                <label class="caveat-agree-label">
+                  <input type="checkbox" id="chk-agree-caveat" onchange="recalcAll()">
+                  <span>我已了解並同意：自排變數需先提供檔案檢視，若有拼大版、無出血等狀況將另外加收處理費</span>
+                </label>
+              </div>
+            </div>
+          </div>
+
+          <div id="photo-var-caveat-wrap" style="display:none;">
+            <div class="amber-alert-banner">
+              <span style="font-size:1.35rem;">📸</span>
+              <span>大頭照／個人獨立圖檔專案提醒：若有套印大頭照之需求，須另外人工報價！</span>
+            </div>
+            <div class="caveat-box amber-box">
+              <ul class="caveat-list">
+                <li><b>為何須另外報價：</b>大頭照或個人獨立圖檔變數涉及照片裁切比例、人像置中對位、解析度檢核及 Excel 檔名關聯設定，工時與純文字／序號／QR Code 不同，<b>右側系統試算金額尚未包含大頭照套印處理費</b>。</li>
+                <li><b>專案核價方式：</b>請完成下方規格並複製明細連同「底圖樣張」與「照片數量」傳送給奇奧客服，將由專人為您專案報價。</li>
+              </ul>
+              <label class="caveat-agree-label amber-agree">
+                <input type="checkbox" id="chk-agree-photo-caveat" onchange="recalcAll()">
+                <span>我已了解：本案含大頭照／個人獨立圖檔套印需求，右側金額尚未含大頭照處理費，須由貴司另外人工報價</span>
+              </label>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 步驟 5 後加工與寄送 -->
+      <div class="card">
+        <div class="step-title" id="step5-title-text">⚙️ 5. 表面處理（必選）、邊角、打孔加工與寄送方式</div>
+
+        <div id="material-lock-notice" class="material-lock-banner" style="display:none;">
+          <span>🔒</span>
+          <span id="material-lock-notice-text">此材質規格限制：系統已自動鎖定對應加工條件。</span>
+        </div>
+
+        <div id="card-only-process-grid">
+          <div style="display:grid; grid-template-columns: 1fr 1fr; gap:12px;">
+            <div class="field-group">
+              <label class="field-label unselected-label" id="lbl-surface-title">表面處理（必選・霧膜 / 亮面）*：</label>
+              <select id="sel-surface" class="required-unselected" onchange="onSurfaceChange()">
+                <option value="" selected disabled>-- 請務必選擇霧膜或亮面 --</option>
+                <option value="霧膜">霧膜（質感防刮）</option>
+                <option value="亮面">亮面（光澤鮮豔）</option>
+                <option value="不上膜" hidden disabled>不上膜（銅西 0.3mm 專用鎖定）</option>
+                <option value="半霧面效果（UV直噴固有質感，無亮面選項）" hidden disabled>半霧面效果（僅限 UV 直噴）</option>
+              </select>
+            </div>
+            <div class="field-group">
+              <label class="field-label" id="lbl-corner-title">邊角處理（依材質自動鎖定）：</label>
+              <select id="sel-corner" onchange="recalcAll()">
+                <option value="四邊導圓角" selected>四邊導圓角（固定圓角）</option>
+                <option value="直角（不導圓角）">直角（不導圓角）</option>
+              </select>
+            </div>
+          </div>
+
+          <div style="display:grid; grid-template-columns: 1.4fr 1fr; gap:12px;">
+            <div class="field-group">
+              <label class="field-label" id="lbl-hole-title">打孔規格（預設不打孔；2孔 +NT$1/張）：</label>
+              <select id="sel-hole" onchange="recalcAll()">
+                <option value="不打孔" selected>不打孔 (NT$ 0)</option>
+                <option value="1孔 - 橫孔 (4×15mm長條孔)">1孔 - 橫孔 / 4×15mm長條孔 (不加價)</option>
+                <option value="1孔 - 橫孔 / 3.5×14mm長條孔 (不加價)" hidden disabled>1孔 - 橫孔 / 3.5×14mm長條孔 (不加價)</option>
+                <option value="1孔 - 圓孔">1孔 - 圓孔 (不加價)</option>
+                <option value="2孔 - 橫孔 (4×15mm長條孔)">2孔 - 橫孔 / 4×15mm長條孔 (+NT$ 1 / 張)</option>
+                <option value="2孔 - 圓孔">2孔 - 圓孔 (+NT$ 1 / 張)</option>
+              </select>
+            </div>
+            <div class="field-group">
+              <label class="field-label">寄送點數（滿 $3,500 免運 1 點）：</label>
+              <input type="number" id="inp-ship-points-card" min="1" value="1" oninput="syncShipPoints(this.value)">
+            </div>
+          </div>
+        </div>
+
+        <!-- 手環專用固定工藝展示區 -->
+        <div id="wristband-only-process-grid" style="display:none;">
+          <div style="display:grid; grid-template-columns: 1.4fr 1fr; gap:12px;">
+            <div class="field-group">
+              <label class="field-label">🔒 無紡布手環標準結構工藝（固定規格・每款基本10條）：</label>
+              <input type="text" class="locked-field" readonly value="單面全彩・不上膜・左側34mm破壞刀留白＋背膠自黏・214×19mm編排區">
+            </div>
+            <div class="field-group">
+              <label class="field-label">寄送點數（滿 $3,500 免運 1 點）：</label>
+              <input type="number" id="inp-ship-points-wb" min="1" value="1" oninput="syncShipPoints(this.value)">
+            </div>
+          </div>
+        </div>
+
+        <div class="field-group">
+          <label class="field-label">寄送方式（交易金額未滿 NT$ 3,500 收取運費 NT$ 120）：</label>
+          <select id="sel-ship-method" onchange="recalcAll()">
+            <option value="standard" selected>一般貨運 / 宅配（滿 $3,500 免運；未滿 $3,500 收取運費 $120）</option>
+            <option value="express">🚚 改寄國內快捷（額外費用會在正式下單時提列在正式報價單上）</option>
+          </select>
+          <div id="express-ship-notice" class="express-notice-box" style="display:none;">
+            🚨 <b>國內快捷提醒：</b>選擇改寄國內快捷，額外快捷運費將於正式下單確認重量／材積與收件地區後，提列在正式報價單上。
+          </div>
+        </div>
+
+        <div class="field-group" style="margin-bottom:0;">
+          <label class="field-label">特殊交期或包裝備註：</label>
+          <input type="text" id="inp-note" placeholder="例如：急件需求日期、各款數量配比（紅300/藍500）、流水號起訖區間...">
+        </div>
+      </div>
+
+      <!-- 步驟 6 交期 -->
+      <div class="card">
+        <div class="step-title">⏱️ 6. 交期與急件確認（必選）</div>
+        <div class="field-group" style="margin-bottom:0;">
+          <label class="field-label unselected-label" id="lbl-delivery-title">請點選確認本案交期需求（必選）*：</label>
+          <div class="radio-cards-2" id="delivery-mode-group">
+            <label class="radio-card unselected-card" onclick="selectDeliveryMode('normal', this)">
+              <input type="radio" name="delivery-mode" value="normal">
+              <div>
+                <div>標準工作天（稿件確認後 3～7 個工作天）</div>
+                <div style="font-size:0.78rem; color:#0f766e;">依標準牌價計算，不加收急件費</div>
+              </div>
+            </label>
+            <label class="radio-card unselected-card" onclick="selectDeliveryMode('urgent', this)">
+              <input type="radio" name="delivery-mode" value="urgent">
+              <div>
+                <div>🚨 特殊急件交期（需另外報價）</div>
+                <div style="font-size:0.78rem; color:#dc2626;">若特殊急件交期，請告知我司另外報價</div>
+              </div>
+            </label>
+          </div>
+
+          <div id="urgent-caveat-wrap" style="display:none;">
+            <div class="red-alert-banner">
+              <span style="font-size:1.3rem;">🚨</span>
+              <span>交期重要告知：標準工作天為「稿件確認後 3～7 個工作天」；若為特殊急件交期，請告知我司另外報價！</span>
+            </div>
+            <div class="caveat-box">
+              <label class="caveat-agree-label">
+                <input type="checkbox" id="chk-agree-urgent" onchange="recalcAll()">
+                <span>我已了解：標準工作天為稿件確認後 3～7 個工作天，本案屬特殊急件交期，需先告知貴司確認排程並另外報價</span>
+              </label>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 右側即時報價欄 -->
+    <div>
+      <div class="summary-card">
+        <div class="step-title" style="color:#0f766e;" id="summary-card-title">💰 即時同業初估報價明細</div>
+
+        <!-- 規格即時動態示意圖（大卡／手環自動切換） -->
+        <div id="spec-preview-container" class="spec-preview-box" style="display:none;">
+          <div class="spec-preview-title">
+            <span id="spec-preview-header-label">🪪 卡片規格即時示意圖</span>
+            <span id="spec-preview-dim-text" style="color:#1e3a8a; font-family:monospace;"></span>
+          </div>
+          <div id="spec-preview-svg"></div>
+          <div class="spec-preview-tags" id="spec-preview-tags"></div>
+        </div>
+
+        <div class="sum-row"><span id="lbl-base-print-row">印製費用 (<span id="lbl-mat-calc">待選材質尺寸</span>)</span><span id="val-base-print-cost" style="color:#dc2626; font-weight:800;">待點選</span></div>
+        <div class="sum-row"><span>超出版數加費 (第4組起)</span><span id="val-extra-layout">NT$ 0</span></div>
+        <div class="sum-row"><span>變數套印 / 檔案處理費</span><span id="val-var-pos" style="color:#dc2626; font-weight:800;">待點選</span></div>
+        <div class="sum-row"><span id="lbl-process-row">表面處理 / 打孔 / 圓角</span><span id="val-process-fee" style="color:#dc2626; font-weight:800;">待選表面處理</span></div>
+        <div class="sum-row"><span>運費 (<span id="lbl-ship-detail">未滿$3,500收$120</span>)</span><span id="val-ship-fee">NT$ 0</span></div>
+        <div class="sum-row"><span>交期排程條件</span><span id="val-delivery-status" style="color:#dc2626; font-weight:800;">待點選交期</span></div>
+
+        <div class="sum-divider"></div>
+
+        <div class="sum-row bold" id="row-raw-subtotal">
+          <span>一般同業未稅合計（正常牌價）</span>
+          <span id="val-raw-subtotal">待完成必選項目</span>
+        </div>
+
+        <div class="sum-row vip-deduct" id="row-vip-discount" style="display:none;">
+          <span id="lbl-vip-discount">🎉 VIP 專屬 7 折優惠折讓</span>
+          <span id="val-vip-discount">- NT$ 0</span>
+        </div>
+
+        <div class="sum-row bold" id="row-final-subtotal" style="display:none; color:#15803d; font-size:1.02rem;">
+          <span id="lbl-final-subtotal">您的 7 折專屬未稅合計</span>
+          <span id="val-subtotal">NT$ 0</span>
+        </div>
+
+        <div class="sum-row"><span>營業稅 (5%)</span><span id="val-tax">待完成必選項目</span></div>
+
+        <div class="grand-box locked-state" id="grand-box-container">
+          <div style="font-size:0.85rem; font-weight:800; color:#92400e;" id="lbl-grand-title">尚未完成所有必選規格</div>
+          <div class="grand-amount" id="val-grand">⚠️ 請完成左側紅色框線必選項目</div>
+          <div class="avg-unit-tag" id="val-avg-unit">尚缺項目：載入中...</div>
+
+          <div id="summary-photo-note" style="display:none; margin-top:7px; font-size:0.81rem; font-weight:900; color:#92400e; background:#fef3c7; border:1px solid #f59e0b; padding:6px 8px; border-radius:5px;">
+            📸 含大頭照／個人獨立圖檔變數：須另外人工報價（以上金額未含大頭照處理費）
+          </div>
+
+          <div id="summary-caveat-note" style="margin-top:7px; font-size:0.8rem; font-weight:900; color:#dc2626; background:#fee2e2; padding:5px 7px; border-radius:5px;">
+            ⚠️ 委託代套變數基本免費，但若是太複雜（如多版面、同底圖但變數排法/顏色不同）可能會收額外費用，需看到檔案才能做最後報價
+          </div>
+
+          <div id="summary-express-note" style="display:none; margin-top:6px; font-size:0.8rem; font-weight:900; color:#991b1b; background:#fee2e2; border:1px solid #f87171; padding:5px 7px; border-radius:5px;">
+            🚚 改寄國內快捷：額外費用會在正式下單時提列在正式報價單上
+          </div>
+          <div id="summary-urgent-note" style="display:none; margin-top:6px; font-size:0.8rem; font-weight:900; color:#fff; background:#dc2626; padding:5px 7px; border-radius:5px;">
+            🚨 特殊急件交期：標準為稿件確認後 3～7 個工作天，急件請告知我司另外報價
+          </div>
+        </div>
+
+        <div class="preliminary-quote-box">
+          📌 <b>重要聲明：</b>此次線上估價僅為<b>初估報價（非正式報價）</b>；標準工作天為<b>稿件確認後 3～7 個工作天</b>；確認下單並傳送檔案後，我司將依實際檔案複雜度進行報價增減。
+        </div>
+
+        <button type="button" class="btn-submit" id="btn-send-quote" disabled onclick="submitQuoteToChiao()">🔒 請先完成所有紅色框線必選項目</button>
+        <button type="button" class="btn-copy" id="btn-copy-quote" disabled onclick="copyLineQuote()">🔒 請先完成所有紅色框線必選項目</button>
+        <button type="button" class="btn-reset" onclick="resetForNewQuote()">🔄 再估一筆（保留聯絡資料・重設規格）</button>
+        <div id="submit-status-box" style="margin-top:10px; font-size:0.86rem; font-weight:700; text-align:center;"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  const APP_VERSION = "v1.2";
+  const GAS_API_URL = "https://script.google.com/macros/s/AKfycbzh3EjwKPqPavG1ABPyEnALHUbY_J2_goY-DUoBo63w2rG0xKI848Bs_d_vln3q9D6Irw/exec";
+
+  let ALL_PRICE_MATRIX = [];
+  let CFG = {
+    FREE_LAYOUTS: 3, EXTRA_LAYOUT_FEE: 300, FREE_SAME_VAR_GROUPS: 2, EXTRA_VAR_GROUP_FEE: 300,
+    TWO_HOLE_UNIT_FEE: 1, ROUND_CORNER_UNIT_FEE: 0, GLOSSY_SURFACE_UNIT_FEE: 0,
+    EXTRA_SHIP_POINT_FEE: 100, MIN_FREE_SHIP_AMOUNT: 3500, UNDER_MIN_SHIP_FEE: 120
+  };
+
+  let allowedCategories = ["card", "wristband"];
+  let productCategory = "card";
+  let visualMode = "", varOwnerMode = "", varPosMode = "", deliveryMode = "";
+  let lockedPeerSession = null, lastQuoteResult = {}, sharedShipPoints = 1;
+
+  (function initVersionDisplay() {
+    const loginBadge = document.getElementById("login-version-badge");
+    if (loginBadge) loginBadge.innerText = `CHIAO B2B PORTAL · 統一編號實名驗證 · ${APP_VERSION}`;
+    const topTag = document.getElementById("topbar-version-tag");
+    if (topTag) topTag.innerText = APP_VERSION;
+  })();
+
+  function parseAllowedCategories(rawPerm) {
+    const clean = String(rawPerm || "全部").replace(/\s+/g, "").toLowerCase();
+    if (!clean || clean === "全部" || clean === "all" || (clean.includes("大卡") && clean.includes("手環"))) {
+      return ["card", "wristband"];
+    }
+    if (clean.includes("手環") || clean === "wristband") {
+      return ["wristband"];
+    }
+    if (clean.includes("大卡") || clean === "card") {
+      return ["card"];
+    }
+    return ["card", "wristband"];
+  }
+
+  function isWristbandMaterial(matName) {
+    const clean = (matName || "").replace(/\s+/g, "");
+    return clean.includes("手環") || clean.includes("無紡布") || clean.includes("不織布");
+  }
+
+  function getActiveMatrix() {
+    if (productCategory === "wristband") {
+      return ALL_PRICE_MATRIX.filter(x => isWristbandMaterial(x.material));
+    }
+    return ALL_PRICE_MATRIX.filter(x => !isWristbandMaterial(x.material));
+  }
+
+  function isThinArtCard(matName) {
+    const clean = (matName || "").replace(/\s+/g, "").replace(/．/g, ".");
+    return clean.includes("銅西") && clean.includes("0.3");
+  }
+
+  function isUvDirectCard(matName) {
+    const clean = (matName || "").replace(/\s+/g, "").toUpperCase();
+    return clean.includes("直噴") || clean.includes("UV");
+  }
+
+  function syncShipPoints(val) {
+    sharedShipPoints = Math.max(1, parseInt(val) || 1);
+    document.getElementById("inp-ship-points-card").value = sharedShipPoints;
+    document.getElementById("inp-ship-points-wb").value = sharedShipPoints;
+    recalcAll();
+  }
+
+  function setSelectState(selEl, lblEl, isValid, normalLabelText, unselectedLabelText) {
+    if (isValid) {
+      selEl.classList.remove("required-unselected");
+      if (lblEl) { lblEl.classList.remove("unselected-label"); if (normalLabelText) lblEl.innerText = normalLabelText; }
+    } else {
+      selEl.classList.add("required-unselected");
+      if (lblEl) { lblEl.classList.add("unselected-label"); if (unselectedLabelText) lblEl.innerText = unselectedLabelText; }
+    }
+  }
+
+  async function handlePeerLogin() {
+    const taxId = document.getElementById("taxid-input").value.trim().replace(/\D/g, "");
+    const errEl = document.getElementById("login-error-msg");
+    const btn = document.getElementById("btn-login-submit");
+    if (!/^\d{8}$/.test(taxId)) { errEl.innerText = "請輸入正確的 8 碼數字統一編號！"; return; }
+    btn.disabled = true; btn.innerText = "⏳ 正在驗證統編並載入專屬價目表..."; errEl.innerText = "";
+    try {
+      const res = await fetch(GAS_API_URL, { method: "POST", body: JSON.stringify({ action: "login", taxId: taxId, appVersion: APP_VERSION }) });
+      const data = await res.json();
+      if (data.status === "ok") {
+        if (!Array.isArray(data.prices) || data.prices.length === 0) {
+          errEl.innerText = "價目表資料載入異常，請聯繫奇奧人員確認試算表設定。";
+          btn.disabled = false; btn.innerText = "🔓 驗證統一編號並進入系統"; return;
+        }
+        ALL_PRICE_MATRIX = data.prices;
+        if (data.settings) CFG = Object.assign(CFG, data.settings);
+        enterPortal(data.peer);
+      } else { errEl.innerText = data.message || "統一編號驗證失敗"; }
+    } catch (e) { errEl.innerText = "連線失敗，請檢查網路或 GAS 網址設定"; }
+    btn.disabled = false; btn.innerText = "🔓 驗證統一編號並進入系統";
+  }
+
+  function enterPortal(peer) {
+    const disc = (typeof peer.discount === "number" && peer.discount > 0 && peer.discount <= 1) ? peer.discount : 1.0;
+    peer.discount = disc; lockedPeerSession = peer;
+
+    allowedCategories = parseAllowedCategories(peer.allowedProducts);
+    const bar = document.getElementById("product-switcher-bar");
+    const btnCard = document.getElementById("tab-btn-card");
+    const btnWb = document.getElementById("tab-btn-wristband");
+
+    btnCard.style.display = allowedCategories.includes("card") ? "flex" : "none";
+    btnWb.style.display = allowedCategories.includes("wristband") ? "flex" : "none";
+    if (allowedCategories.length === 1) bar.classList.add("single-mode");
+    else bar.classList.remove("single-mode");
+
+    document.getElementById("login-screen").style.display = "none";
+    document.getElementById("app-main").style.display = "block";
+    document.getElementById("peer-company-badge").innerText = `🔒 已鎖定：${peer.company} (${peer.taxId})`;
+    const vipBadge = document.getElementById("vip-discount-badge");
+    if (disc < 1) {
+      const zhe = Math.round(disc * 100) / 10;
+      vipBadge.style.display = "inline-block"; vipBadge.innerText = `🌟 專屬 ${zhe} 折 VIP 夥伴`;
+    } else { vipBadge.style.display = "none"; }
+    document.getElementById("peer-taxid").value = peer.taxId || "";
+    document.getElementById("peer-company").value = peer.company || "";
+    document.getElementById("peer-contact").value = peer.contact || "";
+    document.getElementById("peer-phone").value = peer.phone || "";
+    document.getElementById("peer-email").value = peer.email || "";
+
+    switchProductCategory(allowedCategories[0]);
+  }
+
+  function logoutPeer() {
+    lockedPeerSession = null; ALL_PRICE_MATRIX = []; allowedCategories = ["card", "wristband"];
+    document.getElementById("app-main").style.display = "none";
+    document.getElementById("login-screen").style.display = "flex";
+    document.getElementById("taxid-input").value = "";
+  }
+
+  function switchProductCategory(cat) {
+    if (!allowedCategories.includes(cat)) return;
+    productCategory = cat;
+    const btnCard = document.getElementById("tab-btn-card");
+    const btnWb = document.getElementById("tab-btn-wristband");
+    btnCard.classList.remove("active-card-tab");
+    btnWb.classList.remove("active-wb-tab");
+    if (cat === "card") btnCard.classList.add("active-card-tab");
+    else btnWb.classList.add("active-wb-tab");
+
+    resetAndInitForm();
+    document.getElementById("submit-status-box").innerText = "";
+  }
+
+  function resetForNewQuote() {
+    resetAndInitForm();
+    document.getElementById("submit-status-box").innerText = "";
+    document.getElementById("step-1-card")?.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+
+  function updateVisualModeCardsForCategory() {
+    const isWb = (productCategory === "wristband");
+    const grid = document.getElementById("visual-mode-group");
+    const photoCard = document.getElementById("vm-card-photo");
+    const wbMultiVarCard = document.getElementById("vm-card-wb-multivar");
+
+    if (isWb) {
+      grid.classList.add("wb-stack");
+      photoCard.style.display = "none";
+      wbMultiVarCard.style.display = "flex";
+      document.getElementById("vm-title-multi").innerText = "② 多款分色混搭（無變數）";
+      document.getElementById("vm-title-vartext").innerText = "③ 單一版面＋套印文字／編號／QR";
+      document.getElementById("vm-desc-single").innerText = "所有手環圖案完全一致（每款基本起印 10 條；左側 34mm 破壞刀留白＋214×19mm 固定編排區），無個人變數。";
+      document.getElementById("vm-desc-multi").innerText = "同尺寸多款分色底圖（如休閒組水藍／挑戰組活力橘／工作組綠色）混搭湊總條數，每款基本起印 10 條。";
+      document.getElementById("vm-desc-vartext").innerText = "單一款式底圖，在 214×19mm 編排區逐條變動流水號、組別編號或 QR Code（基本起印 10 條；左側 34mm 破壞刀區須留白）。";
+
+      const tamperKnifeSvg = (x, y, w, h) => `
+        <rect x="${x}" y="${y}" width="${w}" height="${h}" fill="#ffffff" stroke="#94a3b8" stroke-width="1.2"/>
+        <path d="M${x+6} ${y+6} Q${x+14} ${y+2} ${x+22} ${y+6} T${x+w-6} ${y+6}
+                 M${x+6} ${y+h*0.33} Q${x+14} ${y+h*0.25} ${x+22} ${y+h*0.33} T${x+w-6} ${y+h*0.33}
+                 M${x+6} ${y+h*0.66} Q${x+14} ${y+h*0.58} ${x+22} ${y+h*0.66} T${x+w-6} ${y+h*0.66}
+                 M${x+6} ${y+h-6} Q${x+14} ${y+h-10} ${x+22} ${y+h-6} T${x+w-6} ${y+h-6}
+                 M${x+w/2} ${y+6} L${x+w/2} ${y+h-6}"
+              fill="none" stroke="#86efac" stroke-width="1.4" stroke-linecap="round"/>`;
+
+      document.getElementById("vm-svg-single").innerHTML = `
+        <svg width="100%" height="84" viewBox="0 0 520 84" xmlns="http://www.w3.org/2000/svg">
+          <rect x="10" y="14" width="500" height="44" rx="3" fill="#ffffff" stroke="#0284c7" stroke-width="1.8"/>
+          ${tamperKnifeSvg(10, 14, 68, 44)}
+          <text x="44" y="33" font-size="9.5" font-weight="bold" fill="#dc2626" text-anchor="middle">破壞刀留白</text>
+          <text x="44" y="47" font-size="9" font-weight="bold" fill="#475569" text-anchor="middle">(34mm)</text>
+          <rect x="78" y="14" width="424" height="44" fill="#38bdf8"/>
+          <text x="290" y="34" font-size="13.5" font-weight="bold" fill="#ffffff" text-anchor="middle">214mm × 19mm 編排區（全數同款固定圖面）</text>
+          <text x="290" y="49" font-size="10" font-weight="bold" fill="#f0f9ff" text-anchor="middle">單面全彩印刷・重要圖文離邊 2mm</text>
+          <rect x="502" y="14" width="8" height="44" fill="#ffffff"/>
+          <text x="260" y="75" font-size="10.5" font-weight="bold" fill="#475569" text-anchor="middle">左側 34mm 破壞刀區無法印刷須留白 ｜ 最右側 1.5~2mm 留白無法印滿版</text>
+        </svg>`;
+
+      document.getElementById("vm-svg-multi").innerHTML = `
+        <svg width="100%" height="114" viewBox="0 0 520 114" xmlns="http://www.w3.org/2000/svg">
+          <rect x="10" y="8" width="500" height="28" rx="3" fill="#ffffff" stroke="#0284c7" stroke-width="1.5"/>
+          ${tamperKnifeSvg(10, 8, 66, 28)}
+          <text x="43" y="25" font-size="8.5" font-weight="bold" fill="#64748b" text-anchor="middle">破壞刀留白</text>
+          <rect x="76" y="8" width="427" height="28" fill="#38bdf8"/>
+          <text x="288" y="26.5" font-size="12.5" font-weight="bold" fill="#ffffff" text-anchor="middle">款 A：休閒組（水藍底）× N 條（每款基本 10 條）</text>
+
+          <rect x="10" y="43" width="500" height="28" rx="3" fill="#ffffff" stroke="#ea580c" stroke-width="1.5"/>
+          ${tamperKnifeSvg(10, 43, 66, 28)}
+          <text x="43" y="60" font-size="8.5" font-weight="bold" fill="#64748b" text-anchor="middle">破壞刀留白</text>
+          <rect x="76" y="43" width="427" height="28" fill="#fb923c"/>
+          <text x="288" y="61.5" font-size="12.5" font-weight="bold" fill="#ffffff" text-anchor="middle">款 B：挑戰組（活力橘）× N 條（每款基本 10 條）</text>
+
+          <rect x="10" y="78" width="500" height="28" rx="3" fill="#ffffff" stroke="#16a34a" stroke-width="1.5"/>
+          ${tamperKnifeSvg(10, 78, 66, 28)}
+          <text x="43" y="95" font-size="8.5" font-weight="bold" fill="#64748b" text-anchor="middle">破壞刀留白</text>
+          <rect x="76" y="78" width="427" height="28" fill="#4ade80"/>
+          <text x="288" y="96.5" font-size="12.5" font-weight="bold" fill="#064e3b" text-anchor="middle">款 C：工作組（草綠底）× N 條（每款基本 10 條）</text>
+        </svg>`;
+
+      document.getElementById("vm-svg-vartext").innerHTML = `
+        <svg width="100%" height="96" viewBox="0 0 520 96" xmlns="http://www.w3.org/2000/svg">
+          <rect x="10" y="12" width="500" height="44" rx="3" fill="#ffffff" stroke="#0284c7" stroke-width="1.8"/>
+          ${tamperKnifeSvg(10, 12, 68, 44)}
+          <text x="44" y="31" font-size="9.5" font-weight="bold" fill="#dc2626" text-anchor="middle">破壞刀留白</text>
+          <text x="44" y="45" font-size="9" font-weight="bold" fill="#475569" text-anchor="middle">(34mm)</text>
+          <rect x="78" y="12" width="424" height="44" fill="#38bdf8"/>
+          <text x="148" y="39" font-size="14" font-weight="bold" fill="#ffffff" text-anchor="middle">休閒組</text>
+          <rect x="196" y="21" width="76" height="26" rx="2" fill="#ffffff" stroke="#dc2626" stroke-width="1.5" stroke-dasharray="3 2"/>
+          <text x="234" y="39" font-size="13.5" font-weight="bold" fill="#0284c7" text-anchor="middle">001</text>
+          <text x="415" y="39" font-size="13" font-weight="bold" fill="#ffffff" text-anchor="middle">城市輕健走</text>
+          <text x="260" y="78" font-size="11" font-weight="bold" fill="#0f766e" text-anchor="middle">單一款式底圖＋Excel 名冊連動流水號／編號／QR（右側 74mm 黏貼覆蓋區避開重要圖文）</text>
+        </svg>`;
+
+      document.getElementById("vm-svg-wb-multivar").innerHTML = `
+        <svg width="100%" height="114" viewBox="0 0 520 114" xmlns="http://www.w3.org/2000/svg">
+          <rect x="10" y="8" width="500" height="36" rx="3" fill="#ffffff" stroke="#0284c7" stroke-width="1.6"/>
+          ${tamperKnifeSvg(10, 8, 66, 36)}
+          <text x="43" y="29" font-size="8.5" font-weight="bold" fill="#64748b" text-anchor="middle">破壞刀留白</text>
+          <rect x="76" y="8" width="427" height="36" fill="#38bdf8"/>
+          <text x="142" y="31" font-size="13" font-weight="bold" fill="#ffffff" text-anchor="middle">休閒組</text>
+          <rect x="188" y="15" width="68" height="22" rx="2" fill="#ffffff" stroke="#dc2626" stroke-width="1.4" stroke-dasharray="3 2"/>
+          <text x="222" y="30.5" font-size="12" font-weight="bold" fill="#0284c7" text-anchor="middle">001~500</text>
+          <text x="415" y="30.5" font-size="12" font-weight="bold" fill="#ffffff" text-anchor="middle">水藍款 × N 條</text>
+
+          <rect x="10" y="51" width="500" height="36" rx="3" fill="#ffffff" stroke="#ea580c" stroke-width="1.6"/>
+          ${tamperKnifeSvg(10, 51, 66, 36)}
+          <text x="43" y="72" font-size="8.5" font-weight="bold" fill="#64748b" text-anchor="middle">破壞刀留白</text>
+          <rect x="76" y="51" width="427" height="36" fill="#fb923c"/>
+          <text x="142" y="74" font-size="13" font-weight="bold" fill="#ffffff" text-anchor="middle">挑戰組</text>
+          <rect x="188" y="58" width="68" height="22" rx="2" fill="#ffffff" stroke="#dc2626" stroke-width="1.4" stroke-dasharray="3 2"/>
+          <text x="222" y="73.5" font-size="12" font-weight="bold" fill="#ea580c" text-anchor="middle">001~800</text>
+          <text x="415" y="73.5" font-size="12" font-weight="bold" fill="#ffffff" text-anchor="middle">橘色款 × N 條</text>
+
+          <text x="260" y="105" font-size="10.8" font-weight="bold" fill="#b45309" text-anchor="middle">多款底色分組混搭＋各款獨立流水號／QR（每款基本起印 10 條・Excel 依款式分工作表）</text>
+        </svg>`;
+    } else {
+      grid.classList.remove("wb-stack");
+      photoCard.style.display = "flex";
+      wbMultiVarCard.style.display = "none";
+      document.getElementById("vm-title-multi").innerText = "② 多版面混搭（無變數）";
+      document.getElementById("vm-title-vartext").innerText = "③ 套印文字／編號／QR";
+      document.getElementById("vm-desc-single").innerText = "所有卡片正面／背面圖案完全一致，無需套印個人姓名、編號或條碼。";
+      document.getElementById("vm-desc-multi").innerText = "同尺寸多款固定底圖（如貴賓/工作/志工證）混搭湊總張數，無個人變數。";
+      document.getElementById("vm-desc-vartext").innerText = "逐張變動姓名、職稱、流水號或 QR Code（不含個人大頭照）。";
+
+      document.getElementById("vm-svg-single").innerHTML = `
+        <svg width="100%" height="112" viewBox="0 0 240 100" xmlns="http://www.w3.org/2000/svg">
+          <rect x="82" y="5" width="76" height="90" rx="6" fill="#eff6ff" stroke="#2563eb" stroke-width="2"/>
+          <rect x="109" y="11" width="22" height="4.5" rx="2" fill="#fff" stroke="#1e40af" stroke-width="1.4"/>
+          <rect x="92" y="23" width="56" height="18" rx="3" fill="#2563eb"/>
+          <text x="120" y="35.5" font-size="10.5" font-weight="bold" fill="#fff" text-anchor="middle">活動通行證</text>
+          <line x1="94" y1="53" x2="146" y2="53" stroke="#93c5fd" stroke-width="3" stroke-linecap="round"/>
+          <line x1="100" y1="63" x2="140" y2="63" stroke="#bfdbfe" stroke-width="2.5" stroke-linecap="round"/>
+          <text x="120" y="83" font-size="9.5" font-weight="bold" fill="#1e40af" text-anchor="middle">全數同款固定圖面</text>
+        </svg>`;
+
+      document.getElementById("vm-svg-multi").innerHTML = `
+        <svg width="100%" height="112" viewBox="0 0 240 100" xmlns="http://www.w3.org/2000/svg">
+          <rect x="14" y="8" width="62" height="84" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+          <rect x="21" y="18" width="48" height="16" rx="2.5" fill="#059669"/>
+          <text x="45" y="29" font-size="9.2" font-weight="bold" fill="#fff" text-anchor="middle">款A 貴賓證</text>
+          <text x="45" y="56" font-size="9" fill="#065f46" text-anchor="middle">固定圖面</text>
+          <text x="45" y="79" font-size="8.8" font-weight="bold" fill="#059669" text-anchor="middle">× N張</text>
+
+          <rect x="89" y="8" width="62" height="84" rx="5" fill="#eff6ff" stroke="#2563eb" stroke-width="1.8"/>
+          <rect x="96" y="18" width="48" height="16" rx="2.5" fill="#2563eb"/>
+          <text x="120" y="29" font-size="9.2" font-weight="bold" fill="#fff" text-anchor="middle">款B 工作證</text>
+          <text x="120" y="56" font-size="9" fill="#1e40af" text-anchor="middle">固定圖面</text>
+          <text x="120" y="79" font-size="8.8" font-weight="bold" fill="#2563eb" text-anchor="middle">× N張</text>
+
+          <rect x="164" y="8" width="62" height="84" rx="5" fill="#fff7ed" stroke="#ea580c" stroke-width="1.8"/>
+          <rect x="171" y="18" width="48" height="16" rx="2.5" fill="#ea580c"/>
+          <text x="195" y="29" font-size="9.2" font-weight="bold" fill="#fff" text-anchor="middle">款C 媒體證</text>
+          <text x="195" y="56" font-size="9" fill="#9a3412" text-anchor="middle">固定圖面</text>
+          <text x="195" y="79" font-size="8.8" font-weight="bold" fill="#ea580c" text-anchor="middle">× N張</text>
+        </svg>`;
+
+      document.getElementById("vm-svg-vartext").innerHTML = `
+        <svg width="100%" height="112" viewBox="0 0 240 100" xmlns="http://www.w3.org/2000/svg">
+          <rect x="16" y="7" width="78" height="86" rx="5" fill="#f8fafc" stroke="#334155" stroke-width="1.8"/>
+          <rect x="23" y="15" width="64" height="13" rx="2.5" fill="#1e3a8a"/>
+          <rect x="23" y="34" width="64" height="18" rx="2.5" fill="#fef2f2" stroke="#dc2626" stroke-width="1.4" stroke-dasharray="3 2"/>
+          <text x="55" y="46.5" font-size="9.5" font-weight="bold" fill="#dc2626" text-anchor="middle">王小明 / 001</text>
+          <rect x="42" y="58" width="26" height="26" rx="2.5" fill="#fff" stroke="#dc2626" stroke-width="1.4" stroke-dasharray="2.5 1.8"/>
+          <text x="55" y="74.5" font-size="9" font-weight="bold" fill="#dc2626" text-anchor="middle">QR</text>
+
+          <path d="M103 50 L127 50" stroke="#2563eb" stroke-width="2.5" marker-end="url(#arrow-blue)"/>
+          <defs><marker id="arrow-blue" markerWidth="7" markerHeight="7" refX="4.5" refY="3.5" orient="auto"><path d="M0,0 L7,3.5 L0,7 Z" fill="#2563eb"/></marker></defs>
+
+          <rect x="134" y="14" width="90" height="72" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="1.6"/>
+          <rect x="134" y="14" width="90" height="17" rx="4" fill="#059669"/>
+          <text x="179" y="26" font-size="9" font-weight="bold" fill="#fff" text-anchor="middle">Excel 名冊連動</text>
+          <text x="179" y="45" font-size="8.5" fill="#065f46" text-anchor="middle">001 王小明 [QR]</text>
+          <text x="179" y="60" font-size="8.5" fill="#065f46" text-anchor="middle">002 陳大文 [QR]</text>
+          <text x="179" y="75" font-size="8.5" fill="#065f46" text-anchor="middle">003 林美玲 [QR]</text>
+        </svg>`;
+    }
+  }
+
+  function resetAndInitForm() {
+    visualMode = ""; varOwnerMode = ""; varPosMode = ""; deliveryMode = "";
+    const isWb = (productCategory === "wristband");
+    const activeList = getActiveMatrix();
+    const mats = [...new Set(activeList.map(x => x.material))];
+
+    updateVisualModeCardsForCategory();
+
+    document.getElementById("lbl-qty-title").innerText = isWb ? "3. 總製作數量 (條・每款基本起印 10 條)：" : "3. 總製作數量 (張)：";
+    document.getElementById("step5-title-text").innerText = isWb
+      ? "⚙️ 5. 無紡布手環標準結構工藝（每款基本10條・左側34mm破壞刀留白）與寄送方式"
+      : "⚙️ 5. 表面處理（必選）、邊角、打孔加工與寄送方式";
+    document.getElementById("card-only-process-grid").style.display = isWb ? "none" : "block";
+    document.getElementById("wristband-only-process-grid").style.display = isWb ? "block" : "none";
+    document.getElementById("lbl-process-row").innerText = isWb ? "手環結構 (34mm破壞刀留白)" : "表面處理 / 打孔 / 圓角";
+
+    const selMat = document.getElementById("sel-material");
+    const selSize = document.getElementById("sel-size");
+
+    if (isWb && mats.length === 1) {
+      selMat.innerHTML = `<option value="${mats[0]}" selected>${mats[0]}</option>`;
+      setSelectState(selMat, document.getElementById("lbl-material-title"), true, "1. 手環材質（已自動選定）：", "1. 選擇材質（必選）*：");
+      const sizes = activeList.filter(x => x.material === mats[0]);
+      if (sizes.length === 1) {
+        selSize.innerHTML = `<option value="${sizes[0].size}" selected>${sizes[0].size}</option>`;
+        setSelectState(selSize, document.getElementById("lbl-size-title"), true, "2. 手環尺寸（已自動選定）：", "2. 選擇尺寸（必選）*：");
+      } else {
+        selSize.innerHTML = `<option value="" selected disabled>-- 請務必選擇手環尺寸 --</option>` + sizes.map(s => `<option value="${s.size}">${s.size}</option>`).join("");
+        setSelectState(selSize, document.getElementById("lbl-size-title"), false, "2. 選擇手環尺寸：", "2. 選擇手環尺寸（必選）*：");
+      }
+    } else if (isWb && mats.length === 0) {
+      selMat.innerHTML = `<option value="" selected disabled>-- 試算表尚未建立無紡布手環資料 --</option>`;
+      setSelectState(selMat, document.getElementById("lbl-material-title"), false, "1. 選擇手環材質：", "1. 選擇手環材質（必選）*：");
+      selSize.innerHTML = `<option value="" selected disabled>-- 請先於試算表新增手環規格 --</option>`;
+      setSelectState(selSize, document.getElementById("lbl-size-title"), false, "2. 選擇手環尺寸：", "2. 選擇手環尺寸（必選）*：");
+    } else {
+      selMat.innerHTML = `<option value="" selected disabled>-- 請務必選擇卡片材質 --</option>` + mats.map(m => `<option value="${m}">${m}</option>`).join("");
+      setSelectState(selMat, document.getElementById("lbl-material-title"), false, "1. 選擇卡片材質：", "1. 選擇卡片材質（必選）*：");
+      selSize.innerHTML = `<option value="" selected disabled>-- 請先選擇上方材質 --</option>`;
+      setSelectState(selSize, document.getElementById("lbl-size-title"), false, "2. 選擇卡片尺寸：", "2. 選擇卡片尺寸（必選）*：");
+    }
+
+    document.getElementById("inp-qty").value = 300;
+    document.getElementById("inp-layouts").value = 1;
+    sharedShipPoints = 1;
+    document.getElementById("inp-ship-points-card").value = 1;
+    document.getElementById("inp-ship-points-wb").value = 1;
+    document.getElementById("inp-note").value = "";
+
+    document.querySelectorAll("#visual-mode-group .visual-mode-card").forEach(c => { c.classList.remove("active", "active-warning"); c.classList.add("unselected-card"); });
+    document.getElementById("lbl-visual-mode-title").classList.add("unselected-label");
+    document.getElementById("lbl-visual-mode-title").innerText = "步驟 A：請依據稿件結構點選對應圖卡（必選）*：";
+
+    document.getElementById("layout-count-subbox").style.display = "none";
+    document.getElementById("var-owner-subbox").style.display = "none";
+    document.getElementById("photo-var-caveat-wrap").style.display = "none";
+    document.getElementById("diff-pos-excel-hint").style.display = "none";
+
+    document.querySelectorAll("#var-owner-group .radio-card").forEach(c => { c.classList.remove("active", "active-danger"); c.classList.add("unselected-card"); const r = c.querySelector("input"); if (r) r.checked = false; });
+    document.getElementById("lbl-var-owner-title").classList.add("unselected-label");
+    document.getElementById("lbl-var-owner-title").innerText = "步驟 B：請點選變數資料製作方式（必選）*：";
+    document.getElementById("chiao-var-wrap").style.display = "none";
+    document.getElementById("client-var-caveat-wrap").style.display = "none";
+
+    document.querySelectorAll("#var-pos-group .radio-card").forEach(c => { c.classList.remove("active"); c.classList.add("unselected-card"); const r = c.querySelector("input"); if (r) r.checked = false; });
+    document.getElementById("lbl-var-pos-title").classList.add("unselected-label");
+    document.getElementById("lbl-var-pos-title").innerText = "步驟 C：請點選各版面變數位置、排法或顏色是否相同（必選）*：";
+
+    ["chk-agree-chiao-caveat", "chk-agree-caveat", "chk-agree-photo-caveat", "chk-agree-urgent"].forEach(id => { const el = document.getElementById(id); if (el) el.checked = false; });
+
+    const selSurface = document.getElementById("sel-surface");
+    const optNoFilm = selSurface.querySelector('option[value="不上膜"]');
+    const optSemiMatte = selSurface.querySelector('option[value^="半霧面"]');
+    if (optNoFilm) { optNoFilm.hidden = true; optNoFilm.disabled = true; }
+    if (optSemiMatte) { optSemiMatte.hidden = true; optSemiMatte.disabled = true; }
+    selSurface.disabled = false; selSurface.classList.remove("locked-select"); selSurface.value = "";
+    setSelectState(selSurface, document.getElementById("lbl-surface-title"), false, "表面處理（霧膜 / 亮面）：", "表面處理（必選・霧膜 / 亮面）*：");
+
+    const selCorner = document.getElementById("sel-corner");
+    selCorner.value = "四邊導圓角";
+    selCorner.disabled = true;
+    selCorner.classList.add("locked-select");
+    document.getElementById("lbl-corner-title").innerText = "🔒 邊角處理（依材質自動鎖定）：";
+
+    const selHole = document.getElementById("sel-hole");
+    const optUvHole = selHole.querySelector('option[value^="1孔 - 橫孔 / 3.5"]');
+    if (optUvHole) { optUvHole.hidden = true; optUvHole.disabled = true; }
+    selHole.disabled = false; selHole.classList.remove("locked-select"); selHole.value = "不打孔";
+    document.getElementById("lbl-hole-title").innerText = "打孔規格（預設不打孔；2孔 +NT$1/張）：";
+
+    document.getElementById("sel-ship-method").value = "standard";
+
+    document.querySelectorAll("#delivery-mode-group .radio-card").forEach(c => { c.classList.remove("active", "active-danger"); c.classList.add("unselected-card"); const r = c.querySelector("input"); if (r) r.checked = false; });
+    document.getElementById("lbl-delivery-title").classList.add("unselected-label");
+    document.getElementById("lbl-delivery-title").innerText = "請點選確認本案交期需求（必選）*：";
+    document.getElementById("urgent-caveat-wrap").style.display = "none";
+    document.getElementById("material-lock-notice").style.display = "none";
+    recalcAll();
+  }
+
+  function applyMaterialConstraints(mat) {
+    if (productCategory === "wristband") {
+      document.getElementById("material-lock-notice").style.display = "none";
+      return;
+    }
+    const isLockedThin = isThinArtCard(mat);
+    const isUvDirect = isUvDirectCard(mat);
+    const lockNotice = document.getElementById("material-lock-notice");
+    const lockNoticeText = document.getElementById("material-lock-notice-text");
+    const selSurface = document.getElementById("sel-surface");
+    const selCorner = document.getElementById("sel-corner");
+    const selHole = document.getElementById("sel-hole");
+    const lblSurface = document.getElementById("lbl-surface-title");
+    const lblCorner = document.getElementById("lbl-corner-title");
+    const lblHole = document.getElementById("lbl-hole-title");
+
+    const optNoFilm = selSurface.querySelector('option[value="不上膜"]');
+    const optSemiMatte = selSurface.querySelector('option[value^="半霧面"]');
+    const optUvHole = selHole.querySelector('option[value^="1孔 - 橫孔 / 3.5"]');
+
+    if (isLockedThin) {
+      if (optNoFilm) { optNoFilm.hidden = false; optNoFilm.disabled = false; }
+      if (optSemiMatte) { optSemiMatte.hidden = true; optSemiMatte.disabled = true; }
+      if (optUvHole) { optUvHole.hidden = true; optUvHole.disabled = true; }
+
+      lockNotice.style.display = "flex";
+      if (lockNoticeText) lockNoticeText.innerText = "此材質（銅西 0.3mm）規格限制：系統已自動設定為「不上膜」、「不打孔」、「直角（不導圓角）」。";
+      selSurface.value = "不上膜"; selSurface.disabled = true; selSurface.classList.remove("required-unselected"); selSurface.classList.add("locked-select");
+      lblSurface.classList.remove("unselected-label"); lblSurface.innerText = "🔒 表面處理（銅西 0.3mm 自動鎖定）：";
+
+      selCorner.value = "直角（不導圓角）";
+      selCorner.disabled = true;
+      selCorner.classList.add("locked-select");
+      lblCorner.innerText = "🔒 邊角處理（銅西 0.3mm 固定直角）：";
+
+      selHole.value = "不打孔"; selHole.disabled = true; selHole.classList.add("locked-select");
+      lblHole.innerText = "🔒 打孔規格（銅西 0.3mm 自動鎖定）：";
+    } else if (isUvDirect) {
+      if (optNoFilm) { optNoFilm.hidden = true; optNoFilm.disabled = true; }
+      if (optSemiMatte) { optSemiMatte.hidden = false; optSemiMatte.disabled = false; }
+      if (optUvHole) { optUvHole.hidden = false; optUvHole.disabled = false; }
+
+      lockNotice.style.display = "flex";
+      if (lockNoticeText) lockNoticeText.innerText = "UV直噴規格說明：卡片表面呈現「半霧面效果」（無亮面選項），邊角固定「四邊導圓角」，孔位固定為「1孔 - 橫孔 / 3.5×14mm長條孔 (不加價)」。";
+      selSurface.value = "半霧面效果（UV直噴固有質感，無亮面選項）"; selSurface.disabled = true; selSurface.classList.remove("required-unselected"); selSurface.classList.add("locked-select");
+      lblSurface.classList.remove("unselected-label"); lblSurface.innerText = "🔒 表面效果（UV直噴呈現半霧面效果・無亮面）：";
+
+      selCorner.value = "四邊導圓角";
+      selCorner.disabled = true;
+      selCorner.classList.add("locked-select");
+      lblCorner.innerText = "🔒 邊角處理（固定四邊導圓角）：";
+
+      selHole.value = "1孔 - 橫孔 / 3.5×14mm長條孔 (不加價)"; selHole.disabled = true; selHole.classList.add("locked-select");
+      lblHole.innerText = "🔒 打孔規格（UV直噴固定為 3.5×14mm 橫孔）：";
+    } else {
+      if (optNoFilm) { optNoFilm.hidden = true; optNoFilm.disabled = true; }
+      if (optSemiMatte) { optSemiMatte.hidden = true; optSemiMatte.disabled = true; }
+      if (optUvHole) { optUvHole.hidden = true; optUvHole.disabled = true; }
+
+      lockNotice.style.display = "none";
+      if (selSurface.disabled || selSurface.value === "不上膜" || selSurface.value.startsWith("半霧面")) {
+        selSurface.disabled = false; selSurface.classList.remove("locked-select"); selSurface.value = "";
+      }
+      setSelectState(selSurface, lblSurface, (selSurface.value === "霧膜" || selSurface.value === "亮面"), "表面處理（霧膜 / 亮面）：", "表面處理（必選・霧膜 / 亮面）*：");
+
+      selCorner.value = "四邊導圓角";
+      selCorner.disabled = true;
+      selCorner.classList.add("locked-select");
+      lblCorner.innerText = "🔒 邊角處理（固定四邊導圓角）：";
+
+      if (selHole.disabled || selHole.value.startsWith("1孔 - 橫孔 / 3.5")) { selHole.disabled = false; selHole.classList.remove("locked-select"); selHole.value = "不打孔"; lblHole.innerText = "打孔規格（預設不打孔；2孔 +NT$1/張）："; }
+    }
+  }
+
+  function onMaterialChange() {
+    const selMat = document.getElementById("sel-material");
+    const mat = selMat.value;
+    const isWb = (productCategory === "wristband");
+    setSelectState(selMat, document.getElementById("lbl-material-title"), !!mat, isWb ? "1. 選擇手環材質：" : "1. 選擇卡片材質：", isWb ? "1. 選擇手環材質（必選）*：" : "1. 選擇卡片材質（必選）*：");
+    const sizes = getActiveMatrix().filter(x => x.material === mat);
+    const selSize = document.getElementById("sel-size");
+    selSize.innerHTML = `<option value="" selected disabled>-- 請務必選擇尺寸 --</option>` + sizes.map(s => `<option value="${s.size}">${s.size}</option>`).join("");
+    setSelectState(selSize, document.getElementById("lbl-size-title"), false, isWb ? "2. 選擇手環尺寸：" : "2. 選擇卡片尺寸：", isWb ? "2. 選擇手環尺寸（必選）*：" : "2. 選擇卡片尺寸（必選）*：");
+    applyMaterialConstraints(mat);
+    recalcAll();
+  }
+
+  function onSizeChange() {
+    const selSize = document.getElementById("sel-size");
+    const isWb = (productCategory === "wristband");
+    setSelectState(selSize, document.getElementById("lbl-size-title"), !!selSize.value, isWb ? "2. 選擇手環尺寸：" : "2. 選擇卡片尺寸：", isWb ? "2. 選擇手環尺寸（必選）*：" : "2. 選擇卡片尺寸（必選）*：");
+    recalcAll();
+  }
+
+  function onSurfaceChange() {
+    const sel = document.getElementById("sel-surface");
+    const valid = (sel.value === "霧膜" || sel.value === "亮面");
+    setSelectState(sel, document.getElementById("lbl-surface-title"), valid, "表面處理（霧膜 / 亮面）：", "表面處理（必選・霧膜 / 亮面）*：");
+    recalcAll();
+  }
+
+  function selectVisualMode(mode, el) {
+    visualMode = mode;
+    const isWb = (productCategory === "wristband");
+    const unitWord = isWb ? "條" : "張";
+    document.querySelectorAll("#visual-mode-group .visual-mode-card").forEach(c => c.classList.remove("active", "active-warning", "unselected-card"));
+    el.classList.add(mode === "var_photo" ? "active-warning" : "active");
+    const lbl = document.getElementById("lbl-visual-mode-title");
+    lbl.classList.remove("unselected-label"); lbl.innerText = "步驟 A：已選擇稿件版面與變數模式：";
+
+    const layoutBox = document.getElementById("layout-count-subbox");
+    const inpLayouts = document.getElementById("inp-layouts");
+    const layoutHint = document.getElementById("layout-count-hint");
+    const varOwnerBox = document.getElementById("var-owner-subbox");
+    const photoWrap = document.getElementById("photo-var-caveat-wrap");
+
+    if (mode === "single") {
+      inpLayouts.value = 1; layoutBox.style.display = "none"; varOwnerBox.style.display = "none"; photoWrap.style.display = "none";
+    } else if (mode === "multi_static") {
+      if (parseInt(inpLayouts.value) < 2) inpLayouts.value = 2;
+      layoutBox.style.display = "block";
+      layoutHint.innerText = isWb
+        ? `💡 同一尺寸多款固定底圖可合併計算總條數（每款基本起印 10 條；各款數量不一可於下方備註簡述配比）；基本費內含 3 版，第 4 版起每版 +NT$ 300。`
+        : `💡 同一尺寸多款固定底圖（無個人變數）可合併計算總印製${unitWord}數；基本費內含 3 版，第 4 版起每版 +NT$ 300。`;
+      varOwnerBox.style.display = "none"; photoWrap.style.display = "none";
+    } else if (mode === "var_text") {
+      layoutBox.style.display = "block";
+      layoutHint.innerText = isWb
+        ? "💡 手環每款基本起印 10 條；若所有手環共用同一張底圖且變數排法/顏色相同，請填 1；若有多款底圖或不同排法/顏色，請填入總組數。"
+        : "💡 若所有版面共用同一張底圖且變數排法/顏色相同，請填 1；若有多款底圖或同底圖但不同排法/顏色，請填入總組數。";
+      varOwnerBox.style.display = "block"; photoWrap.style.display = "none";
+    } else if (mode === "var_multi_color") {
+      if (parseInt(inpLayouts.value) < 2) inpLayouts.value = 2;
+      layoutBox.style.display = "block";
+      layoutHint.innerText = "💡 多款分色手環＋各自套印流水號／編號／QR：每款基本起印 10 條（各款數量不一可於備註簡述配比）；請填入底色款式／變數模板總數（含 3 組，第 4 組起每組 +NT$ 300）。";
+      varOwnerBox.style.display = "block"; photoWrap.style.display = "none";
+    } else if (mode === "var_photo") {
+      layoutBox.style.display = "block";
+      layoutHint.innerText = "💡 請填入實際底圖／變數模板總數，並於備註填寫大頭照人數／張數以便人工核價。";
+      varOwnerBox.style.display = "block"; photoWrap.style.display = "block";
+    }
+    recalcAll();
+  }
+
+  function selectVarOwner(val, el) {
+    varOwnerMode = val;
+    document.querySelectorAll("#var-owner-group .radio-card").forEach(c => c.classList.remove("active", "active-danger", "unselected-card"));
+    el.classList.add(val === "client" ? "active-danger" : "active");
+    const r = el.querySelector("input"); if (r) r.checked = true;
+    const lbl = document.getElementById("lbl-var-owner-title");
+    lbl.classList.remove("unselected-label"); lbl.innerText = "步驟 B：變數資料製作方式：";
+    document.getElementById("chiao-var-wrap").style.display = (val === "chiao") ? "block" : "none";
+    document.getElementById("client-var-caveat-wrap").style.display = (val === "client") ? "block" : "none";
+    recalcAll();
+  }
+
+  function selectVarPos(val, el) {
+    varPosMode = val;
+    document.querySelectorAll("#var-pos-group .radio-card").forEach(c => c.classList.remove("active", "unselected-card"));
+    el.classList.add("active");
+    const r = el.querySelector("input"); if (r) r.checked = true;
+    const lbl = document.getElementById("lbl-var-pos-title");
+    lbl.classList.remove("unselected-label"); lbl.innerText = "步驟 C：各版面變數位置、排法或顏色規則：";
+    document.getElementById("diff-pos-excel-hint").style.display = (val === "different") ? "block" : "none";
+    const inpLayouts = document.getElementById("inp-layouts");
+    const layoutHint = document.getElementById("layout-count-hint");
+    if (val === "different") {
+      if (parseInt(inpLayouts.value) < 2) inpLayouts.value = 2;
+      if (layoutHint) layoutHint.innerText = "💡 若同底圖但有 3 種變數排法或顏色，請在此填入變數模板總數「3」，並依該 3 組分工作表提供 Excel 名冊。";
+    } else if (layoutHint) {
+      layoutHint.innerText = "💡 若所有版面共用同一張底圖且變數排法/顏色相同，請填 1；若有多款底圖但同位置同規格變數，請填入底圖款數。";
+    }
+    recalcAll();
+  }
+
+  function selectDeliveryMode(val, el) {
+    deliveryMode = val;
+    document.querySelectorAll("#delivery-mode-group .radio-card").forEach(c => c.classList.remove("active", "active-danger", "unselected-card"));
+    el.classList.add(val === "urgent" ? "active-danger" : "active");
+    const r = el.querySelector("input"); if (r) r.checked = true;
+    const lbl = document.getElementById("lbl-delivery-title");
+    lbl.classList.remove("unselected-label"); lbl.innerText = "本案交期需求：";
+    document.getElementById("urgent-caveat-wrap").style.display = (val === "urgent") ? "block" : "none";
+    recalcAll();
+  }
+
+  function isVariableVisualMode(mode) {
+    return mode === "var_text" || mode === "var_multi_color" || mode === "var_photo";
+  }
+
+  function getMissingSelections() {
+    const isWb = (productCategory === "wristband");
+    const mat = document.getElementById("sel-material").value;
+    const size = document.getElementById("sel-size").value;
+    const isLockedThin = !isWb && isThinArtCard(mat);
+    const isUvDirect = !isWb && isUvDirectCard(mat);
+    const surfaceSpec = isWb ? "不上膜（無紡布原材）" : (isLockedThin ? "不上膜" : (isUvDirect ? "半霧面效果（UV直噴固有質感，無亮面選項）" : document.getElementById("sel-surface").value));
+
+    const missing = [];
+    if (!mat) missing.push(isWb ? "手環材質" : "卡片材質");
+    if (!size) missing.push(isWb ? "手環尺寸" : "卡片尺寸");
+    if (!visualMode) missing.push("版面圖式與變數方式");
+    const needsVarSub = isVariableVisualMode(visualMode);
+    if (needsVarSub && !varOwnerMode) missing.push("變數製作方式");
+    if (needsVarSub && varOwnerMode === "chiao" && !varPosMode) missing.push("各版變數位置/排法/顏色規則");
+    if (!isWb && !isLockedThin && !isUvDirect && surfaceSpec !== "霧膜" && surfaceSpec !== "亮面") missing.push("表面處理");
+    if (!deliveryMode) missing.push("交期條件");
+    return missing;
+  }
+
+  function renderSpecPreview() {
+    const box = document.getElementById("spec-preview-container");
+    const svgWrap = document.getElementById("spec-preview-svg");
+    const dimText = document.getElementById("spec-preview-dim-text");
+    const tagsWrap = document.getElementById("spec-preview-tags");
+    const headerLbl = document.getElementById("spec-preview-header-label");
+
+    const isWb = (productCategory === "wristband");
+    const mat = document.getElementById("sel-material").value;
+    const size = document.getElementById("sel-size").value;
+    if (!mat || !size) {
+      box.style.display = "none";
+      return;
+    }
+
+    const nums = size.match(/(\d+(?:\.\d+)?)\s*[xX×*]\s*(\d+(?:\.\d+)?)/);
+
+    if (isWb) {
+      let hMm = nums ? parseFloat(nums[1]) : 19;
+      let wMm = nums ? parseFloat(nums[2]) : 250;
+      if (hMm > wMm) { const tmp = hMm; hMm = wMm; wMm = tmp; }
+
+      headerLbl.innerText = "🎗️ 無紡布手環完稿結構示意圖";
+      dimText.innerText = `成品 ${wMm} × ${hMm} mm`;
+      box.style.display = "block";
+      svgWrap.innerHTML = `
+        <svg width="100%" height="132" viewBox="0 0 340 132" xmlns="http://www.w3.org/2000/svg">
+          <rect x="10" y="26" width="320" height="44" rx="2" fill="#ffffff" stroke="#0284c7" stroke-width="1.8"/>
+          <rect x="10" y="26" width="46" height="44" fill="#ffffff" stroke="#94a3b8" stroke-width="1.2"/>
+          <path d="M15 32 Q21 28 27 32 T39 32 T51 32
+                   M15 43 Q21 39 27 43 T39 43 T51 43
+                   M15 54 Q21 50 27 54 T39 54 T51 54
+                   M15 64 Q21 60 27 64 T39 64 T51 64
+                   M33 31 L33 65" fill="none" stroke="#86efac" stroke-width="1.3"/>
+          <text x="33" y="45" font-size="8.5" font-weight="bold" fill="#dc2626" text-anchor="middle">破壞刀</text>
+          <text x="33" y="57" font-size="8" font-weight="bold" fill="#475569" text-anchor="middle">34mm留白</text>
+
+          <rect x="56" y="26" width="268" height="44" fill="#38bdf8"/>
+          <rect x="234" y="27" width="90" height="42" fill="#0284c7" opacity="0.35" stroke="#ffffff" stroke-width="1" stroke-dasharray="2.5 2"/>
+          <text x="145" y="45" font-size="11" font-weight="bold" fill="#ffffff" text-anchor="middle">214mm × 19mm 編排區</text>
+          <text x="145" y="59" font-size="8.8" font-weight="bold" fill="#f0f9ff" text-anchor="middle">重要圖文請離邊 2mm</text>
+          <text x="279" y="45" font-size="8.5" font-weight="bold" fill="#ffffff" text-anchor="middle">黏貼位 74mm</text>
+          <text x="279" y="57" font-size="7.8" font-weight="bold" fill="#e0f2fe" text-anchor="middle">黏貼會遮住</text>
+
+          <rect x="324" y="26" width="6" height="44" fill="#ffffff"/>
+
+          <text x="170" y="88" font-size="10.5" font-weight="bold" fill="#1e293b" text-anchor="middle">成品總長 ${wMm}mm × 寬 ${hMm}mm（每款基本起印 10 條）</text>
+          <text x="170" y="104" font-size="9" font-weight="bold" fill="#dc2626" text-anchor="middle">⚠️ 左側 34mm 破壞刀區無法印刷 ｜ 右側 1.5~2mm 留白無法印滿版</text>
+        </svg>`;
+      tagsWrap.innerHTML = `
+        <span class="spec-tag">每款基本10條</span>
+        <span class="spec-tag">左側34mm破壞刀留白</span>
+        <span class="spec-tag">214×19mm編排區</span>
+      `;
+      return;
+    }
+
+    headerLbl.innerText = "🪪 卡片規格即時示意圖";
+    const isLockedThin = isThinArtCard(mat);
+    const isUvDirect = isUvDirectCard(mat);
+    const surfaceSpec = isLockedThin ? "不上膜" : (isUvDirect ? "半霧面效果" : document.getElementById("sel-surface").value);
+    const holeSpec = isLockedThin ? "不打孔" : (isUvDirect ? "1孔 - 橫孔 / 3.5×14mm" : document.getElementById("sel-hole").value);
+    const cornerSpec = isLockedThin ? "直角" : "四邊導圓角";
+
+    let wMm = nums ? parseFloat(nums[1]) : 86;
+    let hMm = nums ? parseFloat(nums[2]) : 54;
+
+    const maxBox = 112;
+    const scale = maxBox / Math.max(wMm, hMm);
+    const cardW = Math.max(44, Math.round(wMm * scale));
+    const cardH = Math.max(44, Math.round(hMm * scale));
+    const cardX = Math.round((220 - cardW) / 2);
+    const cardY = Math.round((140 - cardH) / 2);
+    const rx = isLockedThin ? 0 : 7;
+
+    let fillColor = "#f1f5f9";
+    let surfaceLabel = surfaceSpec || "未選表面";
+    let glossOverlay = "";
+    if (surfaceSpec === "亮面") {
+      fillColor = "#dbeafe";
+      glossOverlay = `<polygon points="${cardX},${cardY} ${cardX + cardW * 0.55},${cardY} ${cardX},${cardY + cardH * 0.75}" fill="#ffffff" opacity="0.55"/>`;
+    } else if (surfaceSpec === "霧膜") {
+      fillColor = "#e2e8f0";
+    } else if (isUvDirect) {
+      fillColor = "#e0e7ff";
+      surfaceLabel = "半霧面(UV直噴)";
+    } else if (isLockedThin) {
+      fillColor = "#fef3c7";
+      surfaceLabel = "不上膜";
+    }
+
+    let holesSvg = "";
+    const holeY = cardY + 9;
+    const midX = cardX + cardW / 2;
+    if (holeSpec.startsWith("1孔")) {
+      if (holeSpec.includes("圓孔")) {
+        holesSvg = `<circle cx="${midX}" cy="${holeY + 2}" r="3.5" fill="#ffffff" stroke="#dc2626" stroke-width="1.5"/>`;
+      } else {
+        holesSvg = `<rect x="${midX - 11}" y="${holeY}" width="22" height="4.5" rx="2.2" fill="#ffffff" stroke="#dc2626" stroke-width="1.5"/>`;
+      }
+    } else if (holeSpec.startsWith("2孔")) {
+      const offset = Math.max(14, Math.round(cardW * 0.26));
+      if (holeSpec.includes("圓孔")) {
+        holesSvg = `
+          <circle cx="${midX - offset}" cy="${holeY + 2}" r="3.5" fill="#ffffff" stroke="#dc2626" stroke-width="1.5"/>
+          <circle cx="${midX + offset}" cy="${holeY + 2}" r="3.5" fill="#ffffff" stroke="#dc2626" stroke-width="1.5"/>`;
+      } else {
+        holesSvg = `
+          <rect x="${midX - offset - 9}" y="${holeY}" width="18" height="4.5" rx="2.2" fill="#ffffff" stroke="#dc2626" stroke-width="1.5"/>
+          <rect x="${midX + offset - 9}" y="${holeY}" width="18" height="4.5" rx="2.2" fill="#ffffff" stroke="#dc2626" stroke-width="1.5"/>`;
+      }
+    }
+
+    const shortHole = holeSpec.split("(")[0].trim();
+    box.style.display = "block";
+    dimText.innerText = `${wMm} × ${hMm} mm`;
+    svgWrap.innerHTML = `
+      <svg width="100%" height="142" viewBox="0 0 220 142" xmlns="http://www.w3.org/2000/svg">
+        <rect x="${cardX + 3}" y="${cardY + 3}" width="${cardW}" height="${cardH}" rx="${rx}" fill="#cbd5e1"/>
+        <rect x="${cardX}" y="${cardY}" width="${cardW}" height="${cardH}" rx="${rx}" fill="${fillColor}" stroke="#1e3a8a" stroke-width="1.8"/>
+        ${glossOverlay}
+        ${holesSvg}
+        <text x="${midX}" y="${cardY + cardH / 2 + 4}" font-size="10" font-weight="bold" fill="#1e3a8a" text-anchor="middle">${surfaceLabel}</text>
+        <text x="${midX}" y="${cardY + cardH + 12}" font-size="9" font-weight="bold" fill="#475569" text-anchor="middle">寬 ${wMm}mm</text>
+        <text x="${cardX + cardW + 8}" y="${cardY + cardH / 2 + 3}" font-size="9" font-weight="bold" fill="#475569" text-anchor="start">高 ${hMm}mm</text>
+      </svg>`;
+
+    tagsWrap.innerHTML = `
+      <span class="spec-tag">${cornerSpec}</span>
+      <span class="spec-tag">${surfaceLabel}</span>
+      <span class="spec-tag">${shortHole}</span>
+    `;
+  }
+
+  function recalcAll() {
+    const isWb = (productCategory === "wristband");
+    const unitWord = isWb ? "條" : "張";
+    const mat = document.getElementById("sel-material").value;
+    const isLockedThin = !isWb && isThinArtCard(mat);
+    const isUvDirect = !isWb && isUvDirectCard(mat);
+    const size = document.getElementById("sel-size").value;
+    const qty = Math.max(1, parseInt(document.getElementById("inp-qty").value) || 1);
+    const layoutCount = (visualMode === "single") ? 1 : Math.max(1, parseInt(document.getElementById("inp-layouts").value) || 1);
+
+    const surfaceSpec = isWb
+      ? "不上膜（無紡布原材防水撕不破）"
+      : (isLockedThin ? "不上膜" : (isUvDirect ? "半霧面效果（UV直噴固有質感，無亮面選項）" : document.getElementById("sel-surface").value));
+    const holeSpec = isWb
+      ? "左側34mm破壞刀留白＋背膠自黏"
+      : (isLockedThin ? "不打孔" : (isUvDirect ? "1孔 - 橫孔 / 3.5×14mm長條孔 (不加價)" : document.getElementById("sel-hole").value));
+    const cornerSpec = isWb
+      ? "214×19mm編排區（右側2mm留白）"
+      : (isLockedThin ? "直角（不導圓角）" : "四邊導圓角");
+
+    const shipPoints = sharedShipPoints;
+    const shipMethod = document.getElementById("sel-ship-method").value;
+
+    document.getElementById("express-ship-notice").style.display = (shipMethod === "express") ? "block" : "none";
+    document.getElementById("summary-express-note").style.display = (shipMethod === "express") ? "block" : "none";
+
+    const item = getActiveMatrix().find(x => x.material === mat && x.size === size);
+    const tierBar = document.getElementById("tier-display-bar");
+    const basePrintEl = document.getElementById("val-base-print-cost");
+    let baseTierPrice = 0, appliedBaseFee = 1600;
+
+    if (item && item.tiers.length > 0) {
+      baseTierPrice = item.tiers[0].price;
+      for (const t of item.tiers) { if (qty >= t.minQty) baseTierPrice = t.price; }
+      if (Array.isArray(item.baseFees) && item.baseFees.length > 0) {
+        appliedBaseFee = item.baseFees[0].fee;
+        for (const b of item.baseFees) { if (qty >= b.minQty) appliedBaseFee = b.fee; }
+      }
+      const combinedPrintCost = Math.round(qty * baseTierPrice) + appliedBaseFee;
+
+      tierBar.classList.remove("unselected-hint");
       if (isWb) {
         const minWbTotal = layoutCount * 10;
         const underMinWarn = (qty < minWbTotal)
@@ -8,3 +1476,337 @@ tierBar.classList.remove("unselected-hint");
       } else {
         tierBar.innerHTML = `✅ <b>已依輸入數量（${qty.toLocaleString()} ${unitWord}）自動套用同業專屬級距計價</b>`;
       }
+      document.getElementById("lbl-mat-calc").innerText = `共 ${qty.toLocaleString()} ${unitWord}`;
+      basePrintEl.style.color = "#334155";
+      basePrintEl.style.fontWeight = "normal";
+      basePrintEl.innerText = `NT$ ${combinedPrintCost.toLocaleString()}`;
+    } else {
+      tierBar.classList.add("unselected-hint");
+      tierBar.innerText = isWb
+        ? "⚠️ 請先選擇「1. 手環材質」與「2. 手環尺寸」以顯示適用計價（每款基本起印 10 條）"
+        : "⚠️ 請先選擇「1. 卡片材質」與「2. 卡片尺寸」以顯示適用計價";
+      document.getElementById("lbl-mat-calc").innerText = "待選材質尺寸";
+      basePrintEl.style.color = "#dc2626";
+      basePrintEl.style.fontWeight = "800";
+      basePrintEl.innerText = "待點選";
+    }
+
+    const cardCost = Math.round(qty * baseTierPrice);
+    const extraLayouts = Math.max(0, layoutCount - CFG.FREE_LAYOUTS);
+    const extraLayoutFee = extraLayouts * CFG.EXTRA_LAYOUT_FEE;
+    document.getElementById("val-extra-layout").innerText = `NT$ ${extraLayoutFee.toLocaleString()}`;
+
+    const needsVarSub = isVariableVisualMode(visualMode);
+    const diffVarFee = (needsVarSub && varOwnerMode === "chiao" && varPosMode === "different") ? (layoutCount * CFG.EXTRA_VAR_GROUP_FEE) : 0;
+
+    let varPosLabel = "";
+    const varPosEl = document.getElementById("val-var-pos");
+    const sumCaveatEl = document.getElementById("summary-caveat-note");
+    document.getElementById("summary-photo-note").style.display = (visualMode === "var_photo") ? "block" : "none";
+
+    if (!visualMode) {
+      varPosEl.style.color = "#dc2626"; varPosEl.style.fontWeight = "800"; varPosEl.innerText = "待點選";
+      sumCaveatEl.style.display = "block";
+    } else if (visualMode === "single") {
+      varPosLabel = "單一版面（無個人變數）";
+      varPosEl.style.color = "#0f766e"; varPosEl.style.fontWeight = "800"; varPosEl.innerText = "NT$ 0 (無變數)";
+      sumCaveatEl.style.display = "none";
+    } else if (visualMode === "multi_static") {
+      varPosLabel = `多版面混搭（共 ${layoutCount} 款固定底圖，無個人變數）`;
+      varPosEl.style.color = "#0f766e"; varPosEl.style.fontWeight = "800"; varPosEl.innerText = "NT$ 0 (無個人變數)";
+      sumCaveatEl.style.display = "none";
+    } else {
+      sumCaveatEl.style.display = "block";
+      const modePrefix = (visualMode === "var_photo")
+        ? "【含大頭照/個人圖檔變數-須另外報價】"
+        : (visualMode === "var_multi_color" ? "【多款多色分組＋套印流水號/編號/QR】" : "【套印文字/編號/QR變數】");
+
+      if (!varOwnerMode || (varOwnerMode === "chiao" && !varPosMode)) {
+        varPosEl.style.color = "#dc2626"; varPosEl.style.fontWeight = "800"; varPosEl.innerText = "待點選製作方式";
+      } else if (varOwnerMode === "client") {
+        varPosLabel = `${modePrefix} 客戶自行完成變數（可存AI或多頁PDF；可能會另外額外收取處理費，需看到檔案才能報價）`;
+        varPosEl.innerHTML = `<span style="color:#dc2626; font-weight:800;">視檔案狀況另計 (需看檔)</span>`;
+        sumCaveatEl.innerText = "⚠️ 自排變數可能另收處理費，需看到檔案才能做最後報價";
+      } else if (varPosMode === "different") {
+        varPosLabel = `${modePrefix} 委託我司代套變數（基本免費，但若是太複雜可能會收額外費用）- 多版面／變數位置、排法或顏色不同（初估每組+$300，依複雜度審檔確認）`;
+        varPosEl.style.color = "#334155"; varPosEl.style.fontWeight = "normal";
+        varPosEl.innerHTML = `NT$ ${diffVarFee.toLocaleString()} <span style="font-size:0.75rem; color:#dc2626;">(+看檔確認)</span>`;
+        sumCaveatEl.innerText = "⚠️ 多版面或同底圖但變數排法/顏色不同：依模板總數與複雜度酌收處理費，需看到底圖與分頁 Excel 才能最終報價";
+      } else {
+        varPosLabel = `${modePrefix} 委託我司代套變數（基本免費，但若是太複雜可能會收額外費用）- 各版變數位置、排法與顏色完全相同`;
+        varPosEl.innerHTML = `<span style="color:#0f766e; font-weight:800;">NT$ 0 (基本免費/複雜另計)</span>`;
+        sumCaveatEl.innerText = "⚠️ 委託我司代套變數基本免費，但若是太複雜可能會收額外費用，需看到檔案才能做最後報價";
+      }
+    }
+
+    const isSurfaceReady = isWb || isLockedThin || isUvDirect || (surfaceSpec === "霧膜" || surfaceSpec === "亮面");
+    const isTwoHole = !isWb && !isLockedThin && !isUvDirect && holeSpec.startsWith("2孔");
+    const holeFee = isTwoHole ? (qty * CFG.TWO_HOLE_UNIT_FEE) : 0;
+    const cornerFee = (!isWb && !isLockedThin && cornerSpec === "四邊導圓角") ? (qty * CFG.ROUND_CORNER_UNIT_FEE) : 0;
+    const surfaceFee = (!isWb && !isLockedThin && !isUvDirect && surfaceSpec === "亮面") ? (qty * CFG.GLOSSY_SURFACE_UNIT_FEE) : 0;
+    const processFee = Math.round(holeFee + cornerFee + surfaceFee);
+
+    const procEl = document.getElementById("val-process-fee");
+    if (isWb) {
+      procEl.style.color = "#0f766e"; procEl.style.fontWeight = "800"; procEl.innerText = "NT$ 0 (34mm破壞刀留白/自黏)";
+    } else if (!isSurfaceReady) {
+      procEl.style.color = "#dc2626"; procEl.style.fontWeight = "800"; procEl.innerText = "待選表面處理";
+    } else if (isLockedThin) {
+      procEl.style.color = "#1e3a8a"; procEl.style.fontWeight = "800"; procEl.innerText = "NT$ 0 (不上膜/不打孔/直角)";
+    } else if (isUvDirect) {
+      procEl.style.color = "#1e3a8a"; procEl.style.fontWeight = "800"; procEl.innerText = "NT$ 0 (半霧面/導圓角/3.5×14mm橫孔)";
+    } else {
+      procEl.style.color = "#334155"; procEl.style.fontWeight = "normal"; procEl.innerText = `NT$ ${processFee.toLocaleString()} (${surfaceSpec}/導圓角)`;
+    }
+
+    const discountRate = (lockedPeerSession && typeof lockedPeerSession.discount === "number") ? lockedPeerSession.discount : 1.0;
+    const hasDiscount = discountRate < 1;
+    const zheLabel = Math.round(discountRate * 100) / 10;
+    const prodRawSubtotal = cardCost + appliedBaseFee + extraLayoutFee + diffVarFee + processFee;
+    const prodNetAmount = hasDiscount ? Math.round(prodRawSubtotal * discountRate) : prodRawSubtotal;
+
+    const minFreeThreshold = CFG.MIN_FREE_SHIP_AMOUNT || 3500;
+    const underMinShipFee = (prodNetAmount < minFreeThreshold) ? (CFG.UNDER_MIN_SHIP_FEE || 120) : 0;
+    const extraPointShipFee = Math.max(0, shipPoints - 1) * (CFG.EXTRA_SHIP_POINT_FEE || 100);
+    const totalShipFee = underMinShipFee + extraPointShipFee;
+
+    const lblShipDetail = document.getElementById("lbl-ship-detail");
+    const valShipFee = document.getElementById("val-ship-fee");
+    let shipDetailText = "";
+    if (!item) {
+      lblShipDetail.innerText = `未滿$${minFreeThreshold.toLocaleString()}收$${CFG.UNDER_MIN_SHIP_FEE || 120}`;
+      valShipFee.style.color = "#64748b"; valShipFee.innerText = "待計算";
+    } else {
+      if (underMinShipFee > 0 && extraPointShipFee > 0) shipDetailText = `未滿$${minFreeThreshold.toLocaleString()}收$${underMinShipFee}+多點$${extraPointShipFee}`;
+      else if (underMinShipFee > 0) shipDetailText = `未滿$${minFreeThreshold.toLocaleString()}收$${underMinShipFee}`;
+      else if (extraPointShipFee > 0) shipDetailText = `滿額免運1點+多點$${extraPointShipFee}`;
+      else shipDetailText = `滿$${minFreeThreshold.toLocaleString()}免運`;
+      lblShipDetail.innerText = shipDetailText;
+      valShipFee.style.color = "#334155";
+      valShipFee.innerHTML = shipMethod === "express" ? `NT$ ${totalShipFee.toLocaleString()} <span style="font-size:0.75rem; color:#dc2626; font-weight:800;">(+快捷另計)</span>` : `NT$ ${totalShipFee.toLocaleString()}`;
+    }
+
+    const deliveryStatusEl = document.getElementById("val-delivery-status");
+    const sumUrgentEl = document.getElementById("summary-urgent-note");
+    let deliveryLabel = "";
+    if (!deliveryMode) {
+      deliveryStatusEl.style.color = "#dc2626"; deliveryStatusEl.style.fontWeight = "800"; deliveryStatusEl.innerText = "待點選交期";
+      sumUrgentEl.style.display = "none";
+    } else if (deliveryMode === "urgent") {
+      deliveryLabel = "特殊急件交期（標準為稿件確認後 3～7 個工作天，急件請告知我司另外報價）";
+      deliveryStatusEl.style.color = "#dc2626"; deliveryStatusEl.style.fontWeight = "800"; deliveryStatusEl.innerText = "🚨 特殊急件（需另外報價）";
+      sumUrgentEl.style.display = "block";
+    } else {
+      deliveryLabel = "標準工作天（稿件確認後 3～7 個工作天）";
+      deliveryStatusEl.style.color = "#0f766e"; deliveryStatusEl.style.fontWeight = "800"; deliveryStatusEl.innerText = "定稿後 3～7 工作天";
+      sumUrgentEl.style.display = "none";
+    }
+
+    const missingList = getMissingSelections();
+    const isAllReady = (missingList.length === 0 && !!item);
+    const rawSubtotal = prodRawSubtotal + totalShipFee;
+    const finalSubtotal = prodNetAmount + totalShipFee;
+    const discountAmount = rawSubtotal - finalSubtotal;
+    const tax = Math.round(finalSubtotal * 0.05);
+    const grandTotal = finalSubtotal + tax;
+    const unitAvgPrice = (finalSubtotal / qty).toFixed(2).replace(/\.?0+$/, "");
+
+    const grandBox = document.getElementById("grand-box-container");
+    const btnSend = document.getElementById("btn-send-quote");
+    const btnCopy = document.getElementById("btn-copy-quote");
+    const rowRaw = document.getElementById("row-raw-subtotal");
+    const rowVip = document.getElementById("row-vip-discount");
+    const rowFinal = document.getElementById("row-final-subtotal");
+
+    if (!isAllReady) {
+      rowRaw.classList.remove("strike"); rowVip.style.display = "none"; rowFinal.style.display = "none";
+      document.getElementById("val-raw-subtotal").innerText = "待完成必選項目";
+      document.getElementById("val-tax").innerText = "待完成必選項目";
+      grandBox.classList.add("locked-state");
+      document.getElementById("lbl-grand-title").innerText = `尚未完成必選規格（尚缺 ${missingList.length} 項）`;
+      document.getElementById("val-grand").innerText = "⚠️ 請先完成左側紅色框線必選項目";
+      document.getElementById("val-avg-unit").innerText = `尚缺點選：${missingList.join("、")}`;
+      btnSend.disabled = true; btnSend.innerText = `🔒 尚缺 ${missingList.length} 項必選規格（請點選紅框項目）`;
+      btnCopy.disabled = true; btnCopy.innerText = `🔒 尚缺 ${missingList.length} 項必選規格（請點選紅框項目）`;
+    } else {
+      document.getElementById("val-raw-subtotal").innerText = `NT$ ${rawSubtotal.toLocaleString()}`;
+      if (hasDiscount) {
+        rowRaw.classList.add("strike"); rowVip.style.display = "flex"; rowFinal.style.display = "flex";
+        document.getElementById("lbl-vip-discount").innerText = `🎉 VIP 專屬 ${zheLabel} 折優惠折讓`;
+        document.getElementById("val-vip-discount").innerText = `- NT$ ${discountAmount.toLocaleString()}`;
+        document.getElementById("lbl-final-subtotal").innerText = `您的 ${zheLabel} 折專屬未稅合計`;
+        document.getElementById("lbl-grand-title").innerText = `您的 ${zheLabel} 折含稅總金額 (初估報價)`;
+      } else {
+        rowRaw.classList.remove("strike"); rowVip.style.display = "none"; rowFinal.style.display = "none";
+        document.getElementById("lbl-grand-title").innerText = `同業含稅總金額 (初估報價)`;
+      }
+      document.getElementById("val-subtotal").innerText = `NT$ ${finalSubtotal.toLocaleString()}`;
+      document.getElementById("val-tax").innerText = `NT$ ${tax.toLocaleString()}`;
+      grandBox.classList.remove("locked-state");
+      document.getElementById("val-grand").innerText = `NT$ ${grandTotal.toLocaleString()}`;
+      document.getElementById("val-avg-unit").innerText = `均攤發票未稅單價：NT$ ${unitAvgPrice} / ${unitWord}`;
+      btnSend.disabled = false; btnSend.innerText = "📩 送出初估明細並寄送雙方存查";
+      btnCopy.disabled = false; btnCopy.innerText = "📋 複製初估明細貼至 LINE";
+    }
+
+    const shipMethodLabel = (shipMethod === "express") ? "改寄國內快捷（額外費用會在正式下單時提列在正式報價單上）" : `一般貨運/宅配（${shipDetailText}）`;
+    const noteRaw = document.getElementById("inp-note").value.trim();
+    const tags = [];
+    if (isWb) tags.push("[🎗️無紡布手環:每款基本10條/單面全彩/不上膜/左側34mm破壞刀留白+背膠自黏/214×19mm編排區]");
+    if (isUvDirect) tags.push("[UV直噴:半霧面效果/四邊導圓角/1孔-橫孔3.5×14mm]");
+    if (visualMode === "var_photo") tags.push("[📸含大頭照/個人圖檔變數-須另外報價]");
+    if (needsVarSub && varOwnerMode === "chiao" && varPosMode === "different") tags.push("[📑多版面或不同變數排法/顏色-需附底圖與分Sheet名冊]");
+    if (deliveryMode === "urgent") tags.push("[🚨特殊急件交期-需另外報價]");
+    else tags.push("[標準工作天:定稿後3~7工作天]");
+    if (shipMethod === "express") tags.push("[🚚改寄國內快捷-正式下單提列額外費用]");
+    const combinedNote = `${tags.join(" ")} ${noteRaw}`.trim();
+
+    lastQuoteResult = {
+      appVersion: APP_VERSION,
+      productCategory: productCategory,
+      unitWord: unitWord,
+      peerTaxId: lockedPeerSession ? lockedPeerSession.taxId : document.getElementById("peer-taxid").value.trim(),
+      peerCompany: lockedPeerSession ? lockedPeerSession.company : document.getElementById("peer-company").value.trim(),
+      discountRate: discountRate,
+      peerContact: document.getElementById("peer-contact").value.trim(),
+      peerPhone: document.getElementById("peer-phone").value.trim(),
+      peerEmail: document.getElementById("peer-email").value.trim(),
+      projectName: document.getElementById("project-name").value.trim(),
+      material: mat, size: size, qty: qty, baseTierPrice: baseTierPrice, appliedBaseFee: appliedBaseFee,
+      layoutCount: layoutCount, visualMode: visualMode,
+      varOwnerMode: needsVarSub ? varOwnerMode : "none",
+      varPosMode: (needsVarSub && varOwnerMode === "chiao") ? varPosMode : "none",
+      varPosLabel: varPosLabel, surfaceSpec: surfaceSpec, holeSpec: holeSpec, cornerSpec: cornerSpec,
+      shipPoints: shipPoints, shipMethod: shipMethod, shipMethodLabel: shipMethodLabel, totalShipFee: totalShipFee,
+      deliveryMode: deliveryMode, deliveryLabel: deliveryLabel, unitAvgPrice: unitAvgPrice,
+      rawSubtotal: rawSubtotal, discountAmount: discountAmount, subtotal: finalSubtotal, tax: tax, grandTotal: grandTotal, note: combinedNote
+    };
+
+    renderSpecPreview();
+  }
+
+  function validateCaveatIfNeeded() {
+    const missing = getMissingSelections();
+    if (missing.length > 0) {
+      alert(`⚠️ 尚有以下必選規格未點選，請先完成所有紅色框線項目：\n\n• ${missing.join("\n• ")}`);
+      const firstUnselected = document.querySelector(".required-unselected, .unselected-card");
+      if (firstUnselected) firstUnselected.scrollIntoView({ behavior: "smooth", block: "center" });
+      return false;
+    }
+    if (productCategory === "wristband") {
+      const qtyVal = Math.max(1, parseInt(document.getElementById("inp-qty").value) || 1);
+      const layVal = (visualMode === "single") ? 1 : Math.max(1, parseInt(document.getElementById("inp-layouts").value) || 1);
+      const minRequired = layVal * 10;
+      if (qtyVal < minRequired) {
+        alert(`⚠️ 手環最低起印量提醒：\n\n無紡布手環「每款基本起印 10 條」！\n您目前設定 ${layVal} 款版面，合計至少需印製 ${minRequired} 條（目前僅填 ${qtyVal} 條），請調整總製作數量後再試。`);
+        document.getElementById("inp-qty")?.focus();
+        return false;
+      }
+    }
+    const needsVarSub = isVariableVisualMode(visualMode);
+    if (needsVarSub) {
+      if (varOwnerMode === "chiao" && !document.getElementById("chk-agree-chiao-caveat")?.checked) {
+        alert("🚨 提醒：您選擇了「委託我司代套變數」，請先勾選紅色警示框內的確認選項！");
+        document.getElementById("chiao-var-wrap")?.scrollIntoView({ behavior: "smooth", block: "center" });
+        return false;
+      }
+      if (varOwnerMode === "client" && !document.getElementById("chk-agree-caveat")?.checked) {
+        alert("🚨 提醒：您選擇了「客戶自行完成變數」，請先勾選紅色警示框內的確認選項！");
+        document.getElementById("client-var-caveat-wrap")?.scrollIntoView({ behavior: "smooth", block: "center" });
+        return false;
+      }
+    }
+    if (visualMode === "var_photo" && !document.getElementById("chk-agree-photo-caveat")?.checked) {
+      alert("📸 提醒：您選擇了「含大頭照／個人獨立圖檔變數」，請先勾選橘色警示框內的確認選項（須另外人工報價）！");
+      document.getElementById("photo-var-caveat-wrap")?.scrollIntoView({ behavior: "smooth", block: "center" });
+      return false;
+    }
+    if (deliveryMode === "urgent" && !document.getElementById("chk-agree-urgent")?.checked) {
+      alert("🚨 提醒：您選擇了「特殊急件交期」，請先勾選紅色警示框內的確認選項！");
+      document.getElementById("urgent-caveat-wrap")?.scrollIntoView({ behavior: "smooth", block: "center" });
+      return false;
+    }
+    return true;
+  }
+
+  async function submitQuoteToChiao() {
+    recalcAll();
+    if (!validateCaveatIfNeeded()) return;
+    const q = lastQuoteResult, statusBox = document.getElementById("submit-status-box"), btn = document.getElementById("btn-send-quote");
+    btn.disabled = true; btn.innerText = "⏳ 正在傳送初估紀錄並寄信給雙方..."; statusBox.innerText = "";
+    try {
+      const res = await fetch(GAS_API_URL, { method: "POST", body: JSON.stringify({ action: "submitQuote", quote: q }) });
+      const data = await res.json();
+      if (data.status === "ok") {
+        statusBox.style.color = "#15803d";
+        statusBox.innerText = data.clientSent
+          ? `✅ 初估單已送出（單號：${data.quoteId}｜系統 ${APP_VERSION}）！已同步寄出存查信至奇奧與您的信箱 (${q.peerEmail})。`
+          : `✅ 初估單已送出（單號：${data.quoteId}｜系統 ${APP_VERSION}）！奇奧已收到通知（因未填寫收件信箱，未寄出客戶副本）。`;
+      } else { statusBox.style.color = "#dc2626"; statusBox.innerText = "❌ 送出失敗：" + (data.message || "未知錯誤"); }
+    } catch (e) { statusBox.style.color = "#dc2626"; statusBox.innerText = "❌ 網路連線異常，請稍後再試或直接複製 LINE 明細傳送。"; }
+    btn.disabled = false; btn.innerText = "📩 送出初估明細並寄送雙方存查";
+  }
+
+  function copyLineQuote() {
+    recalcAll();
+    if (!validateCaveatIfNeeded()) return;
+    const q = lastQuoteResult;
+    const isWb = (q.productCategory === "wristband");
+    const catTitle = isWb ? "無紡布手環" : "大卡";
+    const hasDiscount = q.discountRate < 1;
+    const zheLabel = Math.round(q.discountRate * 100) / 10;
+    const priceBlock = hasDiscount
+      ? `一般同業未稅合計(正常牌價)：NT$ ${q.rawSubtotal.toLocaleString()}\nVIP 專屬 ${zheLabel} 折優惠折讓：- NT$ ${q.discountAmount.toLocaleString()}\n您的 ${zheLabel} 折專屬未稅合計：NT$ ${q.subtotal.toLocaleString()}`
+      : `未稅合計：NT$ ${q.subtotal.toLocaleString()}`;
+
+    let caveatLine = "";
+    if (isVariableVisualMode(q.visualMode)) {
+      caveatLine = (q.varOwnerMode === "client")
+        ? "\n🚨【檔案處理提醒】客戶自行完成變數（可存AI或多頁PDF）：可能會另外額外收取處理費，需看到檔案才能最終報價（請勿拼大版，須提供單張含四邊出血之檔案）。"
+        : "\n🚨【檔案處理提醒】委託我司代套變數（基本免費，但若是太複雜可能會收額外費用）：若涉及多版面或同底圖但變數排法/顏色不同，請提供底圖與分工作表(Sheet)之 Excel 名冊，需看到檔案才能做最後報價。";
+    }
+    const photoLine = (q.visualMode === "var_photo") ? "\n📸【大頭照套印特別提醒】本案有套印大頭照／個人獨立圖檔之需求，須另外人工報價（以上初估金額尚未包含大頭照處理費）。" : "";
+    const expressLine = (q.shipMethod === "express") ? "\n🚚【國內快捷運費提醒】本案指定「改寄國內快捷」，額外費用會在正式下單時提列在正式報價單上。" : "";
+    const urgentLine = (q.deliveryMode === "urgent") ? "\n🚨【交期與急件提醒】標準工作天為「稿件確認後 3～7 個工作天」；本案為特殊急件交期，已告知需由貴司確認排程並另外報價。" : "\n⏱️【標準交期】稿件確認後 3～7 個工作天（若特殊急件交期請告知我司另外報價）。";
+
+    const procLine = isWb
+      ? `5. 結構工藝與寄送：${q.surfaceSpec}｜${q.holeSpec}｜${q.cornerSpec}｜每款基本10條｜寄送 ${q.shipPoints} 點（運費 NT$ ${q.totalShipFee.toLocaleString()} / ${q.shipMethodLabel}）`
+      : `5. 後加工與寄送：表面【${q.surfaceSpec}】｜${q.holeSpec}｜${q.cornerSpec}｜寄送 ${q.shipPoints} 點（運費 NT$ ${q.totalShipFee.toLocaleString()} / ${q.shipMethodLabel}）`;
+
+    const txt =
+`📋【奇奧${catTitle}同業線上初估報價（非正式報價 · ${APP_VERSION}）】
+統一編號：${q.peerTaxId}
+同業公司：${q.peerCompany} (${q.peerContact || "窗口"})
+案件名稱：${q.projectName || `${catTitle}印製`}
+────────────────
+1. 材質：${q.material}
+2. 尺寸：${q.size}
+3. 數量：${q.qty.toLocaleString()} ${q.unitWord}${isWb ? "（每款基本起印 10 條）" : ""}
+4. 版面與變數：共 ${q.layoutCount} 組｜${q.varPosLabel}
+${procLine}
+6. 交期條件：${q.deliveryLabel}
+────────────────
+${priceBlock}
+營業稅(5%)：NT$ ${q.tax.toLocaleString()}
+含稅初估總金額：NT$ ${q.grandTotal.toLocaleString()}
+均攤未稅單價：NT$ ${q.unitAvgPrice} / ${q.unitWord}
+備註：${q.note || "無"}${photoLine}${caveatLine}${expressLine}${urgentLine}
+────────────────
+📌【重要聲明】此次線上估價僅為初估報價（非正式報價）；確認下單並傳送檔案後，我司將重新依實際檔案為基礎進行報價增減。`;
+
+    navigator.clipboard.writeText(txt).then(() => alert(`✅ 已複製初估報價明細（${APP_VERSION}）！可直接貼上 LINE 傳送。`));
+  }
+</script>
+
+<script>
+  document.addEventListener("contextmenu", e => e.preventDefault());
+  document.addEventListener("selectstart", e => { if (e.target.tagName !== "INPUT" && e.target.tagName !== "TEXTAREA") e.preventDefault(); });
+  document.addEventListener("keydown", e => {
+    const key = e.key.toUpperCase();
+    if (e.key === "F12" || (e.ctrlKey && e.shiftKey && ["I","J","C"].includes(key)) || (e.ctrlKey && ["U","S"].includes(key)) || (e.metaKey && e.altKey && ["I","J","C"].includes(key)) || (e.metaKey && ["U","S"].includes(key))) {
+      e.preventDefault(); return false;
+    }
+  });
+</script>
+</body>
+</html>
