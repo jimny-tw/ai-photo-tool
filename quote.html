@@ -4,11 +4,11 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="robots" content="noindex, nofollow">
-  <title>奇奧戰略科技 · 大卡同業專屬線上自助估價系統 v1.0</title>
+  <title>奇奧戰略科技 · 大卡同業專屬線上自助估價系統 v1.1</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; }
     body { background: #f1f5f9; color: #0f172a; line-height: 1.55; }
-    .container { max-width: 1020px; margin: 20px auto; padding: 0 14px 60px 14px; }
+    .container { max-width: 1060px; margin: 20px auto; padding: 0 14px 60px 14px; }
 
     #login-screen {
       position: fixed; inset: 0; background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%);
@@ -54,8 +54,8 @@
       display: flex; align-items: center; gap: 8px; line-height: 1.5;
     }
 
-    .grid-main { display: grid; grid-template-columns: 1.38fr 1fr; gap: 16px; }
-    @media (max-width: 840px) { .grid-main { grid-template-columns: 1fr; } }
+    .grid-main { display: grid; grid-template-columns: 1.42fr 1fr; gap: 16px; }
+    @media (max-width: 860px) { .grid-main { grid-template-columns: 1fr; } }
 
     .card { background: #fff; border: 1.5px solid #cbd5e1; border-radius: 12px; padding: 16px 18px; margin-bottom: 14px; }
     .step-title { font-size: 1rem; font-weight: 800; color: #1e3a8a; margin-bottom: 12px; display: flex; align-items: center; gap: 6px; border-bottom: 1.5px solid #e2e8f0; padding-bottom: 6px; }
@@ -75,11 +75,48 @@
       border: 2px solid #dc2626; background: #fef2f2; color: #b91c1c; font-weight: 800;
     }
 
+    /* 四款視覺圖示卡片樣式 */
+    .visual-mode-grid {
+      display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-top: 6px;
+    }
+    @media (max-width: 580px) { .visual-mode-grid { grid-template-columns: 1fr; } }
+
+    .visual-mode-card {
+      border: 1.5px solid #cbd5e1; border-radius: 10px; padding: 10px 11px; cursor: pointer;
+      background: #f8fafc; transition: all 0.16s ease; display: flex; flex-direction: column; justify-content: space-between;
+      position: relative;
+    }
+    .visual-mode-card:hover { border-color: #60a5fa; background: #f0f9ff; transform: translateY(-1px); }
+    .visual-mode-card.unselected-card {
+      border: 2px solid #dc2626; background: #fef2f2;
+    }
+    .visual-mode-card.active {
+      border: 2px solid #2563eb; background: #eff6ff; box-shadow: 0 4px 12px rgba(37, 99, 235, 0.14);
+    }
+    .visual-mode-card.active-warning {
+      border: 2px solid #d97706; background: #fffbeb; box-shadow: 0 4px 12px rgba(217, 119, 6, 0.16);
+    }
+    .vm-header {
+      display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-bottom: 6px;
+    }
+    .vm-title { font-size: 0.88rem; font-weight: 900; color: #0f172a; }
+    .vm-badge {
+      font-size: 0.7rem; font-weight: 800; padding: 2px 6px; border-radius: 999px; white-space: nowrap;
+    }
+    .vm-badge-blue { background: #dbeafe; color: #1e40af; }
+    .vm-badge-teal { background: #ccfbf1; color: #0f766e; }
+    .vm-badge-amber { background: #fef3c7; color: #b45309; border: 1px solid #f59e0b; }
+    .vm-svg-wrap {
+      background: #ffffff; border: 1px solid #e2e8f0; border-radius: 7px; padding: 6px;
+      display: flex; align-items: center; justify-content: center; margin-bottom: 6px;
+    }
+    .vm-desc { font-size: 0.77rem; color: #475569; line-height: 1.4; font-weight: 600; }
+
     .radio-cards-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
     @media (max-width: 560px) { .radio-cards-2 { grid-template-columns: 1fr; } }
     .radio-card {
       border: 1.5px solid #cbd5e1; border-radius: 8px; padding: 9px 11px; cursor: pointer; display: flex; align-items: flex-start; gap: 8px;
-      font-size: 0.88rem; font-weight: 700; background: #f8fafc; transition: all 0.15s;
+      font-size: 0.86rem; font-weight: 700; background: #f8fafc; transition: all 0.15s;
     }
     .radio-card.unselected-card {
       border: 2px solid #dc2626; background: #fef2f2; color: #991b1b;
@@ -131,7 +168,7 @@
 
     .tier-hint-bar { background: #f0fdf4; border: 1px solid #86efac; border-radius: 6px; padding: 7px 10px; font-size: 0.8rem; color: #166534; margin-top: 6px; line-height: 1.5; }
     .tier-hint-bar.unselected-hint { background: #fef2f2; border-color: #fca5a5; color: #b91c1c; font-weight: 800; }
-    .sub-box { background: #f8fafc; border: 1.5px dashed #93c5fd; border-radius: 8px; padding: 10px 12px; margin-top: 10px; }
+    .sub-box { background: #f8fafc; border: 1.5px dashed #93c5fd; border-radius: 8px; padding: 11px 12px; margin-top: 10px; }
 
     .material-lock-banner {
       background: #eff6ff; border: 1.5px solid #3b82f6; color: #1e3a8a; border-radius: 8px; padding: 9px 12px;
@@ -145,18 +182,30 @@
 
     .red-alert-banner {
       background: #dc2626; color: #ffffff; border-radius: 8px; padding: 10px 13px; margin-top: 10px;
-      font-size: 0.9rem; font-weight: 900; display: flex; align-items: center; gap: 8px;
-      box-shadow: 0 3px 10px rgba(220, 38, 38, 0.25);
+      font-size: 0.88rem; font-weight: 900; display: flex; align-items: center; gap: 8px;
+      box-shadow: 0 3px 10px rgba(220, 38, 38, 0.25); line-height: 1.45;
+    }
+    .amber-alert-banner {
+      background: #d97706; color: #ffffff; border-radius: 8px; padding: 10px 13px; margin-top: 10px;
+      font-size: 0.88rem; font-weight: 900; display: flex; align-items: center; gap: 8px;
+      box-shadow: 0 3px 10px rgba(217, 119, 6, 0.25); line-height: 1.45;
     }
     .caveat-box {
       background: #fef2f2; border: 1.5px solid #f87171; border-radius: 8px; padding: 11px 13px; margin-top: 8px;
-      color: #7f1d1d; font-size: 0.84rem; line-height: 1.55;
+      color: #7f1d1d; font-size: 0.83rem; line-height: 1.55;
+    }
+    .caveat-box.amber-box {
+      background: #fffbeb; border-color: #f59e0b; color: #78350f;
     }
     .caveat-list { padding-left: 18px; margin-bottom: 8px; }
-    .caveat-list li { margin-bottom: 3px; }
+    .caveat-list li { margin-bottom: 4px; }
     .caveat-agree-label {
-      display: flex; align-items: center; gap: 7px; background: #fff; border: 1.5px solid #dc2626;
-      padding: 7px 10px; border-radius: 6px; font-weight: 800; color: #b91c1c; cursor: pointer; font-size: 0.85rem;
+      display: flex; align-items: flex-start; gap: 8px; background: #fff; border: 1.5px solid #dc2626;
+      padding: 8px 10px; border-radius: 6px; font-weight: 800; color: #b91c1c; cursor: pointer; font-size: 0.84rem; line-height: 1.45;
+    }
+    .caveat-agree-label input { margin-top: 3px; }
+    .caveat-agree-label.amber-agree {
+      border-color: #d97706; color: #92400e;
     }
   </style>
 </head>
@@ -164,7 +213,7 @@
 
 <div id="login-screen">
   <div class="login-card">
-    <div class="login-badge" id="login-version-badge">CHIAO B2B PORTAL · 統一編號實名驗證 · v1.0</div>
+    <div class="login-badge" id="login-version-badge">CHIAO B2B PORTAL · 統一編號實名驗證 · v1.1</div>
     <h1>大卡同業自助線上估價系統</h1>
     <p>請輸入已向奇奧開通之「8 碼公司統一編號」登入</p>
     <input type="text" id="taxid-input" class="login-input" maxlength="8" inputmode="numeric" placeholder="輸入 8 碼統一編號" onkeydown="if(event.key==='Enter') handlePeerLogin()">
@@ -178,7 +227,7 @@
   <div class="topbar">
     <div class="topbar-title">
       <span>⚡ 奇奧戰略科技 · 大卡同業快速估價平台</span>
-      <span class="version-tag" id="topbar-version-tag">v1.0</span>
+      <span class="version-tag" id="topbar-version-tag">v1.1</span>
     </div>
     <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
       <span class="vip-pill" id="vip-discount-badge" style="display:none;">🌟 專屬 7 折 VIP</span>
@@ -194,6 +243,7 @@
 
   <div class="grid-main">
     <div>
+      <!-- 聯絡資訊 -->
       <div class="card">
         <div class="step-title">🏢 詢價案件與聯絡資訊（公司統編與專屬折扣已由系統鎖定）</div>
         <div style="display:grid; grid-template-columns: 1fr 1.4fr; gap:10px;">
@@ -226,6 +276,7 @@
         </div>
       </div>
 
+      <!-- 步驟 1-3 -->
       <div class="card" id="step-1-card">
         <div class="step-title">📐 1. 材質（必選）＋ 2. 尺寸（必選）＋ 3. 數量</div>
         <div style="display:grid; grid-template-columns: 1fr 1fr; gap:10px;">
@@ -247,94 +298,240 @@
         </div>
       </div>
 
+      <!-- 步驟 4 & 5 視覺圖示版面與變數方式 -->
       <div class="card">
-        <div class="step-title">🎨 4. 底稿版面數量</div>
+        <div class="step-title">🎨 4. 版面圖式與變數方式選擇（必選・點擊下方圖卡）</div>
         <div class="field-group" style="margin-bottom:0;">
-          <label class="field-label">底稿版面總數（基本費內含 3 個版面，第 4 版起每多 1 版 +NT$ 300）：</label>
-          <input type="number" id="inp-layouts" min="1" value="1" oninput="recalcAll()" style="font-weight:800; font-size:1.05rem;">
-        </div>
-      </div>
+          <label class="field-label unselected-label" id="lbl-visual-mode-title">步驟 A：請依據稿件結構點選對應圖卡（必選）*：</label>
 
-      <div class="card">
-        <div class="step-title">🔢 5. 變數處理方式與位置規則（必選）</div>
-        <div class="field-group" style="margin-bottom:0;">
-          <label class="field-label unselected-label" id="lbl-var-owner-title">步驟 A：請點選變數資料處理方式（必選）*：</label>
-          <div class="radio-cards-2" id="var-owner-group">
-            <label class="radio-card unselected-card" onclick="selectVarOwner('chiao', this)">
-              <input type="radio" name="var-owner" value="chiao">
+          <div class="visual-mode-grid" id="visual-mode-group">
+            <!-- 圖卡 1：單一版面 -->
+            <div class="visual-mode-card unselected-card" data-mode="single" onclick="selectVisualMode('single', this)">
               <div>
-                <div>1. 替客戶套印變數</div>
-                <div style="font-size:0.76rem; color:#dc2626;">⚠️ 有可能會有多版面多變數的檔案處理費，需看檔確認</div>
+                <div class="vm-header">
+                  <span class="vm-title">① 單一版面（無變數）</span>
+                  <span class="vm-badge vm-badge-teal">基本費內含</span>
+                </div>
+                <div class="vm-svg-wrap">
+                  <svg width="100%" height="78" viewBox="0 0 210 78" xmlns="http://www.w3.org/2000/svg">
+                    <rect x="75" y="5" width="60" height="68" rx="5" fill="#eff6ff" stroke="#2563eb" stroke-width="1.8"/>
+                    <rect x="97" y="10" width="16" height="3.5" rx="1.5" fill="#ffffff" stroke="#1e40af" stroke-width="1.2"/>
+                    <rect x="83" y="20" width="44" height="14" rx="2" fill="#2563eb"/>
+                    <text x="105" y="30" font-size="8.5" font-weight="bold" fill="#ffffff" text-anchor="middle">活動通行證</text>
+                    <line x1="85" y1="43" x2="125" y2="43" stroke="#93c5fd" stroke-width="2.5" stroke-linecap="round"/>
+                    <line x1="89" y1="51" x2="121" y2="51" stroke="#bfdbfe" stroke-width="2" stroke-linecap="round"/>
+                    <text x="105" y="65" font-size="7.5" font-weight="bold" fill="#1e40af" text-anchor="middle">全數同款固定圖面</text>
+                  </svg>
+                </div>
               </div>
-            </label>
-            <label class="radio-card unselected-card" onclick="selectVarOwner('client', this)">
-              <input type="radio" name="var-owner" value="client">
+              <div class="vm-desc">所有卡片正面／背面圖案完全一致，無需套印個人姓名、編號或條碼。</div>
+            </div>
+
+            <!-- 圖卡 2：多版面混搭（無個人變數） -->
+            <div class="visual-mode-card unselected-card" data-mode="multi_static" onclick="selectVisualMode('multi_static', this)">
               <div>
-                <div>2. 客戶自行完成變數</div>
-                <div style="font-size:0.76rem; color:#dc2626;">⚠️ 可能會另外額外收取處理費，需看到檔案才能報價</div>
+                <div class="vm-header">
+                  <span class="vm-title">② 多版面混搭（無變數）</span>
+                  <span class="vm-badge vm-badge-blue">含3版・第4版+$300</span>
+                </div>
+                <div class="vm-svg-wrap">
+                  <svg width="100%" height="78" viewBox="0 0 210 78" xmlns="http://www.w3.org/2000/svg">
+                    <!-- 款 A -->
+                    <rect x="16" y="7" width="52" height="64" rx="4" fill="#ecfdf5" stroke="#059669" stroke-width="1.5"/>
+                    <rect x="22" y="15" width="40" height="12" rx="2" fill="#059669"/>
+                    <text x="42" y="23.5" font-size="7.5" font-weight="bold" fill="#fff" text-anchor="middle">款A 貴賓證</text>
+                    <text x="42" y="45" font-size="7.5" fill="#065f46" text-anchor="middle">固定圖面</text>
+                    <text x="42" y="62" font-size="7" font-weight="bold" fill="#059669" text-anchor="middle">× N張</text>
+                    <!-- 款 B -->
+                    <rect x="79" y="7" width="52" height="64" rx="4" fill="#eff6ff" stroke="#2563eb" stroke-width="1.5"/>
+                    <rect x="85" y="15" width="40" height="12" rx="2" fill="#2563eb"/>
+                    <text x="105" y="23.5" font-size="7.5" font-weight="bold" fill="#fff" text-anchor="middle">款B 工作證</text>
+                    <text x="105" y="45" font-size="7.5" fill="#1e40af" text-anchor="middle">固定圖面</text>
+                    <text x="105" y="62" font-size="7" font-weight="bold" fill="#2563eb" text-anchor="middle">× N張</text>
+                    <!-- 款 C -->
+                    <rect x="142" y="7" width="52" height="64" rx="4" fill="#fff7ed" stroke="#ea580c" stroke-width="1.5"/>
+                    <rect x="148" y="15" width="40" height="12" rx="2" fill="#ea580c"/>
+                    <text x="168" y="23.5" font-size="7.5" font-weight="bold" fill="#fff" text-anchor="middle">款C 媒體證</text>
+                    <text x="168" y="45" font-size="7.5" fill="#9a3412" text-anchor="middle">固定圖面</text>
+                    <text x="168" y="62" font-size="7" font-weight="bold" fill="#ea580c" text-anchor="middle">× N張</text>
+                  </svg>
+                </div>
               </div>
-            </label>
+              <div class="vm-desc">同尺寸多款固定底圖（如貴賓/工作/志工證）混搭湊總張數，無個人變數。</div>
+            </div>
+
+            <!-- 圖卡 3：套印文字/編號/QR變數 -->
+            <div class="visual-mode-card unselected-card" data-mode="var_text" onclick="selectVisualMode('var_text', this)">
+              <div>
+                <div class="vm-header">
+                  <span class="vm-title">③ 套印文字／編號／QR</span>
+                  <span class="vm-badge vm-badge-teal">代套基本免費</span>
+                </div>
+                <div class="vm-svg-wrap">
+                  <svg width="100%" height="78" viewBox="0 0 210 78" xmlns="http://www.w3.org/2000/svg">
+                    <rect x="18" y="6" width="66" height="66" rx="4" fill="#f8fafc" stroke="#334155" stroke-width="1.5"/>
+                    <rect x="24" y="13" width="54" height="10" rx="2" fill="#1e3a8a"/>
+                    <rect x="24" y="27" width="54" height="14" rx="2" fill="#fef2f2" stroke="#dc2626" stroke-width="1.2" stroke-dasharray="2.5 1.5"/>
+                    <text x="51" y="36.5" font-size="8" font-weight="bold" fill="#dc2626" text-anchor="middle">王小明 / 001</text>
+                    <rect x="41" y="45" width="20" height="20" rx="2" fill="#fff" stroke="#dc2626" stroke-width="1.2" stroke-dasharray="2 1.5"/>
+                    <text x="51" y="57.5" font-size="7" font-weight="bold" fill="#dc2626" text-anchor="middle">QR</text>
+
+                    <path d="M92 39 L112 39" stroke="#2563eb" stroke-width="2" marker-end="url(#arrow-blue)"/>
+                    <defs>
+                      <marker id="arrow-blue" markerWidth="6" markerHeight="6" refX="4" refY="3" orient="auto">
+                        <path d="M0,0 L6,3 L0,6 Z" fill="#2563eb"/>
+                      </marker>
+                    </defs>
+
+                    <rect x="118" y="12" width="76" height="54" rx="4" fill="#ecfdf5" stroke="#059669" stroke-width="1.4"/>
+                    <rect x="118" y="12" width="76" height="13" rx="3" fill="#059669"/>
+                    <text x="156" y="21" font-size="7.5" font-weight="bold" fill="#fff" text-anchor="middle">Excel 名冊連動</text>
+                    <text x="156" y="36" font-size="7" fill="#065f46" text-anchor="middle">001 王小明 [QR]</text>
+                    <text x="156" y="47" font-size="7" fill="#065f46" text-anchor="middle">002 陳大文 [QR]</text>
+                    <text x="156" y="58" font-size="7" fill="#065f46" text-anchor="middle">003 林美玲 [QR]</text>
+                  </svg>
+                </div>
+              </div>
+              <div class="vm-desc">逐張變動姓名、職稱、流水號或 QR Code（不含個人大頭照）。</div>
+            </div>
+
+            <!-- 圖卡 4：含大頭照 / 個人獨立圖檔變數 -->
+            <div class="visual-mode-card unselected-card" data-mode="var_photo" onclick="selectVisualMode('var_photo', this)">
+              <div>
+                <div class="vm-header">
+                  <span class="vm-title">④ 含大頭照／個人圖檔</span>
+                  <span class="vm-badge vm-badge-amber">※ 須另外報價</span>
+                </div>
+                <div class="vm-svg-wrap">
+                  <svg width="100%" height="78" viewBox="0 0 210 78" xmlns="http://www.w3.org/2000/svg">
+                    <rect x="16" y="6" width="68" height="66" rx="4" fill="#fffbeb" stroke="#d97706" stroke-width="1.6"/>
+                    <rect x="35" y="13" width="30" height="32" rx="3" fill="#fef3c7" stroke="#d97706" stroke-width="1.4" stroke-dasharray="2.5 1.5"/>
+                    <circle cx="50" cy="24" r="6" fill="#d97706"/>
+                    <path d="M39 41 C39 34, 61 34, 61 41" fill="#d97706"/>
+                    <text x="50" y="56" font-size="7.5" font-weight="bold" fill="#92400e" text-anchor="middle">A001.jpg + 姓名</text>
+                    <text x="50" y="66" font-size="6.8" font-weight="bold" fill="#b45309" text-anchor="middle">逐張不同人像照</text>
+
+                    <rect x="94" y="13" width="100" height="52" rx="5" fill="#fef3c7" stroke="#f59e0b" stroke-width="1.4"/>
+                    <text x="144" y="29" font-size="8" font-weight="bold" fill="#b45309" text-anchor="middle">⚠️ 專案人工核價</text>
+                    <text x="144" y="42" font-size="7" fill="#78350f" text-anchor="middle">涉及照片裁切對位</text>
+                    <text x="144" y="53" font-size="7" fill="#78350f" text-anchor="middle">與獨立圖檔名關聯</text>
+                  </svg>
+                </div>
+              </div>
+              <div class="vm-desc">每張卡片需套印不同個人大頭照或獨立圖片，須另外人工報價。</div>
+            </div>
           </div>
 
-          <div id="chiao-var-wrap" style="display:none;">
-            <div class="sub-box" id="var-pos-subbox">
-              <label class="field-label unselected-label" id="lbl-var-pos-title">步驟 B：請點選各版變數（姓名 / 編號 / QR Code）位置是否相同（必選）*：</label>
+          <!-- 動態展開區 1：版面數量輸入（單一版面時自動鎖定 1 版；多版面或變數模式可輸入總版數） -->
+          <div id="layout-count-subbox" class="sub-box" style="display:none;">
+            <label class="field-label" id="lbl-layout-count-title">底稿版面總數（基本費內含 3 個版面，第 4 版起每多 1 版 +NT$ 300）：</label>
+            <input type="number" id="inp-layouts" min="1" value="1" oninput="recalcAll()" style="font-weight:800; font-size:1.05rem;">
+            <div id="layout-count-hint" style="font-size:0.78rem; color:#475569; margin-top:5px;"></div>
+          </div>
+
+          <!-- 動態展開區 2：變數處理方式（僅在選 ③ 或 ④ 時展開） -->
+          <div id="var-owner-subbox" class="sub-box" style="display:none;">
+            <label class="field-label unselected-label" id="lbl-var-owner-title">步驟 B：請點選變數資料製作方式（必選）*：</label>
+            <div class="radio-cards-2" id="var-owner-group">
+              <label class="radio-card unselected-card" onclick="selectVarOwner('chiao', this)">
+                <input type="radio" name="var-owner" value="chiao">
+                <div>
+                  <div>1. 委託我司代套變數（基本免費，但若是太複雜可能會收額外費用）</div>
+                  <div style="font-size:0.75rem; color:#0f766e; margin-top:2px;">請提供乾淨底圖（AI/PDF）與欄位整理完成之 Excel 名冊</div>
+                </div>
+              </label>
+              <label class="radio-card unselected-card" onclick="selectVarOwner('client', this)">
+                <input type="radio" name="var-owner" value="client">
+                <div>
+                  <div>2. 客戶自行完成變數（可存 AI 或多頁 PDF 交檔）</div>
+                  <div style="font-size:0.75rem; color:#dc2626; margin-top:2px;">⚠️ 可能會另外額外收取處理費，需看到檔案才能報價</div>
+                </div>
+              </label>
+            </div>
+
+            <!-- 委託我司代套時的子選項：變數位置是否相同 -->
+            <div id="chiao-var-wrap" style="display:none; margin-top:10px;">
+              <label class="field-label unselected-label" id="lbl-var-pos-title">步驟 C：請點選各版面變數位置是否相同（必選）*：</label>
               <div class="radio-cards-2" id="var-pos-group">
                 <label class="radio-card unselected-card" onclick="selectVarPos('same', this)">
                   <input type="radio" name="var-pos" value="same">
                   <div>
-                    <div>變數位置完全相同</div>
-                    <div style="font-size:0.76rem; color:#0f766e;">基本費內含 2 組同位置變數</div>
+                    <div>單一底圖／各版變數位置完全相同</div>
+                    <div style="font-size:0.75rem; color:#0f766e;">基本免費（基本費內含 2 組同位置變數）</div>
                   </div>
                 </label>
                 <label class="radio-card unselected-card" onclick="selectVarPos('different', this)">
                   <input type="radio" name="var-pos" value="different">
                   <div>
-                    <div>變數位置不同（需個別對位）</div>
-                    <div style="font-size:0.76rem; color:#dc2626;">每版皆 +NT$ 300（含前 3 版）</div>
+                    <div>多個版面，且各版面變數位置不同</div>
+                    <div style="font-size:0.75rem; color:#dc2626;">依複雜度酌收排版處理費（系統初估每版 +NT$ 300）</div>
                   </div>
+                </label>
+              </div>
+
+              <div id="diff-pos-excel-hint" style="display:none; background:#fffbeb; border:1px solid #f59e0b; border-radius:6px; padding:8px 10px; margin-top:8px; font-size:0.8rem; color:#92400e; font-weight:700;">
+                📑 <b>多版面不同變數位置交檔規定：</b>請提供各款獨立底圖檔，並將 Excel 名冊依照「版面款式」<b>分工作表（Sheet）</b>整理，切勿全部混在同一張總表內。
+              </div>
+
+              <div class="red-alert-banner">
+                <span style="font-size:1.25rem;">🚨</span>
+                <span>重要警示：委託我司代套變數基本免費，但若是太複雜（如多版面變數位置不同、多組欄位或特殊排版）可能會收額外處理費，需看到檔案才能做最後報價！</span>
+              </div>
+              <div class="caveat-box">
+                <ul class="caveat-list">
+                  <li><b>審檔確認最終報價：</b>純文字／序號／QR Code 變數代套基本免費；若實際案件涉及<b>多版面且變數位置不同、多組複雜欄位或 Excel 名冊需人工整理對位</b>，將視複雜度酌收額外檔案處理費，<b>須看到底稿與名冊檔案才能確認最終報價</b>。</li>
+                  <li><b>交檔建議：</b>請提供分層明確、未含刀模線的底稿（AI / PDF）與欄位整理完成之 Excel 名冊。</li>
+                </ul>
+                <label class="caveat-agree-label">
+                  <input type="checkbox" id="chk-agree-chiao-caveat" onchange="recalcAll()">
+                  <span>我已了解並同意：委託代套變數基本免費，但若涉及多版面不同位置或排版過於複雜，需提供檔案檢視並可能酌收額外處理費</span>
                 </label>
               </div>
             </div>
 
-            <div class="red-alert-banner">
-              <span style="font-size:1.25rem;">🚨</span>
-              <span>重要警示：替客戶套印變數「有可能會有多版面／多變數的檔案處理費，一樣需看到檔案才能做最後報價」！</span>
-            </div>
-            <div class="caveat-box">
-              <ul class="caveat-list">
-                <li><b>需先審檔確認最終報價：</b>本試算僅為基本套印初估（基本費內含 2 組同位置變數）；若實際案件涉及<b>多版面拆分、多組變數欄位（如同時含大頭照、條碼/QR Code、分區跳號）或 Excel 名冊需人工整理對位</b>，將會另外加收檔案處理費，<b>必須先看到您的底稿與名冊檔案才能做最後報價</b>。</li>
-                <li><b>交檔建議：</b>請提供分層明確的底稿（AI / PDF）與欄位整理完成之 Excel 名冊。</li>
-              </ul>
-              <label class="caveat-agree-label">
-                <input type="checkbox" id="chk-agree-chiao-caveat" onchange="recalcAll()">
-                <span>我已了解並同意：若有多版面或多變數資料，需先提供檔案檢視後才能做最後報價</span>
-              </label>
+            <!-- 客戶自行完稿時的提醒 -->
+            <div id="client-var-caveat-wrap" style="display:none; margin-top:10px;">
+              <div class="red-alert-banner">
+                <span style="font-size:1.25rem;">🚨</span>
+                <span>重要警示：客戶自行完成變數「可能會另外額外收取處理費，需看到檔案才能最終報價」！</span>
+              </div>
+              <div class="caveat-box">
+                <ul class="caveat-list">
+                  <li><b>審檔確認費用：</b>自排變數檔案若發生<b>自行拼大版（無法直接上機）</b>、<b>未留四邊出血</b>、<b>文字未轉外框</b>或圖層異常等狀況，生管需耗時拆檔重整，<b>將會另外加收人工檔案處理費，必須先提供檔案檢視後才能確認最終報價</b>。</li>
+                  <li><b>標準交稿格式：</b>請勿自行拼大版，請以<b>「單張成品尺寸＋四邊出血」</b>輸出為<b>AI（文字轉外框）或多頁 PDF 檔</b>（1 頁 = 1 張卡）。</li>
+                  <li><b>內容校對責任：</b>自排變數之姓名錯字、編號跳號、重複或條碼/QR Code 掃描異常，均由客戶端自行校對負責，我司依來稿原檔直接輸出。</li>
+                </ul>
+                <label class="caveat-agree-label">
+                  <input type="checkbox" id="chk-agree-caveat" onchange="recalcAll()">
+                  <span>我已了解並同意：自排變數需先提供檔案檢視，若有拼大版、無出血等狀況將另外加收處理費</span>
+                </label>
+              </div>
             </div>
           </div>
 
-          <div id="client-var-caveat-wrap" style="display:none;">
-            <div class="red-alert-banner">
-              <span style="font-size:1.25rem;">🚨</span>
-              <span>重要警示：客戶自行完成變數「可能會另外額外收取處理費，需看到檔案才能最終報價」！</span>
+          <!-- 動態展開區 3：大頭照 / 個人圖檔套印另行報價專屬警告框 -->
+          <div id="photo-var-caveat-wrap" style="display:none;">
+            <div class="amber-alert-banner">
+              <span style="font-size:1.3rem;">📸</span>
+              <span>大頭照／個人獨立圖檔專案提醒：若有套印大頭照之需求，須另外人工報價！</span>
             </div>
-            <div class="caveat-box">
+            <div class="caveat-box amber-box">
               <ul class="caveat-list">
-                <li><b>需先審檔確認費用：</b>自排變數檔案若發生<b>自行拼大版（無法直接上機）</b>、<b>未留四邊各 2mm 出血</b>、<b>文字未轉外框</b>或圖層異常等狀況，生管需耗時拆檔重整，<b>將會另外加收人工檔案處理費，必須先提供檔案檢視後才能確認最終報價</b>。</li>
-                <li><b>標準交稿格式：</b>請勿自行拼大版，請以<b>「單張成品尺寸＋四邊各 2mm 出血」</b>輸出為<b>多頁 PDF 檔</b>（1 頁 = 1 張卡）。</li>
-                <li><b>內容校對責任：</b>自排變數之姓名錯字、編號跳號、重複或條碼/QR Code 掃描異常，均由客戶端自行校對負責，我司依來稿原檔直接輸出。</li>
+                <li><b>為何須另外報價：</b>大頭照或個人獨立圖檔變數涉及照片裁切比例、人像置中對位、解析度檢核及 Excel 檔名關聯設定，工時與純文字／序號／QR Code 不同，<b>右側系統試算金額尚未包含大頭照套印處理費</b>。</li>
+                <li><b>專案核價方式：</b>請完成下方規格並複製明細連同「底圖樣張」與「照片數量」傳送給奇奧客服，將由專人為您專案報價。</li>
               </ul>
-              <label class="caveat-agree-label">
-                <input type="checkbox" id="chk-agree-caveat" onchange="recalcAll()">
-                <span>我已了解並同意：自排變數需先提供檔案檢視，若有拼大版、無出血等狀況將另外加收處理費</span>
+              <label class="caveat-agree-label amber-agree">
+                <input type="checkbox" id="chk-agree-photo-caveat" onchange="recalcAll()">
+                <span>我已了解：本案含大頭照／個人獨立圖檔套印需求，右側金額尚未含大頭照處理費，須由貴司另外人工報價</span>
               </label>
             </div>
           </div>
         </div>
       </div>
 
+      <!-- 步驟 6 -->
       <div class="card">
-        <div class="step-title">⚙️ 6. 表面處理（必選）、邊角、打孔加工與寄送方式</div>
+        <div class="step-title">⚙️ 5. 表面處理（必選）、邊角、打孔加工與寄送方式</div>
 
         <div id="material-lock-notice" class="material-lock-banner" style="display:none;">
           <span>🔒</span>
@@ -394,8 +591,9 @@
         </div>
       </div>
 
+      <!-- 步驟 7 -->
       <div class="card">
-        <div class="step-title">⏱️ 7. 交期與急件確認（必選）</div>
+        <div class="step-title">⏱️ 6. 交期與急件確認（必選）</div>
         <div class="field-group" style="margin-bottom:0;">
           <label class="field-label unselected-label" id="lbl-delivery-title">請點選確認本案交期需求（必選）*：</label>
           <div class="radio-cards-2" id="delivery-mode-group">
@@ -431,6 +629,7 @@
       </div>
     </div>
 
+    <!-- 右側即時報價欄 -->
     <div>
       <div class="summary-card">
         <div class="step-title" style="color:#0f766e;">💰 即時同業初估報價明細</div>
@@ -465,9 +664,15 @@
           <div style="font-size:0.82rem; font-weight:800; color:#92400e;" id="lbl-grand-title">尚未完成所有必選規格</div>
           <div class="grand-amount" id="val-grand">⚠️ 請完成左側紅色框線必選項目</div>
           <div class="avg-unit-tag" id="val-avg-unit">尚缺項目：載入中...</div>
-          <div id="summary-caveat-note" style="margin-top:6px; font-size:0.78rem; font-weight:900; color:#dc2626; background:#fee2e2; padding:4px 6px; border-radius:4px;">
-            ⚠️ 有可能會有多版面多變數檔案處理費，需看到檔案才能做最後報價
+
+          <div id="summary-photo-note" style="display:none; margin-top:6px; font-size:0.79rem; font-weight:900; color:#92400e; background:#fef3c7; border:1px solid #f59e0b; padding:5px 7px; border-radius:4px;">
+            📸 含大頭照／個人獨立圖檔變數：須另外人工報價（以上金額未含大頭照處理費）
           </div>
+
+          <div id="summary-caveat-note" style="margin-top:6px; font-size:0.78rem; font-weight:900; color:#dc2626; background:#fee2e2; padding:4px 6px; border-radius:4px;">
+            ⚠️ 委託代套變數基本免費，但若是太複雜（如多版面不同變數位置）可能會收額外費用，需看到檔案才能做最後報價
+          </div>
+
           <div id="summary-express-note" style="display:none; margin-top:5px; font-size:0.78rem; font-weight:900; color:#991b1b; background:#fee2e2; border:1px solid #f87171; padding:4px 6px; border-radius:4px;">
             🚚 改寄國內快捷：額外費用會在正式下單時提列在正式報價單上
           </div>
@@ -477,7 +682,7 @@
         </div>
 
         <div class="preliminary-quote-box">
-          📌 <b>重要聲明：</b>此次線上估價僅為<b>初估報價（非正式報價）</b>；標準工作天為<b>稿件確認後 3～7 個工作天</b>，若確認下單並傳送檔案後，我司將重新依原線上報價為基礎進行報價增減。
+          📌 <b>重要聲明：</b>此次線上估價僅為<b>初估報價（非正式報價）</b>；標準工作天為<b>稿件確認後 3～7 個工作天</b>，若有套印大頭照需求須另外報價；確認下單並傳送檔案後，我司將依實際檔案複雜度進行報價增減。
         </div>
 
         <button type="button" class="btn-submit" id="btn-send-quote" disabled onclick="submitQuoteToChiao()">🔒 請先完成所有紅色框線必選項目</button>
@@ -490,10 +695,9 @@
 </div>
 
 <script>
-  const APP_VERSION = "v1.0";
+  const APP_VERSION = "v1.1";
   const GAS_API_URL = "https://script.google.com/macros/s/AKfycbzh3EjwKPqPavG1ABPyEnALHUbY_J2_goY-DUoBo63w2rG0xKI848Bs_d_vln3q9D6Irw/exec";
 
-  // 價目表已清空，完全由 Google 試算表後端驗證登入後動態載入，避免前端原始碼外洩底價
   let PRICE_MATRIX = [];
 
   let CFG = {
@@ -509,6 +713,8 @@
     UNDER_MIN_SHIP_FEE: 120
   };
 
+  // visualMode: 'single' | 'multi_static' | 'var_text' | 'var_photo'
+  let visualMode = "";
   let varOwnerMode = "";
   let varPosMode = "";
   let deliveryMode = "";
@@ -624,6 +830,7 @@
   }
 
   function resetAndInitForm() {
+    visualMode = "";
     varOwnerMode = "";
     varPosMode = "";
     deliveryMode = "";
@@ -643,6 +850,19 @@
     document.getElementById("inp-ship-points").value = 1;
     document.getElementById("inp-note").value = "";
 
+    // 重設四張視覺圖卡狀態
+    document.querySelectorAll("#visual-mode-group .visual-mode-card").forEach(c => {
+      c.classList.remove("active", "active-warning");
+      c.classList.add("unselected-card");
+    });
+    document.getElementById("lbl-visual-mode-title").classList.add("unselected-label");
+    document.getElementById("lbl-visual-mode-title").innerText = "步驟 A：請依據稿件結構點選對應圖卡（必選）*：";
+
+    document.getElementById("layout-count-subbox").style.display = "none";
+    document.getElementById("var-owner-subbox").style.display = "none";
+    document.getElementById("photo-var-caveat-wrap").style.display = "none";
+    document.getElementById("diff-pos-excel-hint").style.display = "none";
+
     document.querySelectorAll("#var-owner-group .radio-card").forEach(c => {
       c.classList.remove("active", "active-danger");
       c.classList.add("unselected-card");
@@ -650,7 +870,7 @@
       if (r) r.checked = false;
     });
     document.getElementById("lbl-var-owner-title").classList.add("unselected-label");
-    document.getElementById("lbl-var-owner-title").innerText = "步驟 A：請點選變數資料處理方式（必選）*：";
+    document.getElementById("lbl-var-owner-title").innerText = "步驟 B：請點選變數資料製作方式（必選）*：";
     document.getElementById("chiao-var-wrap").style.display = "none";
     document.getElementById("client-var-caveat-wrap").style.display = "none";
 
@@ -661,14 +881,12 @@
       if (r) r.checked = false;
     });
     document.getElementById("lbl-var-pos-title").classList.add("unselected-label");
-    document.getElementById("lbl-var-pos-title").innerText = "步驟 B：請點選各版變數（姓名 / 編號 / QR Code）位置是否相同（必選）*：";
+    document.getElementById("lbl-var-pos-title").innerText = "步驟 C：請點選各版面變數位置是否相同（必選）*：";
 
-    const chkChiao = document.getElementById("chk-agree-chiao-caveat");
-    if (chkChiao) chkChiao.checked = false;
-    const chkClient = document.getElementById("chk-agree-caveat");
-    if (chkClient) chkClient.checked = false;
-    const chkUrgent = document.getElementById("chk-agree-urgent");
-    if (chkUrgent) chkUrgent.checked = false;
+    ["chk-agree-chiao-caveat", "chk-agree-caveat", "chk-agree-photo-caveat", "chk-agree-urgent"].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) el.checked = false;
+    });
 
     const selSurface = document.getElementById("sel-surface");
     selSurface.disabled = false;
@@ -688,8 +906,7 @@
     selHole.value = "不打孔";
     document.getElementById("lbl-hole-title").innerText = "打孔規格（預設不打孔；2孔 +NT$1/張）：";
 
-    const selShip = document.getElementById("sel-ship-method");
-    selShip.value = "standard";
+    document.getElementById("sel-ship-method").value = "standard";
 
     document.querySelectorAll("#delivery-mode-group .radio-card").forEach(c => {
       c.classList.remove("active", "active-danger");
@@ -789,6 +1006,49 @@
     recalcAll();
   }
 
+  function selectVisualMode(mode, el) {
+    visualMode = mode;
+    document.querySelectorAll("#visual-mode-group .visual-mode-card").forEach(c => {
+      c.classList.remove("active", "active-warning", "unselected-card");
+    });
+    el.classList.add(mode === "var_photo" ? "active-warning" : "active");
+
+    const lbl = document.getElementById("lbl-visual-mode-title");
+    lbl.classList.remove("unselected-label");
+    lbl.innerText = "步驟 A：已選擇稿件版面與變數模式：";
+
+    const layoutBox = document.getElementById("layout-count-subbox");
+    const inpLayouts = document.getElementById("inp-layouts");
+    const layoutHint = document.getElementById("layout-count-hint");
+    const varOwnerBox = document.getElementById("var-owner-subbox");
+    const photoWrap = document.getElementById("photo-var-caveat-wrap");
+
+    if (mode === "single") {
+      inpLayouts.value = 1;
+      layoutBox.style.display = "none";
+      varOwnerBox.style.display = "none";
+      photoWrap.style.display = "none";
+    } else if (mode === "multi_static") {
+      if (parseInt(inpLayouts.value) < 2) inpLayouts.value = 2;
+      layoutBox.style.display = "block";
+      layoutHint.innerText = "💡 同一尺寸多款固定底圖（無個人變數）可合併計算總印製數量；基本費內含 3 版，第 4 版起每版 +NT$ 300。";
+      varOwnerBox.style.display = "none";
+      photoWrap.style.display = "none";
+    } else if (mode === "var_text") {
+      layoutBox.style.display = "block";
+      layoutHint.innerText = "💡 若所有卡片共用同一張底圖套變數，版數請填 1；若有多款底圖（如貴賓款＋工作證款）請填入實際底圖款數。";
+      varOwnerBox.style.display = "block";
+      photoWrap.style.display = "none";
+    } else if (mode === "var_photo") {
+      layoutBox.style.display = "block";
+      layoutHint.innerText = "💡 請填入實際底圖版面總數，並於備註填寫大頭照人數／張數以便人工核價。";
+      varOwnerBox.style.display = "block";
+      photoWrap.style.display = "block";
+    }
+
+    recalcAll();
+  }
+
   function selectVarOwner(val, el) {
     varOwnerMode = val;
     document.querySelectorAll("#var-owner-group .radio-card").forEach(c => {
@@ -800,7 +1060,7 @@
 
     const lbl = document.getElementById("lbl-var-owner-title");
     lbl.classList.remove("unselected-label");
-    lbl.innerText = "步驟 A：變數資料處理方式：";
+    lbl.innerText = "步驟 B：變數資料製作方式：";
 
     const chiaoWrap = document.getElementById("chiao-var-wrap");
     const caveatWrap = document.getElementById("client-var-caveat-wrap");
@@ -820,7 +1080,16 @@
 
     const lbl = document.getElementById("lbl-var-pos-title");
     lbl.classList.remove("unselected-label");
-    lbl.innerText = "步驟 B：各版變數（姓名 / 編號 / QR Code）位置規則：";
+    lbl.innerText = "步驟 C：各版面變數位置規則：";
+
+    const diffHint = document.getElementById("diff-pos-excel-hint");
+    if (diffHint) diffHint.style.display = (val === "different") ? "block" : "none";
+
+    // 若選「多個版面，且各版面變數位置不同」而版數為 1，自動幫使用者帶成 2 版
+    const inpLayouts = document.getElementById("inp-layouts");
+    if (val === "different" && parseInt(inpLayouts.value) < 2) {
+      inpLayouts.value = 2;
+    }
     recalcAll();
   }
 
@@ -851,8 +1120,12 @@
     const missing = [];
     if (!mat) missing.push("卡片材質");
     if (!size) missing.push("卡片尺寸");
-    if (!varOwnerMode) missing.push("變數處理方式");
-    if (varOwnerMode === "chiao" && !varPosMode) missing.push("變數位置規則");
+    if (!visualMode) missing.push("版面圖式與變數方式");
+
+    const needsVarSub = (visualMode === "var_text" || visualMode === "var_photo");
+    if (needsVarSub && !varOwnerMode) missing.push("變數製作方式");
+    if (needsVarSub && varOwnerMode === "chiao" && !varPosMode) missing.push("各版變數位置規則");
+
     if (!isLockedThin && surfaceSpec !== "霧膜" && surfaceSpec !== "亮面") missing.push("表面處理");
     if (!deliveryMode) missing.push("交期條件");
     return missing;
@@ -863,7 +1136,9 @@
     const isLockedThin = isThinArtCard(mat);
     const size = document.getElementById("sel-size").value;
     const qty = Math.max(1, parseInt(document.getElementById("inp-qty").value) || 1);
-    const layoutCount = Math.max(1, parseInt(document.getElementById("inp-layouts").value) || 1);
+    const layoutCount = (visualMode === "single")
+      ? 1
+      : Math.max(1, parseInt(document.getElementById("inp-layouts").value) || 1);
 
     const surfaceSpec = isLockedThin ? "不上膜" : document.getElementById("sel-surface").value;
     const holeSpec = isLockedThin ? "不打孔" : document.getElementById("sel-hole").value;
@@ -937,33 +1212,61 @@
     const extraLayoutFee = extraLayouts * CFG.EXTRA_LAYOUT_FEE;
     document.getElementById("val-extra-layout").innerText = `NT$ ${extraLayoutFee.toLocaleString()}`;
 
-    const diffVarFee = (varOwnerMode === "chiao" && varPosMode === "different")
+    const needsVarSub = (visualMode === "var_text" || visualMode === "var_photo");
+    const diffVarFee = (needsVarSub && varOwnerMode === "chiao" && varPosMode === "different")
       ? (layoutCount * CFG.EXTRA_VAR_GROUP_FEE)
       : 0;
 
     let varPosLabel = "";
     const varPosEl = document.getElementById("val-var-pos");
     const sumCaveatEl = document.getElementById("summary-caveat-note");
+    const sumPhotoEl = document.getElementById("summary-photo-note");
 
-    if (!varOwnerMode || (varOwnerMode === "chiao" && !varPosMode)) {
+    if (sumPhotoEl) {
+      sumPhotoEl.style.display = (visualMode === "var_photo") ? "block" : "none";
+    }
+
+    if (!visualMode) {
       varPosEl.style.color = "#dc2626";
       varPosEl.style.fontWeight = "800";
       varPosEl.innerText = "待點選";
-      if (sumCaveatEl) sumCaveatEl.innerText = "⚠️ 有可能會有多版面多變數檔案處理費，需看到檔案才能做最後報價";
-    } else if (varOwnerMode === "client") {
-      varPosLabel = "客戶自行完成變數（可能會另外額外收取處理費，需看到檔案才能最終報價）";
-      varPosEl.innerHTML = `<span style="color:#dc2626; font-weight:800;">視檔案狀況另計 (需看檔)</span>`;
-      if (sumCaveatEl) sumCaveatEl.innerText = "⚠️ 自排變數可能另收處理費，需看到檔案才能做最後報價";
-    } else if (varPosMode === "different") {
-      varPosLabel = "替客戶套印變數 - 變數位置不同（每版+300；多版面/多變數處理費需看檔確認）";
-      varPosEl.style.color = "#334155";
-      varPosEl.style.fontWeight = "normal";
-      varPosEl.innerHTML = `NT$ ${diffVarFee.toLocaleString()} <span style="font-size:0.75rem; color:#dc2626;">(+看檔確認)</span>`;
-      if (sumCaveatEl) sumCaveatEl.innerText = "⚠️ 有可能會有多版面多變數檔案處理費，需看到檔案才能做最後報價";
+      if (sumCaveatEl) sumCaveatEl.style.display = "block";
+    } else if (visualMode === "single") {
+      varPosLabel = "單一版面（無個人變數）";
+      varPosEl.style.color = "#0f766e";
+      varPosEl.style.fontWeight = "800";
+      varPosEl.innerText = "NT$ 0 (無變數)";
+      if (sumCaveatEl) sumCaveatEl.style.display = "none";
+    } else if (visualMode === "multi_static") {
+      varPosLabel = `多版面混搭（共 ${layoutCount} 款固定底圖，無個人變數）`;
+      varPosEl.style.color = "#0f766e";
+      varPosEl.style.fontWeight = "800";
+      varPosEl.innerText = "NT$ 0 (無個人變數)";
+      if (sumCaveatEl) sumCaveatEl.style.display = "none";
     } else {
-      varPosLabel = "替客戶套印變數 - 變數位置相同（基本費含2組；多版面/多變數處理費需看檔確認）";
-      varPosEl.innerHTML = `<span style="color:#dc2626; font-weight:800;">NT$ 0 (多變數需看檔)</span>`;
-      if (sumCaveatEl) sumCaveatEl.innerText = "⚠️ 有可能會有多版面多變數檔案處理費，需看到檔案才能做最後報價";
+      // var_text 或 var_photo
+      if (sumCaveatEl) sumCaveatEl.style.display = "block";
+      const photoPrefix = (visualMode === "var_photo") ? "【含大頭照/個人圖檔變數-須另外報價】" : "【套印文字/編號/QR變數】";
+
+      if (!varOwnerMode || (varOwnerMode === "chiao" && !varPosMode)) {
+        varPosEl.style.color = "#dc2626";
+        varPosEl.style.fontWeight = "800";
+        varPosEl.innerText = "待點選製作方式";
+      } else if (varOwnerMode === "client") {
+        varPosLabel = `${photoPrefix} 客戶自行完成變數（可存AI或多頁PDF；可能會另外額外收取處理費，需看到檔案才能報價）`;
+        varPosEl.innerHTML = `<span style="color:#dc2626; font-weight:800;">視檔案狀況另計 (需看檔)</span>`;
+        if (sumCaveatEl) sumCaveatEl.innerText = "⚠️ 自排變數可能另收處理費，需看到檔案才能做最後報價";
+      } else if (varPosMode === "different") {
+        varPosLabel = `${photoPrefix} 委託我司代套變數（基本免費，但若是太複雜可能會收額外費用）- 多版面變數位置不同（初估每版+$300，依複雜度審檔確認）`;
+        varPosEl.style.color = "#334155";
+        varPosEl.style.fontWeight = "normal";
+        varPosEl.innerHTML = `NT$ ${diffVarFee.toLocaleString()} <span style="font-size:0.75rem; color:#dc2626;">(+看檔確認)</span>`;
+        if (sumCaveatEl) sumCaveatEl.innerText = "⚠️ 多版面且變數位置不同：依複雜度酌收處理費，需看到底圖與分頁 Excel 才能最終報價";
+      } else {
+        varPosLabel = `${photoPrefix} 委託我司代套變數（基本免費，但若是太複雜可能會收額外費用）- 各版變數位置相同`;
+        varPosEl.innerHTML = `<span style="color:#0f766e; font-weight:800;">NT$ 0 (基本免費/複雜另計)</span>`;
+        if (sumCaveatEl) sumCaveatEl.innerText = "⚠️ 委託我司代套變數基本免費，但若是太複雜可能會收額外費用，需看到檔案才能做最後報價";
+      }
     }
 
     const isSurfaceReady = isLockedThin || (surfaceSpec === "霧膜" || surfaceSpec === "亮面");
@@ -1116,6 +1419,8 @@
 
     const noteRaw = document.getElementById("inp-note").value.trim();
     const tags = [];
+    if (visualMode === "var_photo") tags.push("[📸含大頭照/個人圖檔變數-須另外報價]");
+    if (needsVarSub && varOwnerMode === "chiao" && varPosMode === "different") tags.push("[📑多版面變數位置不同-需附各款底圖與分Sheet名冊]");
     if (deliveryMode === "urgent") tags.push("[🚨特殊急件交期-需另外報價]");
     else tags.push("[標準工作天:定稿後3~7工作天]");
     if (shipMethod === "express") tags.push("[🚚改寄國內快捷-正式下單提列額外費用]");
@@ -1136,8 +1441,9 @@
       baseTierPrice: baseTierPrice,
       appliedBaseFee: appliedBaseFee,
       layoutCount: layoutCount,
-      varOwnerMode: varOwnerMode,
-      varPosMode: varPosMode,
+      visualMode: visualMode,
+      varOwnerMode: needsVarSub ? varOwnerMode : "none",
+      varPosMode: (needsVarSub && varOwnerMode === "chiao") ? varPosMode : "none",
       varPosLabel: varPosLabel,
       surfaceSpec: surfaceSpec,
       holeSpec: holeSpec,
@@ -1167,18 +1473,30 @@
       return false;
     }
 
-    if (varOwnerMode === "chiao") {
-      const agreedChiao = document.getElementById("chk-agree-chiao-caveat")?.checked;
-      if (!agreedChiao) {
-        alert("🚨 提醒：您選擇了「替客戶套印變數」，請先勾選紅色警示框內的確認選項（有可能會有多版面多變數的檔案處理費，需看到檔案才能做最後報價）！");
-        document.getElementById("chiao-var-wrap")?.scrollIntoView({ behavior: "smooth", block: "center" });
-        return false;
+    const needsVarSub = (visualMode === "var_text" || visualMode === "var_photo");
+    if (needsVarSub) {
+      if (varOwnerMode === "chiao") {
+        const agreedChiao = document.getElementById("chk-agree-chiao-caveat")?.checked;
+        if (!agreedChiao) {
+          alert("🚨 提醒：您選擇了「委託我司代套變數」，請先勾選紅色警示框內的確認選項！");
+          document.getElementById("chiao-var-wrap")?.scrollIntoView({ behavior: "smooth", block: "center" });
+          return false;
+        }
+      } else if (varOwnerMode === "client") {
+        const agreedClient = document.getElementById("chk-agree-caveat")?.checked;
+        if (!agreedClient) {
+          alert("🚨 提醒：您選擇了「客戶自行完成變數」，請先勾選紅色警示框內的確認選項！");
+          document.getElementById("client-var-caveat-wrap")?.scrollIntoView({ behavior: "smooth", block: "center" });
+          return false;
+        }
       }
-    } else if (varOwnerMode === "client") {
-      const agreedClient = document.getElementById("chk-agree-caveat")?.checked;
-      if (!agreedClient) {
-        alert("🚨 提醒：您選擇了「客戶自行完成變數」，請先勾選紅色警示框內的確認選項（可能會另外額外收取處理費，需看到檔案才能最終報價）！");
-        document.getElementById("client-var-caveat-wrap")?.scrollIntoView({ behavior: "smooth", block: "center" });
+    }
+
+    if (visualMode === "var_photo") {
+      const agreedPhoto = document.getElementById("chk-agree-photo-caveat")?.checked;
+      if (!agreedPhoto) {
+        alert("📸 提醒：您選擇了「含大頭照／個人獨立圖檔變數」，請先勾選橘色警示框內的確認選項（須另外人工報價）！");
+        document.getElementById("photo-var-caveat-wrap")?.scrollIntoView({ behavior: "smooth", block: "center" });
         return false;
       }
     }
@@ -1186,7 +1504,7 @@
     if (deliveryMode === "urgent") {
       const agreedUrgent = document.getElementById("chk-agree-urgent")?.checked;
       if (!agreedUrgent) {
-        alert("🚨 提醒：您選擇了「特殊急件交期」，請先勾選第 7 步紅色警示框內的確認選項（標準工作天為稿件確認後 3～7 個工作天，急件請告知我司另外報價）！");
+        alert("🚨 提醒：您選擇了「特殊急件交期」，請先勾選紅色警示框內的確認選項！");
         document.getElementById("urgent-caveat-wrap")?.scrollIntoView({ behavior: "smooth", block: "center" });
         return false;
       }
@@ -1243,9 +1561,16 @@ VIP 專屬 ${zheLabel} 折優惠折讓：- NT$ ${q.discountAmount.toLocaleString
 您的 ${zheLabel} 折專屬未稅合計：NT$ ${q.subtotal.toLocaleString()}`
       : `未稅合計：NT$ ${q.subtotal.toLocaleString()}`;
 
-    const caveatLine = (q.varOwnerMode === "client")
-      ? "\n🚨【檔案處理提醒】客戶自行完成變數：可能會另外額外收取處理費，需看到檔案才能最終報價（請勿拼大版，須提供單張含四邊2mm出血之多頁PDF）。"
-      : "\n🚨【檔案處理提醒】替客戶套印變數：有可能會有多版面／多變數的檔案處理費，一樣需看到檔案才能做最後報價。";
+    let caveatLine = "";
+    if (q.visualMode === "var_text" || q.visualMode === "var_photo") {
+      caveatLine = (q.varOwnerMode === "client")
+        ? "\n🚨【檔案處理提醒】客戶自行完成變數（可存AI或多頁PDF）：可能會另外額外收取處理費，需看到檔案才能最終報價（請勿拼大版，須提供單張含四邊出血之檔案）。"
+        : "\n🚨【檔案處理提醒】委託我司代套變數（基本免費，但若是太複雜可能會收額外費用）：若涉及多版面變數位置不同，請提供各款獨立底圖與分工作表(Sheet)之 Excel 名冊，需看到檔案才能做最後報價。";
+    }
+
+    const photoLine = (q.visualMode === "var_photo")
+      ? "\n📸【大頭照套印特別提醒】本案有套印大頭照／個人獨立圖檔之需求，須另外人工報價（以上初估金額尚未包含大頭照處理費）。"
+      : "";
 
     const expressLine = (q.shipMethod === "express")
       ? "\n🚚【國內快捷運費提醒】本案指定「改寄國內快捷」，額外費用會在正式下單時提列在正式報價單上。"
@@ -1264,18 +1589,17 @@ VIP 專屬 ${zheLabel} 折優惠折讓：- NT$ ${q.discountAmount.toLocaleString
 1. 材質：${q.material}
 2. 尺寸：${q.size}
 3. 數量：${q.qty.toLocaleString()} 張 (牌價單張 $${q.baseTierPrice} / 級距基本費 $${q.appliedBaseFee.toLocaleString()})
-4. 底稿版數：共 ${q.layoutCount} 版
-5. 變數處理：${q.varPosLabel}
-6. 後加工與寄送：表面【${q.surfaceSpec}】｜${q.holeSpec}｜${q.cornerSpec}｜寄送 ${q.shipPoints} 點（運費 NT$ ${q.totalShipFee.toLocaleString()} / ${q.shipMethodLabel}）
-7. 交期條件：${q.deliveryLabel}
+4. 版面與變數：共 ${q.layoutCount} 版｜${q.varPosLabel}
+5. 後加工與寄送：表面【${q.surfaceSpec}】｜${q.holeSpec}｜${q.cornerSpec}｜寄送 ${q.shipPoints} 點（運費 NT$ ${q.totalShipFee.toLocaleString()} / ${q.shipMethodLabel}）
+6. 交期條件：${q.deliveryLabel}
 ────────────────
 ${priceBlock}
 營業稅(5%)：NT$ ${q.tax.toLocaleString()}
 含稅初估總金額：NT$ ${q.grandTotal.toLocaleString()}
 均攤未稅單價：NT$ ${q.unitAvgPrice} / 張
-備註：${q.note || "無"}${caveatLine}${expressLine}${urgentLine}
+備註：${q.note || "無"}${photoLine}${caveatLine}${expressLine}${urgentLine}
 ────────────────
-📌【重要聲明】此次線上估價僅為初估報價（非正式報價），若確認下單並傳送檔案後，我司將重新依原線上報價為基礎進行報價增減。`;
+📌【重要聲明】此次線上估價僅為初估報價（非正式報價）；若有套印大頭照之需求須另外報價；確認下單並傳送檔案後，我司將重新依實際檔案為基礎進行報價增減。`;
 
     navigator.clipboard.writeText(txt).then(() => {
       alert(`✅ 已複製初估報價明細（${APP_VERSION}）！可直接貼上 LINE 傳送。`);
