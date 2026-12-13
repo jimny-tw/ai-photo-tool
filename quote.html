@@ -8,7 +8,7 @@
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; }
     body { background: #f1f5f9; color: #0f172a; line-height: 1.55; }
-    .container { max-width: 1060px; margin: 20px auto; padding: 0 14px 60px 14px; }
+    .container { max-width: 1260px; margin: 22px auto; padding: 0 18px 64px 18px; }
 
     #login-screen {
       position: fixed; inset: 0; background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%);
@@ -37,10 +37,10 @@
     .btn-login:hover { background: #1d4ed8; }
 
     .topbar {
-      background: #0f172a; color: #fff; padding: 14px 20px; border-radius: 12px; margin-bottom: 10px;
+      background: #0f172a; color: #fff; padding: 15px 22px; border-radius: 12px; margin-bottom: 12px;
       display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;
     }
-    .topbar-title { font-size: 1.15rem; font-weight: 900; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .topbar-title { font-size: 1.2rem; font-weight: 900; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
     .version-tag {
       background: #334155; color: #e2e8f0; border: 1px solid #64748b;
       font-size: 0.75rem; font-weight: 800; padding: 2px 8px; border-radius: 12px; font-family: monospace;
@@ -49,23 +49,23 @@
     .vip-pill { background: #14532d; border: 1px solid #4ade80; color: #86efac; padding: 4px 12px; border-radius: 20px; font-size: 0.85rem; font-weight: 900; }
 
     .global-notice-bar {
-      background: #fffbeb; border: 1.5px solid #f59e0b; border-radius: 10px; padding: 10px 14px;
-      margin-bottom: 16px; color: #92400e; font-size: 0.88rem; font-weight: 800;
+      background: #fffbeb; border: 1.5px solid #f59e0b; border-radius: 10px; padding: 11px 16px;
+      margin-bottom: 18px; color: #92400e; font-size: 0.92rem; font-weight: 800;
       display: flex; align-items: center; gap: 8px; line-height: 1.5;
     }
 
-    .grid-main { display: grid; grid-template-columns: 1.42fr 1fr; gap: 16px; }
-    @media (max-width: 860px) { .grid-main { grid-template-columns: 1fr; } }
+    .grid-main { display: grid; grid-template-columns: 1.55fr 1fr; gap: 20px; }
+    @media (max-width: 960px) { .grid-main { grid-template-columns: 1fr; } }
 
-    .card { background: #fff; border: 1.5px solid #cbd5e1; border-radius: 12px; padding: 16px 18px; margin-bottom: 14px; }
-    .step-title { font-size: 1rem; font-weight: 800; color: #1e3a8a; margin-bottom: 12px; display: flex; align-items: center; gap: 6px; border-bottom: 1.5px solid #e2e8f0; padding-bottom: 6px; }
+    .card { background: #fff; border: 1.5px solid #cbd5e1; border-radius: 12px; padding: 20px 22px; margin-bottom: 16px; }
+    .step-title { font-size: 1.06rem; font-weight: 800; color: #1e3a8a; margin-bottom: 14px; display: flex; align-items: center; gap: 6px; border-bottom: 1.5px solid #e2e8f0; padding-bottom: 8px; }
 
-    .field-group { margin-bottom: 12px; }
-    .field-label { display: block; font-size: 0.88rem; font-weight: 800; color: #334155; margin-bottom: 5px; }
+    .field-group { margin-bottom: 14px; }
+    .field-label { display: block; font-size: 0.92rem; font-weight: 800; color: #334155; margin-bottom: 6px; }
     .field-label.unselected-label { color: #dc2626; }
 
     select, input[type="text"], input[type="email"], input[type="number"] {
-      width: 100%; padding: 9px 11px; border: 1.5px solid #cbd5e1; border-radius: 7px; font-size: 0.95rem; background: #fff; transition: all 0.15s;
+      width: 100%; padding: 10px 12px; border: 1.5px solid #cbd5e1; border-radius: 7px; font-size: 0.96rem; background: #fff; transition: all 0.15s;
     }
     select:focus, input:focus { outline: none; border-color: #2563eb; }
     input.locked-field, select.locked-select {
@@ -75,73 +75,74 @@
       border: 2px solid #dc2626; background: #fef2f2; color: #b91c1c; font-weight: 800;
     }
 
-    .visual-mode-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-top: 6px; }
-    @media (max-width: 580px) { .visual-mode-grid { grid-template-columns: 1fr; } }
+    /* 放大版第 4 項視覺圖示卡片 */
+    .visual-mode-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; margin-top: 8px; }
+    @media (max-width: 640px) { .visual-mode-grid { grid-template-columns: 1fr; } }
 
     .visual-mode-card {
-      border: 1.5px solid #cbd5e1; border-radius: 10px; padding: 10px 11px; cursor: pointer;
+      border: 1.5px solid #cbd5e1; border-radius: 12px; padding: 14px 15px; cursor: pointer;
       background: #f8fafc; transition: all 0.16s ease; display: flex; flex-direction: column; justify-content: space-between;
     }
-    .visual-mode-card:hover { border-color: #60a5fa; background: #f0f9ff; transform: translateY(-1px); }
+    .visual-mode-card:hover { border-color: #60a5fa; background: #f0f9ff; transform: translateY(-2px); }
     .visual-mode-card.unselected-card { border: 2px solid #dc2626; background: #fef2f2; }
-    .visual-mode-card.active { border: 2px solid #2563eb; background: #eff6ff; box-shadow: 0 4px 12px rgba(37, 99, 235, 0.14); }
-    .visual-mode-card.active-warning { border: 2px solid #d97706; background: #fffbeb; box-shadow: 0 4px 12px rgba(217, 119, 6, 0.16); }
-    .vm-header { display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-bottom: 6px; }
-    .vm-title { font-size: 0.88rem; font-weight: 900; color: #0f172a; }
-    .vm-badge { font-size: 0.7rem; font-weight: 800; padding: 2px 6px; border-radius: 999px; white-space: nowrap; }
+    .visual-mode-card.active { border: 2.5px solid #2563eb; background: #eff6ff; box-shadow: 0 6px 16px rgba(37, 99, 235, 0.16); }
+    .visual-mode-card.active-warning { border: 2.5px solid #d97706; background: #fffbeb; box-shadow: 0 6px 16px rgba(217, 119, 6, 0.18); }
+    .vm-header { display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-bottom: 8px; }
+    .vm-title { font-size: 0.98rem; font-weight: 900; color: #0f172a; }
+    .vm-badge { font-size: 0.75rem; font-weight: 800; padding: 3px 8px; border-radius: 999px; white-space: nowrap; }
     .vm-badge-blue { background: #dbeafe; color: #1e40af; }
     .vm-badge-teal { background: #ccfbf1; color: #0f766e; }
     .vm-badge-amber { background: #fef3c7; color: #b45309; border: 1px solid #f59e0b; }
-    .vm-svg-wrap { background: #fff; border: 1px solid #e2e8f0; border-radius: 7px; padding: 6px; display: flex; align-items: center; justify-content: center; margin-bottom: 6px; }
-    .vm-desc { font-size: 0.77rem; color: #475569; line-height: 1.4; font-weight: 600; }
+    .vm-svg-wrap { background: #fff; border: 1px solid #e2e8f0; border-radius: 9px; padding: 10px 8px; display: flex; align-items: center; justify-content: center; margin-bottom: 9px; }
+    .vm-desc { font-size: 0.84rem; color: #475569; line-height: 1.48; font-weight: 600; }
 
-    .radio-cards-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-    @media (max-width: 560px) { .radio-cards-2 { grid-template-columns: 1fr; } }
+    .radio-cards-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    @media (max-width: 600px) { .radio-cards-2 { grid-template-columns: 1fr; } }
     .radio-card {
-      border: 1.5px solid #cbd5e1; border-radius: 8px; padding: 9px 11px; cursor: pointer; display: flex; align-items: flex-start; gap: 8px;
-      font-size: 0.86rem; font-weight: 700; background: #f8fafc; transition: all 0.15s;
+      border: 1.5px solid #cbd5e1; border-radius: 9px; padding: 11px 13px; cursor: pointer; display: flex; align-items: flex-start; gap: 9px;
+      font-size: 0.9rem; font-weight: 700; background: #f8fafc; transition: all 0.15s;
     }
     .radio-card.unselected-card { border: 2px solid #dc2626; background: #fef2f2; color: #991b1b; }
     .radio-card.active { border-color: #2563eb; background: #eff6ff; color: #1e3a8a; }
     .radio-card.active-danger { border-color: #dc2626; background: #fef2f2; color: #991b1b; }
-    .radio-card input { margin-top: 3px; }
+    .radio-card input { margin-top: 4px; }
 
-    .summary-card { background: #fff; border: 2px solid #0d9488; border-radius: 12px; padding: 18px 20px; position: sticky; top: 16px; }
-    .sum-row { display: flex; justify-content: space-between; font-size: 0.91rem; margin-bottom: 7px; color: #334155; }
+    .summary-card { background: #fff; border: 2px solid #0d9488; border-radius: 12px; padding: 20px 22px; position: sticky; top: 18px; }
+    .sum-row { display: flex; justify-content: space-between; font-size: 0.94rem; margin-bottom: 8px; color: #334155; }
     .sum-row.bold { font-weight: 800; color: #0f172a; }
     .sum-row.strike { color: #64748b; text-decoration: line-through; }
-    .sum-row.vip-deduct { background: #f0fdf4; border: 1.5px solid #4ade80; border-radius: 6px; padding: 6px 9px; color: #15803d; font-weight: 900; margin: 6px 0; }
-    .sum-divider { height: 1px; background: #e2e8f0; margin: 9px 0; }
-    .grand-box { background: #fffbeb; border: 2px solid #f59e0b; border-radius: 8px; padding: 12px; text-align: center; margin: 12px 0; }
+    .sum-row.vip-deduct { background: #f0fdf4; border: 1.5px solid #4ade80; border-radius: 6px; padding: 7px 10px; color: #15803d; font-weight: 900; margin: 7px 0; }
+    .sum-divider { height: 1px; background: #e2e8f0; margin: 10px 0; }
+    .grand-box { background: #fffbeb; border: 2px solid #f59e0b; border-radius: 9px; padding: 14px; text-align: center; margin: 14px 0; }
     .grand-box.locked-state { background: #fef2f2; border-color: #dc2626; }
-    .grand-amount { font-size: 1.9rem; font-weight: 900; color: #b45309; }
-    .grand-box.locked-state .grand-amount { font-size: 1.15rem; color: #dc2626; line-height: 1.4; }
-    .avg-unit-tag { font-size: 0.85rem; font-weight: 800; color: #0f766e; margin-top: 4px; }
-    .grand-box.locked-state .avg-unit-tag { color: #991b1b; font-size: 0.8rem; }
+    .grand-amount { font-size: 2rem; font-weight: 900; color: #b45309; }
+    .grand-box.locked-state .grand-amount { font-size: 1.18rem; color: #dc2626; line-height: 1.4; }
+    .avg-unit-tag { font-size: 0.88rem; font-weight: 800; color: #0f766e; margin-top: 5px; }
+    .grand-box.locked-state .avg-unit-tag { color: #991b1b; font-size: 0.82rem; }
 
-    .preliminary-quote-box { background: #eff6ff; border: 1.5px solid #93c5fd; border-radius: 7px; padding: 8px 10px; margin-bottom: 10px; font-size: 0.8rem; font-weight: 800; color: #1e3a8a; line-height: 1.45; }
+    .preliminary-quote-box { background: #eff6ff; border: 1.5px solid #93c5fd; border-radius: 8px; padding: 9px 11px; margin-bottom: 12px; font-size: 0.82rem; font-weight: 800; color: #1e3a8a; line-height: 1.48; }
 
-    .btn-submit { width: 100%; padding: 12px; background: linear-gradient(135deg, #0f766e, #0d9488); color: #fff; border: none; border-radius: 8px; font-size: 1rem; font-weight: 900; cursor: pointer; margin-bottom: 8px; }
+    .btn-submit { width: 100%; padding: 13px; background: linear-gradient(135deg, #0f766e, #0d9488); color: #fff; border: none; border-radius: 8px; font-size: 1.02rem; font-weight: 900; cursor: pointer; margin-bottom: 9px; }
     .btn-submit:disabled { opacity: 0.65; cursor: not-allowed; background: #94a3b8; }
-    .btn-copy { width: 100%; padding: 10px; background: #1e3a8a; color: #fff; border: none; border-radius: 8px; font-size: 0.92rem; font-weight: 800; cursor: pointer; margin-bottom: 8px; }
+    .btn-copy { width: 100%; padding: 11px; background: #1e3a8a; color: #fff; border: none; border-radius: 8px; font-size: 0.94rem; font-weight: 800; cursor: pointer; margin-bottom: 9px; }
     .btn-copy:disabled { opacity: 0.65; cursor: not-allowed; background: #94a3b8; }
-    .btn-reset { width: 100%; padding: 9px; background: #f8fafc; color: #334155; border: 1.5px solid #94a3b8; border-radius: 8px; font-size: 0.88rem; font-weight: 800; cursor: pointer; transition: all 0.15s; }
+    .btn-reset { width: 100%; padding: 10px; background: #f8fafc; color: #334155; border: 1.5px solid #94a3b8; border-radius: 8px; font-size: 0.9rem; font-weight: 800; cursor: pointer; transition: all 0.15s; }
     .btn-reset:hover { background: #e2e8f0; color: #0f172a; }
 
-    .tier-hint-bar { background: #f0fdf4; border: 1px solid #86efac; border-radius: 6px; padding: 7px 10px; font-size: 0.8rem; color: #166534; margin-top: 6px; line-height: 1.5; }
+    .tier-hint-bar { background: #f0fdf4; border: 1px solid #86efac; border-radius: 7px; padding: 8px 11px; font-size: 0.84rem; color: #166534; margin-top: 7px; line-height: 1.5; }
     .tier-hint-bar.unselected-hint { background: #fef2f2; border-color: #fca5a5; color: #b91c1c; font-weight: 800; }
-    .sub-box { background: #f8fafc; border: 1.5px dashed #93c5fd; border-radius: 8px; padding: 11px 12px; margin-top: 10px; }
+    .sub-box { background: #f8fafc; border: 1.5px dashed #93c5fd; border-radius: 9px; padding: 13px 14px; margin-top: 12px; }
 
-    .material-lock-banner { background: #eff6ff; border: 1.5px solid #3b82f6; color: #1e3a8a; border-radius: 8px; padding: 9px 12px; margin-bottom: 12px; font-size: 0.85rem; font-weight: 800; display: flex; align-items: center; gap: 7px; line-height: 1.45; }
-    .express-notice-box { background: #fef2f2; border: 1.5px solid #dc2626; color: #991b1b; border-radius: 7px; padding: 8px 11px; margin-top: 7px; font-size: 0.82rem; font-weight: 800; line-height: 1.45; }
+    .material-lock-banner { background: #eff6ff; border: 1.5px solid #3b82f6; color: #1e3a8a; border-radius: 8px; padding: 10px 13px; margin-bottom: 13px; font-size: 0.88rem; font-weight: 800; display: flex; align-items: center; gap: 8px; line-height: 1.48; }
+    .express-notice-box { background: #fef2f2; border: 1.5px solid #dc2626; color: #991b1b; border-radius: 7px; padding: 8px 11px; margin-top: 7px; font-size: 0.84rem; font-weight: 800; line-height: 1.45; }
 
-    .red-alert-banner { background: #dc2626; color: #fff; border-radius: 8px; padding: 10px 13px; margin-top: 10px; font-size: 0.88rem; font-weight: 900; display: flex; align-items: center; gap: 8px; box-shadow: 0 3px 10px rgba(220,38,38,0.25); line-height: 1.45; }
-    .amber-alert-banner { background: #d97706; color: #fff; border-radius: 8px; padding: 10px 13px; margin-top: 10px; font-size: 0.88rem; font-weight: 900; display: flex; align-items: center; gap: 8px; box-shadow: 0 3px 10px rgba(217,119,6,0.25); line-height: 1.45; }
-    .caveat-box { background: #fef2f2; border: 1.5px solid #f87171; border-radius: 8px; padding: 11px 13px; margin-top: 8px; color: #7f1d1d; font-size: 0.83rem; line-height: 1.55; }
+    .red-alert-banner { background: #dc2626; color: #fff; border-radius: 8px; padding: 11px 14px; margin-top: 11px; font-size: 0.9rem; font-weight: 900; display: flex; align-items: center; gap: 8px; box-shadow: 0 3px 10px rgba(220,38,38,0.25); line-height: 1.45; }
+    .amber-alert-banner { background: #d97706; color: #fff; border-radius: 8px; padding: 11px 14px; margin-top: 11px; font-size: 0.9rem; font-weight: 900; display: flex; align-items: center; gap: 8px; box-shadow: 0 3px 10px rgba(217,119,6,0.25); line-height: 1.45; }
+    .caveat-box { background: #fef2f2; border: 1.5px solid #f87171; border-radius: 8px; padding: 12px 14px; margin-top: 9px; color: #7f1d1d; font-size: 0.86rem; line-height: 1.55; }
     .caveat-box.amber-box { background: #fffbeb; border-color: #f59e0b; color: #78350f; }
-    .caveat-list { padding-left: 18px; margin-bottom: 8px; }
-    .caveat-list li { margin-bottom: 4px; }
-    .caveat-agree-label { display: flex; align-items: flex-start; gap: 8px; background: #fff; border: 1.5px solid #dc2626; padding: 8px 10px; border-radius: 6px; font-weight: 800; color: #b91c1c; cursor: pointer; font-size: 0.84rem; line-height: 1.45; }
+    .caveat-list { padding-left: 18px; margin-bottom: 9px; }
+    .caveat-list li { margin-bottom: 5px; }
+    .caveat-agree-label { display: flex; align-items: flex-start; gap: 8px; background: #fff; border: 1.5px solid #dc2626; padding: 9px 11px; border-radius: 6px; font-weight: 800; color: #b91c1c; cursor: pointer; font-size: 0.86rem; line-height: 1.45; }
     .caveat-agree-label input { margin-top: 3px; }
     .caveat-agree-label.amber-agree { border-color: #d97706; color: #92400e; }
   </style>
@@ -174,7 +175,7 @@
   </div>
 
   <div class="global-notice-bar">
-    <span style="font-size:1.25rem;">📢</span>
+    <span style="font-size:1.3rem;">📢</span>
     <span>【報價性質提醒】此次線上估價僅為「初估報價」，非正式報價單；紅色框線項目均須親手點選確認後才會顯示報價金額。</span>
   </div>
 
@@ -183,7 +184,7 @@
       <!-- 聯絡資訊 -->
       <div class="card">
         <div class="step-title">🏢 詢價案件與聯絡資訊（公司統編與專屬折扣已由系統鎖定）</div>
-        <div style="display:grid; grid-template-columns: 1fr 1.4fr; gap:10px;">
+        <div style="display:grid; grid-template-columns: 1fr 1.4fr; gap:12px;">
           <div class="field-group">
             <label class="field-label">🔒 統一編號（已鎖定）：</label>
             <input type="text" id="peer-taxid" class="locked-field" readonly>
@@ -193,7 +194,7 @@
             <input type="text" id="peer-company" class="locked-field" readonly>
           </div>
         </div>
-        <div style="display:grid; grid-template-columns: 1fr 1fr; gap:10px;">
+        <div style="display:grid; grid-template-columns: 1fr 1fr; gap:12px;">
           <div class="field-group">
             <label class="field-label">案件 / 專案名稱：</label>
             <input type="text" id="project-name" placeholder="例如：路跑活動工作證">
@@ -216,7 +217,7 @@
       <!-- 步驟 1-3 -->
       <div class="card" id="step-1-card">
         <div class="step-title">📐 1. 材質（必選）＋ 2. 尺寸（必選）＋ 3. 數量</div>
-        <div style="display:grid; grid-template-columns: 1fr 1fr; gap:10px;">
+        <div style="display:grid; grid-template-columns: 1fr 1fr; gap:12px;">
           <div class="field-group">
             <label class="field-label unselected-label" id="lbl-material-title">1. 選擇卡片材質（必選）*：</label>
             <select id="sel-material" class="required-unselected" onchange="onMaterialChange()"></select>
@@ -230,12 +231,12 @@
         </div>
         <div class="field-group" style="margin-bottom:0;">
           <label class="field-label">3. 總製作數量 (張)：</label>
-          <input type="number" id="inp-qty" min="1" value="300" oninput="recalcAll()" style="font-weight:900; font-size:1.1rem; color:#1e3a8a;">
+          <input type="number" id="inp-qty" min="1" value="300" oninput="recalcAll()" style="font-weight:900; font-size:1.12rem; color:#1e3a8a;">
           <div class="tier-hint-bar unselected-hint" id="tier-display-bar">⚠️ 請先選擇「1. 卡片材質」與「2. 卡片尺寸」以顯示適用計價</div>
         </div>
       </div>
 
-      <!-- 步驟 4 版面圖式與變數方式 -->
+      <!-- 步驟 4 版面圖式與變數方式（放大版） -->
       <div class="card">
         <div class="step-title">🎨 4. 版面圖式與變數方式選擇（必選・點擊下方圖卡）</div>
         <div class="field-group" style="margin-bottom:0;">
@@ -249,14 +250,14 @@
                   <span class="vm-badge vm-badge-teal">基本費內含</span>
                 </div>
                 <div class="vm-svg-wrap">
-                  <svg width="100%" height="76" viewBox="0 0 210 76" xmlns="http://www.w3.org/2000/svg">
-                    <rect x="75" y="4" width="60" height="68" rx="5" fill="#eff6ff" stroke="#2563eb" stroke-width="1.8"/>
-                    <rect x="97" y="9" width="16" height="3.5" rx="1.5" fill="#fff" stroke="#1e40af" stroke-width="1.2"/>
-                    <rect x="83" y="19" width="44" height="14" rx="2" fill="#2563eb"/>
-                    <text x="105" y="29" font-size="8.5" font-weight="bold" fill="#fff" text-anchor="middle">活動通行證</text>
-                    <line x1="85" y1="42" x2="125" y2="42" stroke="#93c5fd" stroke-width="2.5" stroke-linecap="round"/>
-                    <line x1="89" y1="50" x2="121" y2="50" stroke="#bfdbfe" stroke-width="2" stroke-linecap="round"/>
-                    <text x="105" y="64" font-size="7.5" font-weight="bold" fill="#1e40af" text-anchor="middle">全數同款固定圖面</text>
+                  <svg width="100%" height="112" viewBox="0 0 240 100" xmlns="http://www.w3.org/2000/svg">
+                    <rect x="82" y="5" width="76" height="90" rx="6" fill="#eff6ff" stroke="#2563eb" stroke-width="2"/>
+                    <rect x="109" y="11" width="22" height="4.5" rx="2" fill="#fff" stroke="#1e40af" stroke-width="1.4"/>
+                    <rect x="92" y="23" width="56" height="18" rx="3" fill="#2563eb"/>
+                    <text x="120" y="35.5" font-size="10.5" font-weight="bold" fill="#fff" text-anchor="middle">活動通行證</text>
+                    <line x1="94" y1="53" x2="146" y2="53" stroke="#93c5fd" stroke-width="3" stroke-linecap="round"/>
+                    <line x1="100" y1="63" x2="140" y2="63" stroke="#bfdbfe" stroke-width="2.5" stroke-linecap="round"/>
+                    <text x="120" y="83" font-size="9.5" font-weight="bold" fill="#1e40af" text-anchor="middle">全數同款固定圖面</text>
                   </svg>
                 </div>
               </div>
@@ -270,24 +271,24 @@
                   <span class="vm-badge vm-badge-blue">含3版・第4版+$300</span>
                 </div>
                 <div class="vm-svg-wrap">
-                  <svg width="100%" height="76" viewBox="0 0 210 76" xmlns="http://www.w3.org/2000/svg">
-                    <rect x="16" y="6" width="52" height="64" rx="4" fill="#ecfdf5" stroke="#059669" stroke-width="1.5"/>
-                    <rect x="22" y="14" width="40" height="12" rx="2" fill="#059669"/>
-                    <text x="42" y="22.5" font-size="7.5" font-weight="bold" fill="#fff" text-anchor="middle">款A 貴賓證</text>
-                    <text x="42" y="44" font-size="7.5" fill="#065f46" text-anchor="middle">固定圖面</text>
-                    <text x="42" y="61" font-size="7" font-weight="bold" fill="#059669" text-anchor="middle">× N張</text>
+                  <svg width="100%" height="112" viewBox="0 0 240 100" xmlns="http://www.w3.org/2000/svg">
+                    <rect x="14" y="8" width="62" height="84" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+                    <rect x="21" y="18" width="48" height="16" rx="2.5" fill="#059669"/>
+                    <text x="45" y="29" font-size="9.2" font-weight="bold" fill="#fff" text-anchor="middle">款A 貴賓證</text>
+                    <text x="45" y="56" font-size="9" fill="#065f46" text-anchor="middle">固定圖面</text>
+                    <text x="45" y="79" font-size="8.8" font-weight="bold" fill="#059669" text-anchor="middle">× N張</text>
 
-                    <rect x="79" y="6" width="52" height="64" rx="4" fill="#eff6ff" stroke="#2563eb" stroke-width="1.5"/>
-                    <rect x="85" y="14" width="40" height="12" rx="2" fill="#2563eb"/>
-                    <text x="105" y="22.5" font-size="7.5" font-weight="bold" fill="#fff" text-anchor="middle">款B 工作證</text>
-                    <text x="105" y="44" font-size="7.5" fill="#1e40af" text-anchor="middle">固定圖面</text>
-                    <text x="105" y="61" font-size="7" font-weight="bold" fill="#2563eb" text-anchor="middle">× N張</text>
+                    <rect x="89" y="8" width="62" height="84" rx="5" fill="#eff6ff" stroke="#2563eb" stroke-width="1.8"/>
+                    <rect x="96" y="18" width="48" height="16" rx="2.5" fill="#2563eb"/>
+                    <text x="120" y="29" font-size="9.2" font-weight="bold" fill="#fff" text-anchor="middle">款B 工作證</text>
+                    <text x="120" y="56" font-size="9" fill="#1e40af" text-anchor="middle">固定圖面</text>
+                    <text x="120" y="79" font-size="8.8" font-weight="bold" fill="#2563eb" text-anchor="middle">× N張</text>
 
-                    <rect x="142" y="6" width="52" height="64" rx="4" fill="#fff7ed" stroke="#ea580c" stroke-width="1.5"/>
-                    <rect x="148" y="14" width="40" height="12" rx="2" fill="#ea580c"/>
-                    <text x="168" y="22.5" font-size="7.5" font-weight="bold" fill="#fff" text-anchor="middle">款C 媒體證</text>
-                    <text x="168" y="44" font-size="7.5" fill="#9a3412" text-anchor="middle">固定圖面</text>
-                    <text x="168" y="61" font-size="7" font-weight="bold" fill="#ea580c" text-anchor="middle">× N張</text>
+                    <rect x="164" y="8" width="62" height="84" rx="5" fill="#fff7ed" stroke="#ea580c" stroke-width="1.8"/>
+                    <rect x="171" y="18" width="48" height="16" rx="2.5" fill="#ea580c"/>
+                    <text x="195" y="29" font-size="9.2" font-weight="bold" fill="#fff" text-anchor="middle">款C 媒體證</text>
+                    <text x="195" y="56" font-size="9" fill="#9a3412" text-anchor="middle">固定圖面</text>
+                    <text x="195" y="79" font-size="8.8" font-weight="bold" fill="#ea580c" text-anchor="middle">× N張</text>
                   </svg>
                 </div>
               </div>
@@ -301,21 +302,23 @@
                   <span class="vm-badge vm-badge-teal">代套基本免費</span>
                 </div>
                 <div class="vm-svg-wrap">
-                  <svg width="100%" height="76" viewBox="0 0 210 76" xmlns="http://www.w3.org/2000/svg">
-                    <rect x="18" y="5" width="66" height="66" rx="4" fill="#f8fafc" stroke="#334155" stroke-width="1.5"/>
-                    <rect x="24" y="12" width="54" height="10" rx="2" fill="#1e3a8a"/>
-                    <rect x="24" y="26" width="54" height="14" rx="2" fill="#fef2f2" stroke="#dc2626" stroke-width="1.2" stroke-dasharray="2.5 1.5"/>
-                    <text x="51" y="35.5" font-size="8" font-weight="bold" fill="#dc2626" text-anchor="middle">王小明 / 001</text>
-                    <rect x="41" y="44" width="20" height="20" rx="2" fill="#fff" stroke="#dc2626" stroke-width="1.2" stroke-dasharray="2 1.5"/>
-                    <text x="51" y="56.5" font-size="7" font-weight="bold" fill="#dc2626" text-anchor="middle">QR</text>
-                    <path d="M92 38 L112 38" stroke="#2563eb" stroke-width="2" marker-end="url(#arrow-blue)"/>
-                    <defs><marker id="arrow-blue" markerWidth="6" markerHeight="6" refX="4" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="#2563eb"/></marker></defs>
-                    <rect x="118" y="11" width="76" height="54" rx="4" fill="#ecfdf5" stroke="#059669" stroke-width="1.4"/>
-                    <rect x="118" y="11" width="76" height="13" rx="3" fill="#059669"/>
-                    <text x="156" y="20" font-size="7.5" font-weight="bold" fill="#fff" text-anchor="middle">Excel 名冊連動</text>
-                    <text x="156" y="35" font-size="7" fill="#065f46" text-anchor="middle">001 王小明 [QR]</text>
-                    <text x="156" y="46" font-size="7" fill="#065f46" text-anchor="middle">002 陳大文 [QR]</text>
-                    <text x="156" y="57" font-size="7" fill="#065f46" text-anchor="middle">003 林美玲 [QR]</text>
+                  <svg width="100%" height="112" viewBox="0 0 240 100" xmlns="http://www.w3.org/2000/svg">
+                    <rect x="16" y="7" width="78" height="86" rx="5" fill="#f8fafc" stroke="#334155" stroke-width="1.8"/>
+                    <rect x="23" y="15" width="64" height="13" rx="2.5" fill="#1e3a8a"/>
+                    <rect x="23" y="34" width="64" height="18" rx="2.5" fill="#fef2f2" stroke="#dc2626" stroke-width="1.4" stroke-dasharray="3 2"/>
+                    <text x="55" y="46.5" font-size="9.5" font-weight="bold" fill="#dc2626" text-anchor="middle">王小明 / 001</text>
+                    <rect x="42" y="58" width="26" height="26" rx="2.5" fill="#fff" stroke="#dc2626" stroke-width="1.4" stroke-dasharray="2.5 1.8"/>
+                    <text x="55" y="74.5" font-size="9" font-weight="bold" fill="#dc2626" text-anchor="middle">QR</text>
+
+                    <path d="M103 50 L127 50" stroke="#2563eb" stroke-width="2.5" marker-end="url(#arrow-blue)"/>
+                    <defs><marker id="arrow-blue" markerWidth="7" markerHeight="7" refX="4.5" refY="3.5" orient="auto"><path d="M0,0 L7,3.5 L0,7 Z" fill="#2563eb"/></marker></defs>
+
+                    <rect x="134" y="14" width="90" height="72" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="1.6"/>
+                    <rect x="134" y="14" width="90" height="17" rx="4" fill="#059669"/>
+                    <text x="179" y="26" font-size="9" font-weight="bold" fill="#fff" text-anchor="middle">Excel 名冊連動</text>
+                    <text x="179" y="45" font-size="8.5" fill="#065f46" text-anchor="middle">001 王小明 [QR]</text>
+                    <text x="179" y="60" font-size="8.5" fill="#065f46" text-anchor="middle">002 陳大文 [QR]</text>
+                    <text x="179" y="75" font-size="8.5" fill="#065f46" text-anchor="middle">003 林美玲 [QR]</text>
                   </svg>
                 </div>
               </div>
@@ -329,17 +332,18 @@
                   <span class="vm-badge vm-badge-amber">※ 須另外報價</span>
                 </div>
                 <div class="vm-svg-wrap">
-                  <svg width="100%" height="76" viewBox="0 0 210 76" xmlns="http://www.w3.org/2000/svg">
-                    <rect x="16" y="5" width="68" height="66" rx="4" fill="#fffbeb" stroke="#d97706" stroke-width="1.6"/>
-                    <rect x="35" y="12" width="30" height="32" rx="3" fill="#fef3c7" stroke="#d97706" stroke-width="1.4" stroke-dasharray="2.5 1.5"/>
-                    <circle cx="50" cy="23" r="6" fill="#d97706"/>
-                    <path d="M39 40 C39 33, 61 33, 61 40" fill="#d97706"/>
-                    <text x="50" y="55" font-size="7.5" font-weight="bold" fill="#92400e" text-anchor="middle">A001.jpg + 姓名</text>
-                    <text x="50" y="65" font-size="6.8" font-weight="bold" fill="#b45309" text-anchor="middle">逐張不同人像照</text>
-                    <rect x="94" y="12" width="100" height="52" rx="5" fill="#fef3c7" stroke="#f59e0b" stroke-width="1.4"/>
-                    <text x="144" y="28" font-size="8" font-weight="bold" fill="#b45309" text-anchor="middle">⚠️ 專案人工核價</text>
-                    <text x="144" y="41" font-size="7" fill="#78350f" text-anchor="middle">涉及照片裁切對位</text>
-                    <text x="144" y="52" font-size="7" fill="#78350f" text-anchor="middle">與獨立圖檔名關聯</text>
+                  <svg width="100%" height="112" viewBox="0 0 240 100" xmlns="http://www.w3.org/2000/svg">
+                    <rect x="14" y="7" width="82" height="86" rx="5" fill="#fffbeb" stroke="#d97706" stroke-width="1.8"/>
+                    <rect x="37" y="15" width="36" height="40" rx="3.5" fill="#fef3c7" stroke="#d97706" stroke-width="1.6" stroke-dasharray="3 2"/>
+                    <circle cx="55" cy="29" r="7.5" fill="#d97706"/>
+                    <path d="M41 50 C41 41, 69 41, 69 50" fill="#d97706"/>
+                    <text x="55" y="70" font-size="9" font-weight="bold" fill="#92400e" text-anchor="middle">A001.jpg + 姓名</text>
+                    <text x="55" y="84" font-size="8.2" font-weight="bold" fill="#b45309" text-anchor="middle">逐張不同人像照</text>
+
+                    <rect x="106" y="15" width="120" height="70" rx="6" fill="#fef3c7" stroke="#f59e0b" stroke-width="1.6"/>
+                    <text x="166" y="36" font-size="10" font-weight="bold" fill="#b45309" text-anchor="middle">⚠️ 專案人工核價</text>
+                    <text x="166" y="54" font-size="8.8" fill="#78350f" text-anchor="middle">涉及照片裁切對位</text>
+                    <text x="166" y="70" font-size="8.8" fill="#78350f" text-anchor="middle">與獨立圖檔名關聯</text>
                   </svg>
                 </div>
               </div>
@@ -350,7 +354,7 @@
           <div id="layout-count-subbox" class="sub-box" style="display:none;">
             <label class="field-label" id="lbl-layout-count-title">底稿版面總數（基本費內含 3 個版面，第 4 版起每多 1 版 +NT$ 300）：</label>
             <input type="number" id="inp-layouts" min="1" value="1" oninput="recalcAll()" style="font-weight:800; font-size:1.05rem;">
-            <div id="layout-count-hint" style="font-size:0.78rem; color:#475569; margin-top:5px;"></div>
+            <div id="layout-count-hint" style="font-size:0.82rem; color:#475569; margin-top:5px;"></div>
           </div>
 
           <div id="var-owner-subbox" class="sub-box" style="display:none;">
@@ -360,43 +364,43 @@
                 <input type="radio" name="var-owner" value="chiao">
                 <div>
                   <div>1. 委託我司代套變數（基本免費，但若是太複雜可能會收額外費用）</div>
-                  <div style="font-size:0.75rem; color:#0f766e; margin-top:2px;">請提供乾淨底圖（AI/PDF）與欄位整理完成之 Excel 名冊</div>
+                  <div style="font-size:0.78rem; color:#0f766e; margin-top:2px;">請提供乾淨底圖（AI/PDF）與欄位整理完成之 Excel 名冊</div>
                 </div>
               </label>
               <label class="radio-card unselected-card" onclick="selectVarOwner('client', this)">
                 <input type="radio" name="var-owner" value="client">
                 <div>
                   <div>2. 客戶自行完成變數（可存 AI 或多頁 PDF 交檔）</div>
-                  <div style="font-size:0.75rem; color:#dc2626; margin-top:2px;">⚠️ 可能會另外額外收取處理費，需看到檔案才能報價</div>
+                  <div style="font-size:0.78rem; color:#dc2626; margin-top:2px;">⚠️ 可能會另外額外收取處理費，需看到檔案才能報價</div>
                 </div>
               </label>
             </div>
 
-            <div id="chiao-var-wrap" style="display:none; margin-top:10px;">
+            <div id="chiao-var-wrap" style="display:none; margin-top:11px;">
               <label class="field-label unselected-label" id="lbl-var-pos-title">步驟 C：請點選各版面變數位置是否相同（必選）*：</label>
               <div class="radio-cards-2" id="var-pos-group">
                 <label class="radio-card unselected-card" onclick="selectVarPos('same', this)">
                   <input type="radio" name="var-pos" value="same">
                   <div>
                     <div>單一底圖／各版變數位置完全相同</div>
-                    <div style="font-size:0.75rem; color:#0f766e;">基本免費（基本費內含 2 組同位置變數）</div>
+                    <div style="font-size:0.78rem; color:#0f766e;">基本免費（基本費內含 2 組同位置變數）</div>
                   </div>
                 </label>
                 <label class="radio-card unselected-card" onclick="selectVarPos('different', this)">
                   <input type="radio" name="var-pos" value="different">
                   <div>
                     <div>多個版面，且各版面變數位置不同</div>
-                    <div style="font-size:0.75rem; color:#dc2626;">依複雜度酌收排版處理費（系統初估每版 +NT$ 300）</div>
+                    <div style="font-size:0.78rem; color:#dc2626;">依複雜度酌收排版處理費（系統初估每版 +NT$ 300）</div>
                   </div>
                 </label>
               </div>
 
-              <div id="diff-pos-excel-hint" style="display:none; background:#fffbeb; border:1px solid #f59e0b; border-radius:6px; padding:8px 10px; margin-top:8px; font-size:0.8rem; color:#92400e; font-weight:700;">
+              <div id="diff-pos-excel-hint" style="display:none; background:#fffbeb; border:1px solid #f59e0b; border-radius:6px; padding:9px 11px; margin-top:9px; font-size:0.83rem; color:#92400e; font-weight:700;">
                 📑 <b>多版面不同變數位置交檔規定：</b>請提供各款獨立底圖檔，並將 Excel 名冊依照「版面款式」<b>分工作表（Sheet）</b>整理，切勿全部混在同一張總表內。
               </div>
 
               <div class="red-alert-banner">
-                <span style="font-size:1.25rem;">🚨</span>
+                <span style="font-size:1.3rem;">🚨</span>
                 <span>重要警示：委託我司代套變數基本免費，但若是太複雜（如多版面變數位置不同、多組欄位或特殊排版）可能會收額外處理費，需看到檔案才能做最後報價！</span>
               </div>
               <div class="caveat-box">
@@ -411,9 +415,9 @@
               </div>
             </div>
 
-            <div id="client-var-caveat-wrap" style="display:none; margin-top:10px;">
+            <div id="client-var-caveat-wrap" style="display:none; margin-top:11px;">
               <div class="red-alert-banner">
-                <span style="font-size:1.25rem;">🚨</span>
+                <span style="font-size:1.3rem;">🚨</span>
                 <span>重要警示：客戶自行完成變數「可能會另外額外收取處理費，需看到檔案才能最終報價」！</span>
               </div>
               <div class="caveat-box">
@@ -432,7 +436,7 @@
 
           <div id="photo-var-caveat-wrap" style="display:none;">
             <div class="amber-alert-banner">
-              <span style="font-size:1.3rem;">📸</span>
+              <span style="font-size:1.35rem;">📸</span>
               <span>大頭照／個人獨立圖檔專案提醒：若有套印大頭照之需求，須另外人工報價！</span>
             </div>
             <div class="caveat-box amber-box">
@@ -458,7 +462,7 @@
           <span id="material-lock-notice-text">此材質規格限制：系統已自動鎖定對應加工條件。</span>
         </div>
 
-        <div style="display:grid; grid-template-columns: 1fr 1fr; gap:10px;">
+        <div style="display:grid; grid-template-columns: 1fr 1fr; gap:12px;">
           <div class="field-group">
             <label class="field-label unselected-label" id="lbl-surface-title">表面處理（必選・霧膜 / 亮面）*：</label>
             <select id="sel-surface" class="required-unselected" onchange="onSurfaceChange()">
@@ -470,15 +474,15 @@
             </select>
           </div>
           <div class="field-group">
-            <label class="field-label" id="lbl-corner-title">邊角處理（預設導圓角）：</label>
+            <label class="field-label" id="lbl-corner-title">邊角處理（依材質自動鎖定）：</label>
             <select id="sel-corner" onchange="recalcAll()">
-              <option value="四邊導圓角" selected>四邊導圓角（預設）</option>
+              <option value="四邊導圓角" selected>四邊導圓角（固定圓角）</option>
               <option value="直角（不導圓角）">直角（不導圓角）</option>
             </select>
           </div>
         </div>
 
-        <div style="display:grid; grid-template-columns: 1.4fr 1fr; gap:10px;">
+        <div style="display:grid; grid-template-columns: 1.4fr 1fr; gap:12px;">
           <div class="field-group">
             <label class="field-label" id="lbl-hole-title">打孔規格（預設不打孔；2孔 +NT$1/張）：</label>
             <select id="sel-hole" onchange="recalcAll()">
@@ -523,21 +527,21 @@
               <input type="radio" name="delivery-mode" value="normal">
               <div>
                 <div>標準工作天（稿件確認後 3～7 個工作天）</div>
-                <div style="font-size:0.76rem; color:#0f766e;">依標準牌價計算，不加收急件費</div>
+                <div style="font-size:0.78rem; color:#0f766e;">依標準牌價計算，不加收急件費</div>
               </div>
             </label>
             <label class="radio-card unselected-card" onclick="selectDeliveryMode('urgent', this)">
               <input type="radio" name="delivery-mode" value="urgent">
               <div>
                 <div>🚨 特殊急件交期（需另外報價）</div>
-                <div style="font-size:0.76rem; color:#dc2626;">若特殊急件交期，請告知我司另外報價</div>
+                <div style="font-size:0.78rem; color:#dc2626;">若特殊急件交期，請告知我司另外報價</div>
               </div>
             </label>
           </div>
 
           <div id="urgent-caveat-wrap" style="display:none;">
             <div class="red-alert-banner">
-              <span style="font-size:1.25rem;">🚨</span>
+              <span style="font-size:1.3rem;">🚨</span>
               <span>交期重要告知：標準工作天為「稿件確認後 3～7 個工作天」；若為特殊急件交期，請告知我司另外報價！</span>
             </div>
             <div class="caveat-box">
@@ -574,7 +578,7 @@
           <span id="val-vip-discount">- NT$ 0</span>
         </div>
 
-        <div class="sum-row bold" id="row-final-subtotal" style="display:none; color:#15803d; font-size:1rem;">
+        <div class="sum-row bold" id="row-final-subtotal" style="display:none; color:#15803d; font-size:1.02rem;">
           <span id="lbl-final-subtotal">您的 7 折專屬未稅合計</span>
           <span id="val-subtotal">NT$ 0</span>
         </div>
@@ -582,22 +586,22 @@
         <div class="sum-row"><span>營業稅 (5%)</span><span id="val-tax">待完成必選項目</span></div>
 
         <div class="grand-box locked-state" id="grand-box-container">
-          <div style="font-size:0.82rem; font-weight:800; color:#92400e;" id="lbl-grand-title">尚未完成所有必選規格</div>
+          <div style="font-size:0.85rem; font-weight:800; color:#92400e;" id="lbl-grand-title">尚未完成所有必選規格</div>
           <div class="grand-amount" id="val-grand">⚠️ 請完成左側紅色框線必選項目</div>
           <div class="avg-unit-tag" id="val-avg-unit">尚缺項目：載入中...</div>
 
-          <div id="summary-photo-note" style="display:none; margin-top:6px; font-size:0.79rem; font-weight:900; color:#92400e; background:#fef3c7; border:1px solid #f59e0b; padding:5px 7px; border-radius:4px;">
+          <div id="summary-photo-note" style="display:none; margin-top:7px; font-size:0.81rem; font-weight:900; color:#92400e; background:#fef3c7; border:1px solid #f59e0b; padding:6px 8px; border-radius:5px;">
             📸 含大頭照／個人獨立圖檔變數：須另外人工報價（以上金額未含大頭照處理費）
           </div>
 
-          <div id="summary-caveat-note" style="margin-top:6px; font-size:0.78rem; font-weight:900; color:#dc2626; background:#fee2e2; padding:4px 6px; border-radius:4px;">
+          <div id="summary-caveat-note" style="margin-top:7px; font-size:0.8rem; font-weight:900; color:#dc2626; background:#fee2e2; padding:5px 7px; border-radius:5px;">
             ⚠️ 委託代套變數基本免費，但若是太複雜（如多版面不同變數位置）可能會收額外費用，需看到檔案才能做最後報價
           </div>
 
-          <div id="summary-express-note" style="display:none; margin-top:5px; font-size:0.78rem; font-weight:900; color:#991b1b; background:#fee2e2; border:1px solid #f87171; padding:4px 6px; border-radius:4px;">
+          <div id="summary-express-note" style="display:none; margin-top:6px; font-size:0.8rem; font-weight:900; color:#991b1b; background:#fee2e2; border:1px solid #f87171; padding:5px 7px; border-radius:5px;">
             🚚 改寄國內快捷：額外費用會在正式下單時提列在正式報價單上
           </div>
-          <div id="summary-urgent-note" style="display:none; margin-top:5px; font-size:0.78rem; font-weight:900; color:#fff; background:#dc2626; padding:4px 6px; border-radius:4px;">
+          <div id="summary-urgent-note" style="display:none; margin-top:6px; font-size:0.8rem; font-weight:900; color:#fff; background:#dc2626; padding:5px 7px; border-radius:5px;">
             🚨 特殊急件交期：標準為稿件確認後 3～7 個工作天，急件請告知我司另外報價
           </div>
         </div>
@@ -609,7 +613,7 @@
         <button type="button" class="btn-submit" id="btn-send-quote" disabled onclick="submitQuoteToChiao()">🔒 請先完成所有紅色框線必選項目</button>
         <button type="button" class="btn-copy" id="btn-copy-quote" disabled onclick="copyLineQuote()">🔒 請先完成所有紅色框線必選項目</button>
         <button type="button" class="btn-reset" onclick="resetForNewQuote()">🔄 再估一筆（保留聯絡資料・重設規格）</button>
-        <div id="submit-status-box" style="margin-top:10px; font-size:0.85rem; font-weight:700; text-align:center;"></div>
+        <div id="submit-status-box" style="margin-top:10px; font-size:0.86rem; font-weight:700; text-align:center;"></div>
       </div>
     </div>
   </div>
@@ -756,8 +760,10 @@
     setSelectState(selSurface, document.getElementById("lbl-surface-title"), false, "表面處理（霧膜 / 亮面）：", "表面處理（必選・霧膜 / 亮面）*：");
 
     const selCorner = document.getElementById("sel-corner");
-    selCorner.disabled = false; selCorner.classList.remove("locked-select"); selCorner.value = "四邊導圓角";
-    document.getElementById("lbl-corner-title").innerText = "邊角處理（預設導圓角）：";
+    selCorner.value = "四邊導圓角";
+    selCorner.disabled = true;
+    selCorner.classList.add("locked-select");
+    document.getElementById("lbl-corner-title").innerText = "🔒 邊角處理（依材質自動鎖定）：";
 
     const selHole = document.getElementById("sel-hole");
     const optUvHole = selHole.querySelector('option[value^="1孔 - 橫孔 / 3.5"]');
@@ -800,8 +806,12 @@
       if (lockNoticeText) lockNoticeText.innerText = "此材質（銅西 0.3mm）規格限制：系統已自動設定為「不上膜」、「不打孔」、「直角（不導圓角）」。";
       selSurface.value = "不上膜"; selSurface.disabled = true; selSurface.classList.remove("required-unselected"); selSurface.classList.add("locked-select");
       lblSurface.classList.remove("unselected-label"); lblSurface.innerText = "🔒 表面處理（銅西 0.3mm 自動鎖定）：";
-      selCorner.value = "直角（不導圓角）"; selCorner.disabled = true; selCorner.classList.add("locked-select");
-      lblCorner.innerText = "🔒 邊角處理（銅西 0.3mm 自動鎖定）：";
+
+      selCorner.value = "直角（不導圓角）";
+      selCorner.disabled = true;
+      selCorner.classList.add("locked-select");
+      lblCorner.innerText = "🔒 邊角處理（銅西 0.3mm 固定直角）：";
+
       selHole.value = "不打孔"; selHole.disabled = true; selHole.classList.add("locked-select");
       lblHole.innerText = "🔒 打孔規格（銅西 0.3mm 自動鎖定）：";
     } else if (isUvDirect) {
@@ -810,11 +820,15 @@
       if (optUvHole) { optUvHole.hidden = false; optUvHole.disabled = false; }
 
       lockNotice.style.display = "flex";
-      if (lockNoticeText) lockNoticeText.innerText = "UV直噴規格說明：卡片表面會呈現「半霧面效果」（無亮面選項），且孔位固定為「1孔 - 橫孔 / 3.5×14mm長條孔 (不加價)」。";
+      if (lockNoticeText) lockNoticeText.innerText = "UV直噴規格說明：卡片表面呈現「半霧面效果」（無亮面選項），邊角固定「四邊導圓角」，孔位固定為「1孔 - 橫孔 / 3.5×14mm長條孔 (不加價)」。";
       selSurface.value = "半霧面效果（UV直噴固有質感，無亮面選項）"; selSurface.disabled = true; selSurface.classList.remove("required-unselected"); selSurface.classList.add("locked-select");
       lblSurface.classList.remove("unselected-label"); lblSurface.innerText = "🔒 表面效果（UV直噴呈現半霧面效果・無亮面）：";
-      selCorner.disabled = false; selCorner.classList.remove("locked-select"); selCorner.value = "四邊導圓角";
-      lblCorner.innerText = "邊角處理（預設導圓角）：";
+
+      selCorner.value = "四邊導圓角";
+      selCorner.disabled = true;
+      selCorner.classList.add("locked-select");
+      lblCorner.innerText = "🔒 邊角處理（固定四邊導圓角）：";
+
       selHole.value = "1孔 - 橫孔 / 3.5×14mm長條孔 (不加價)"; selHole.disabled = true; selHole.classList.add("locked-select");
       lblHole.innerText = "🔒 打孔規格（UV直噴固定為 3.5×14mm 橫孔）：";
     } else {
@@ -827,7 +841,12 @@
         selSurface.disabled = false; selSurface.classList.remove("locked-select"); selSurface.value = "";
       }
       setSelectState(selSurface, lblSurface, (selSurface.value === "霧膜" || selSurface.value === "亮面"), "表面處理（霧膜 / 亮面）：", "表面處理（必選・霧膜 / 亮面）*：");
-      if (selCorner.disabled) { selCorner.disabled = false; selCorner.classList.remove("locked-select"); selCorner.value = "四邊導圓角"; lblCorner.innerText = "邊角處理（預設導圓角）："; }
+
+      selCorner.value = "四邊導圓角";
+      selCorner.disabled = true;
+      selCorner.classList.add("locked-select");
+      lblCorner.innerText = "🔒 邊角處理（固定四邊導圓角）：";
+
       if (selHole.disabled || selHole.value.startsWith("1孔 - 橫孔 / 3.5")) { selHole.disabled = false; selHole.classList.remove("locked-select"); selHole.value = "不打孔"; lblHole.innerText = "打孔規格（預設不打孔；2孔 +NT$1/張）："; }
     }
   }
@@ -954,7 +973,7 @@
 
     const surfaceSpec = isLockedThin ? "不上膜" : (isUvDirect ? "半霧面效果（UV直噴固有質感，無亮面選項）" : document.getElementById("sel-surface").value);
     const holeSpec = isLockedThin ? "不打孔" : (isUvDirect ? "1孔 - 橫孔 / 3.5×14mm長條孔 (不加價)" : document.getElementById("sel-hole").value);
-    const cornerSpec = isLockedThin ? "直角（不導圓角）" : document.getElementById("sel-corner").value;
+    const cornerSpec = isLockedThin ? "直角（不導圓角）" : "四邊導圓角";
     const shipPoints = Math.max(1, parseInt(document.getElementById("inp-ship-points").value) || 1);
     const shipMethod = document.getElementById("sel-ship-method").value;
 
@@ -1048,9 +1067,9 @@
     } else if (isLockedThin) {
       procEl.style.color = "#1e3a8a"; procEl.style.fontWeight = "800"; procEl.innerText = "NT$ 0 (不上膜/不打孔/直角)";
     } else if (isUvDirect) {
-      procEl.style.color = "#1e3a8a"; procEl.style.fontWeight = "800"; procEl.innerText = "NT$ 0 (半霧面效果/3.5×14mm橫孔)";
+      procEl.style.color = "#1e3a8a"; procEl.style.fontWeight = "800"; procEl.innerText = "NT$ 0 (半霧面/導圓角/3.5×14mm橫孔)";
     } else {
-      procEl.style.color = "#334155"; procEl.style.fontWeight = "normal"; procEl.innerText = `NT$ ${processFee.toLocaleString()} (${surfaceSpec})`;
+      procEl.style.color = "#334155"; procEl.style.fontWeight = "normal"; procEl.innerText = `NT$ ${processFee.toLocaleString()} (${surfaceSpec}/導圓角)`;
     }
 
     const discountRate = (lockedPeerSession && typeof lockedPeerSession.discount === "number") ? lockedPeerSession.discount : 1.0;
@@ -1146,7 +1165,7 @@
     const shipMethodLabel = (shipMethod === "express") ? "改寄國內快捷（額外費用會在正式下單時提列在正式報價單上）" : `一般貨運/宅配（${shipDetailText}）`;
     const noteRaw = document.getElementById("inp-note").value.trim();
     const tags = [];
-    if (isUvDirect) tags.push("[UV直噴:半霧面效果/1孔-橫孔3.5×14mm]");
+    if (isUvDirect) tags.push("[UV直噴:半霧面效果/四邊導圓角/1孔-橫孔3.5×14mm]");
     if (visualMode === "var_photo") tags.push("[📸含大頭照/個人圖檔變數-須另外報價]");
     if (needsVarSub && varOwnerMode === "chiao" && varPosMode === "different") tags.push("[📑多版面變數位置不同-需附各款底圖與分Sheet名冊]");
     if (deliveryMode === "urgent") tags.push("[🚨特殊急件交期-需另外報價]");
