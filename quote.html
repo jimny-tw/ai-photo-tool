@@ -465,8 +465,8 @@
               <option value="" selected disabled>-- 請務必選擇霧膜或亮面 --</option>
               <option value="霧膜">霧膜（質感防刮）</option>
               <option value="亮面">亮面（光澤鮮豔）</option>
-              <option value="不上膜" hidden>不上膜（銅西 0.3mm 專用鎖定）</option>
-              <option value="半霧面效果（UV直噴固有質感，無亮面選項）" hidden>半霧面效果（無亮面選項）</option>
+              <option value="不上膜" hidden disabled>不上膜（銅西 0.3mm 專用鎖定）</option>
+              <option value="半霧面效果（UV直噴固有質感，無亮面選項）" hidden disabled>半霧面效果（僅限 UV 直噴）</option>
             </select>
           </div>
           <div class="field-group">
@@ -484,7 +484,7 @@
             <select id="sel-hole" onchange="recalcAll()">
               <option value="不打孔" selected>不打孔 (NT$ 0)</option>
               <option value="1孔 - 橫孔 (4×15mm長條孔)">1孔 - 橫孔 / 4×15mm長條孔 (不加價)</option>
-              <option value="1孔 - 橫孔 / 3.5×14mm長條孔 (不加價)" hidden>1孔 - 橫孔 / 3.5×14mm長條孔 (不加價)</option>
+              <option value="1孔 - 橫孔 / 3.5×14mm長條孔 (不加價)" hidden disabled>1孔 - 橫孔 / 3.5×14mm長條孔 (不加價)</option>
               <option value="1孔 - 圓孔">1孔 - 圓孔 (不加價)</option>
               <option value="2孔 - 橫孔 (4×15mm長條孔)">2孔 - 橫孔 / 4×15mm長條孔 (+NT$ 1 / 張)</option>
               <option value="2孔 - 圓孔">2孔 - 圓孔 (+NT$ 1 / 張)</option>
@@ -748,6 +748,10 @@
     ["chk-agree-chiao-caveat", "chk-agree-caveat", "chk-agree-photo-caveat", "chk-agree-urgent"].forEach(id => { const el = document.getElementById(id); if (el) el.checked = false; });
 
     const selSurface = document.getElementById("sel-surface");
+    const optNoFilm = selSurface.querySelector('option[value="不上膜"]');
+    const optSemiMatte = selSurface.querySelector('option[value^="半霧面"]');
+    if (optNoFilm) { optNoFilm.hidden = true; optNoFilm.disabled = true; }
+    if (optSemiMatte) { optSemiMatte.hidden = true; optSemiMatte.disabled = true; }
     selSurface.disabled = false; selSurface.classList.remove("locked-select"); selSurface.value = "";
     setSelectState(selSurface, document.getElementById("lbl-surface-title"), false, "表面處理（霧膜 / 亮面）：", "表面處理（必選・霧膜 / 亮面）*：");
 
@@ -756,6 +760,8 @@
     document.getElementById("lbl-corner-title").innerText = "邊角處理（預設導圓角）：";
 
     const selHole = document.getElementById("sel-hole");
+    const optUvHole = selHole.querySelector('option[value^="1孔 - 橫孔 / 3.5"]');
+    if (optUvHole) { optUvHole.hidden = true; optUvHole.disabled = true; }
     selHole.disabled = false; selHole.classList.remove("locked-select"); selHole.value = "不打孔";
     document.getElementById("lbl-hole-title").innerText = "打孔規格（預設不打孔；2孔 +NT$1/張）：";
 
@@ -781,7 +787,15 @@
     const lblCorner = document.getElementById("lbl-corner-title");
     const lblHole = document.getElementById("lbl-hole-title");
 
+    const optNoFilm = selSurface.querySelector('option[value="不上膜"]');
+    const optSemiMatte = selSurface.querySelector('option[value^="半霧面"]');
+    const optUvHole = selHole.querySelector('option[value^="1孔 - 橫孔 / 3.5"]');
+
     if (isLockedThin) {
+      if (optNoFilm) { optNoFilm.hidden = false; optNoFilm.disabled = false; }
+      if (optSemiMatte) { optSemiMatte.hidden = true; optSemiMatte.disabled = true; }
+      if (optUvHole) { optUvHole.hidden = true; optUvHole.disabled = true; }
+
       lockNotice.style.display = "flex";
       if (lockNoticeText) lockNoticeText.innerText = "此材質（銅西 0.3mm）規格限制：系統已自動設定為「不上膜」、「不打孔」、「直角（不導圓角）」。";
       selSurface.value = "不上膜"; selSurface.disabled = true; selSurface.classList.remove("required-unselected"); selSurface.classList.add("locked-select");
@@ -791,6 +805,10 @@
       selHole.value = "不打孔"; selHole.disabled = true; selHole.classList.add("locked-select");
       lblHole.innerText = "🔒 打孔規格（銅西 0.3mm 自動鎖定）：";
     } else if (isUvDirect) {
+      if (optNoFilm) { optNoFilm.hidden = true; optNoFilm.disabled = true; }
+      if (optSemiMatte) { optSemiMatte.hidden = false; optSemiMatte.disabled = false; }
+      if (optUvHole) { optUvHole.hidden = false; optUvHole.disabled = false; }
+
       lockNotice.style.display = "flex";
       if (lockNoticeText) lockNoticeText.innerText = "UV直噴規格說明：卡片表面會呈現「半霧面效果」（無亮面選項），且孔位固定為「1孔 - 橫孔 / 3.5×14mm長條孔 (不加價)」。";
       selSurface.value = "半霧面效果（UV直噴固有質感，無亮面選項）"; selSurface.disabled = true; selSurface.classList.remove("required-unselected"); selSurface.classList.add("locked-select");
@@ -800,13 +818,17 @@
       selHole.value = "1孔 - 橫孔 / 3.5×14mm長條孔 (不加價)"; selHole.disabled = true; selHole.classList.add("locked-select");
       lblHole.innerText = "🔒 打孔規格（UV直噴固定為 3.5×14mm 橫孔）：";
     } else {
+      if (optNoFilm) { optNoFilm.hidden = true; optNoFilm.disabled = true; }
+      if (optSemiMatte) { optSemiMatte.hidden = true; optSemiMatte.disabled = true; }
+      if (optUvHole) { optUvHole.hidden = true; optUvHole.disabled = true; }
+
       lockNotice.style.display = "none";
       if (selSurface.disabled || selSurface.value === "不上膜" || selSurface.value.startsWith("半霧面")) {
         selSurface.disabled = false; selSurface.classList.remove("locked-select"); selSurface.value = "";
       }
       setSelectState(selSurface, lblSurface, (selSurface.value === "霧膜" || selSurface.value === "亮面"), "表面處理（霧膜 / 亮面）：", "表面處理（必選・霧膜 / 亮面）*：");
       if (selCorner.disabled) { selCorner.disabled = false; selCorner.classList.remove("locked-select"); selCorner.value = "四邊導圓角"; lblCorner.innerText = "邊角處理（預設導圓角）："; }
-      if (selHole.disabled) { selHole.disabled = false; selHole.classList.remove("locked-select"); selHole.value = "不打孔"; lblHole.innerText = "打孔規格（預設不打孔；2孔 +NT$1/張）："; }
+      if (selHole.disabled || selHole.value.startsWith("1孔 - 橫孔 / 3.5")) { selHole.disabled = false; selHole.classList.remove("locked-select"); selHole.value = "不打孔"; lblHole.innerText = "打孔規格（預設不打孔；2孔 +NT$1/張）："; }
     }
   }
 
@@ -908,7 +930,7 @@
     const size = document.getElementById("sel-size").value;
     const isLockedThin = isThinArtCard(mat);
     const isUvDirect = isUvDirectCard(mat);
-    const surfaceSpec = isLockedThin ? "不上膜" : (isUvDirect ? "半霧面效果（無亮面選項）" : document.getElementById("sel-surface").value);
+    const surfaceSpec = isLockedThin ? "不上膜" : (isUvDirect ? "半霧面效果（UV直噴固有質感，無亮面選項）" : document.getElementById("sel-surface").value);
 
     const missing = [];
     if (!mat) missing.push("卡片材質");
@@ -930,7 +952,7 @@
     const qty = Math.max(1, parseInt(document.getElementById("inp-qty").value) || 1);
     const layoutCount = (visualMode === "single") ? 1 : Math.max(1, parseInt(document.getElementById("inp-layouts").value) || 1);
 
-    const surfaceSpec = isLockedThin ? "不上膜" : (isUvDirect ? "半霧面效果（無亮面選項）" : document.getElementById("sel-surface").value);
+    const surfaceSpec = isLockedThin ? "不上膜" : (isUvDirect ? "半霧面效果（UV直噴固有質感，無亮面選項）" : document.getElementById("sel-surface").value);
     const holeSpec = isLockedThin ? "不打孔" : (isUvDirect ? "1孔 - 橫孔 / 3.5×14mm長條孔 (不加價)" : document.getElementById("sel-hole").value);
     const cornerSpec = isLockedThin ? "直角（不導圓角）" : document.getElementById("sel-corner").value;
     const shipPoints = Math.max(1, parseInt(document.getElementById("inp-ship-points").value) || 1);
