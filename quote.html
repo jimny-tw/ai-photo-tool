@@ -48,7 +48,6 @@
     .peer-pill { background: #1e293b; border: 1px solid #38bdf8; color: #7dd3fc; padding: 4px 12px; border-radius: 20px; font-size: 0.85rem; font-weight: 700; }
     .vip-pill { background: #14532d; border: 1px solid #4ade80; color: #86efac; padding: 4px 12px; border-radius: 20px; font-size: 0.85rem; font-weight: 900; }
 
-    /* 產品線頂部無縫切換列（支援單一權限拉滿整排） */
     .product-switcher-bar {
       display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 14px;
     }
@@ -99,7 +98,6 @@
       border: 2px solid #dc2626; background: #fef2f2; color: #b91c1c; font-weight: 800;
     }
 
-    /* 放大版第 4 項視覺圖示卡片（手環模式切換為單欄大橫排） */
     .visual-mode-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; margin-top: 8px; }
     .visual-mode-grid.wb-stack { grid-template-columns: 1fr; }
     .visual-mode-grid.wb-stack .visual-mode-card { padding: 15px 18px; }
@@ -141,7 +139,6 @@
     .sum-row.vip-deduct { background: #f0fdf4; border: 1.5px solid #4ade80; border-radius: 6px; padding: 7px 10px; color: #15803d; font-weight: 900; margin: 7px 0; }
     .sum-divider { height: 1px; background: #e2e8f0; margin: 10px 0; }
 
-    /* 動態規格模擬圖示區塊 */
     .spec-preview-box {
       background: #f8fafc; border: 1.5px solid #cbd5e1; border-radius: 9px;
       padding: 10px 12px; margin-bottom: 12px; text-align: center;
@@ -219,7 +216,6 @@
     </div>
   </div>
 
-  <!-- 產品線頂部無縫切換列（依客戶權限動態顯示） -->
   <div class="product-switcher-bar" id="product-switcher-bar">
     <button type="button" id="tab-btn-card" class="prod-tab-btn active-card-tab" onclick="switchProductCategory('card')">
       <span>🪪 大卡 / 工作證估價</span>
@@ -238,7 +234,6 @@
 
   <div class="grid-main">
     <div>
-      <!-- 聯絡資訊 -->
       <div class="card">
         <div class="step-title">🏢 詢價案件與聯絡資訊（公司統編與專屬折扣已由系統鎖定）</div>
         <div style="display:grid; grid-template-columns: 1fr 1.4fr; gap:12px;">
@@ -271,7 +266,6 @@
         </div>
       </div>
 
-      <!-- 步驟 1-3 -->
       <div class="card" id="step-1-card">
         <div class="step-title" id="step1-title-text">📐 1. 材質（必選）＋ 2. 尺寸（必選）＋ 3. 數量</div>
         <div style="display:grid; grid-template-columns: 1fr 1fr; gap:12px;">
@@ -293,7 +287,6 @@
         </div>
       </div>
 
-      <!-- 步驟 4 版面圖式與變數方式（大卡雙欄 / 手環寬幅大橫排） -->
       <div class="card">
         <div class="step-title">🎨 4. 版面圖式與變數方式選擇（必選・點擊下方圖卡）</div>
         <div class="field-group" style="margin-bottom:0;">
@@ -333,7 +326,6 @@
               <div class="vm-desc" id="vm-desc-vartext">逐張變動姓名、職稱、流水號或 QR Code（不含個人大頭照）。</div>
             </div>
 
-            <!-- 手環專用第4張圖卡：多款多色＋套印文字/編號/QR -->
             <div class="visual-mode-card unselected-card" id="vm-card-wb-multivar" data-mode="var_multi_color" onclick="selectVisualMode('var_multi_color', this)" style="display:none;">
               <div>
                 <div class="vm-header">
@@ -345,7 +337,6 @@
               <div class="vm-desc">同尺寸多款分色底圖（如休閒組水藍＋挑戰組活力橘），且各款皆須逐條套印流水號、組別編號或 QR Code（每款基本起印 10 條）。</div>
             </div>
 
-            <!-- 大卡專用第4張圖卡：含大頭照 -->
             <div class="visual-mode-card unselected-card" id="vm-card-photo" data-mode="var_photo" onclick="selectVisualMode('var_photo', this)">
               <div>
                 <div class="vm-header">
@@ -379,7 +370,6 @@
           </div>
 
           <div id="var-owner-subbox" class="sub-box" style="display:none;">
-            <!-- 大卡模式顯示步驟 B；手環模式自動隱藏並鎖定為我司代套 -->
             <div id="var-owner-selector-block">
               <label class="field-label unselected-label" id="lbl-var-owner-title">步驟 B：請點選變數資料製作方式（必選）*：</label>
               <div class="radio-cards-2" id="var-owner-group">
@@ -400,7 +390,6 @@
               </div>
             </div>
 
-            <!-- 手環專用：統一由我司代套變數說明條 -->
             <div id="wb-var-locked-banner" style="display:none; background:#eff6ff; border:1.5px solid #3b82f6; border-radius:7px; padding:9px 12px; margin-bottom:10px; font-size:0.86rem; font-weight:800; color:#1e3a8a;">
               🔒 <b>手環變數統一由我司代套：</b>請提供乾淨底圖（AI/PDF）與整理完成之 Excel 名冊（不接受客戶自行拼排變數檔）。
             </div>
@@ -482,7 +471,6 @@
         </div>
       </div>
 
-      <!-- 步驟 5 後加工與寄送 -->
       <div class="card">
         <div class="step-title" id="step5-title-text">⚙️ 5. 表面處理（必選）、邊角、打孔加工與寄送方式</div>
 
@@ -531,12 +519,11 @@
           </div>
         </div>
 
-        <!-- 手環專用固定工藝展示區 -->
         <div id="wristband-only-process-grid" style="display:none;">
           <div style="display:grid; grid-template-columns: 1.4fr 1fr; gap:12px;">
             <div class="field-group">
               <label class="field-label">🔒 無紡布手環標準結構工藝（固定規格・每款基本10條）：</label>
-              <input type="text" class="locked-field" readonly value="單面全彩・左側34mm破壞刀留白＋背膠自黏・214×19mm編排區">
+              <input type="text" class="locked-field" readonly value="單面全彩・不上膜・左側34mm破壞刀留白＋背膠自黏・214×19mm編排區">
             </div>
             <div class="field-group">
               <label class="field-label">寄送點數（滿 $3,500 免運 1 點）：</label>
@@ -562,7 +549,6 @@
         </div>
       </div>
 
-      <!-- 步驟 6 交期 -->
       <div class="card">
         <div class="step-title">⏱️ 6. 交期與急件確認（必選）</div>
         <div class="field-group" style="margin-bottom:0;">
@@ -600,12 +586,10 @@
       </div>
     </div>
 
-    <!-- 右側即時報價欄 -->
     <div>
       <div class="summary-card">
         <div class="step-title" style="color:#0f766e;" id="summary-card-title">💰 即時同業初估報價明細</div>
 
-        <!-- 規格即時動態示意圖（大卡／手環自動切換） -->
         <div id="spec-preview-container" class="spec-preview-box" style="display:none;">
           <div class="spec-preview-title">
             <span id="spec-preview-header-label">🪪 卡片規格即時示意圖</span>
@@ -643,7 +627,7 @@
 
         <div class="grand-box locked-state" id="grand-box-container">
           <div style="font-size:0.85rem; font-weight:800; color:#92400e;" id="lbl-grand-title">尚未完成所有必選規格</div>
-          <div class="grand-amount" id="val-grand">⚠️ 請完成左側紅色框線必選項目</div>
+          <div class="grand-amount" id="val-grand">⚠️ 請先完成左側紅色框線必選項目</div>
           <div class="avg-unit-tag" id="val-avg-unit">尚缺項目：載入中...</div>
 
           <div id="summary-photo-note" style="display:none; margin-top:7px; font-size:0.81rem; font-weight:900; color:#92400e; background:#fef3c7; border:1px solid #f59e0b; padding:6px 8px; border-radius:5px;">
@@ -1716,7 +1700,7 @@
       peerPhone: document.getElementById("peer-phone").value.trim(),
       peerEmail: document.getElementById("peer-email").value.trim(),
       projectName: document.getElementById("project-name").value.trim(),
-      material: mat, size: size, qty: qty, baseTierPrice: baseTierPrice, appliedBaseFee: appliedBaseFee,
+      material: mat, size: size, qty: qty,
       layoutCount: layoutCount, visualMode: visualMode,
       varOwnerMode: needsVarSub ? effectiveVarOwner : "none",
       varPosMode: (needsVarSub && effectiveVarOwner === "chiao") ? varPosMode : "none",
