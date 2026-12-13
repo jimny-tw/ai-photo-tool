@@ -555,8 +555,7 @@
     <div>
       <div class="summary-card">
         <div class="step-title" style="color:#0f766e;">💰 即時同業初估報價明細</div>
-        <div class="sum-row"><span>卡片材料費 (<span id="lbl-mat-calc">待選材質尺寸</span>)</span><span id="val-card-cost" style="color:#dc2626; font-weight:800;">待點選</span></div>
-        <div class="sum-row"><span>版費與開機基本費</span><span id="val-base-fee" style="color:#dc2626; font-weight:800;">待點選</span></div>
+        <div class="sum-row"><span>大卡印製費用 (<span id="lbl-mat-calc">待選材質尺寸</span>)</span><span id="val-base-print-cost" style="color:#dc2626; font-weight:800;">待點選</span></div>
         <div class="sum-row"><span>超出版數加費 (第4版起)</span><span id="val-extra-layout">NT$ 0</span></div>
         <div class="sum-row"><span>變數套印 / 檔案處理費</span><span id="val-var-pos" style="color:#dc2626; font-weight:800;">待點選</span></div>
         <div class="sum-row"><span>表面處理 / 打孔 / 圓角</span><span id="val-process-fee" style="color:#dc2626; font-weight:800;">待選表面處理</span></div>
@@ -644,7 +643,7 @@
 
   function isUvDirectCard(matName) {
     const clean = (matName || "").replace(/\s+/g, "").toUpperCase();
-    return clean.includes("UV直噴") || (clean.includes("UV") && clean.includes("直噴"));
+    return clean.includes("直噴") || clean.includes("UV");
   }
 
   function setSelectState(selEl, lblEl, isValid, normalLabelText, unselectedLabelText) {
@@ -942,6 +941,7 @@
 
     const item = PRICE_MATRIX.find(x => x.material === mat && x.size === size);
     const tierBar = document.getElementById("tier-display-bar");
+    const basePrintEl = document.getElementById("val-base-print-cost");
     let baseTierPrice = 0, appliedBaseFee = 1600;
 
     if (item && item.tiers.length > 0) {
@@ -951,19 +951,21 @@
         appliedBaseFee = item.baseFees[0].fee;
         for (const b of item.baseFees) { if (qty >= b.minQty) appliedBaseFee = b.fee; }
       }
+      const combinedPrintCost = Math.round(qty * baseTierPrice) + appliedBaseFee;
+
       tierBar.classList.remove("unselected-hint");
-      tierBar.innerHTML = `✅ <b>已依輸入數量（${qty.toLocaleString()} 張）自動套用同業級距計價</b>（目前套用牌價單張：<b>$${baseTierPrice} / 張</b>）`;
-      document.getElementById("lbl-mat-calc").innerText = `${qty}張 × $${baseTierPrice}`;
-      document.getElementById("val-card-cost").style.color = "#334155"; document.getElementById("val-card-cost").style.fontWeight = "normal";
-      document.getElementById("val-card-cost").innerText = `NT$ ${Math.round(qty * baseTierPrice).toLocaleString()}`;
-      document.getElementById("val-base-fee").style.color = "#334155"; document.getElementById("val-base-fee").style.fontWeight = "normal";
-      document.getElementById("val-base-fee").innerText = `NT$ ${appliedBaseFee.toLocaleString()}`;
+      tierBar.innerHTML = `✅ <b>已依輸入數量（${qty.toLocaleString()} 張）自動套用同業專屬級距計價</b>`;
+      document.getElementById("lbl-mat-calc").innerText = `共 ${qty.toLocaleString()} 張`;
+      basePrintEl.style.color = "#334155";
+      basePrintEl.style.fontWeight = "normal";
+      basePrintEl.innerText = `NT$ ${combinedPrintCost.toLocaleString()}`;
     } else {
       tierBar.classList.add("unselected-hint");
       tierBar.innerText = "⚠️ 請先選擇「1. 卡片材質」與「2. 卡片尺寸」以顯示適用計價";
       document.getElementById("lbl-mat-calc").innerText = "待選材質尺寸";
-      document.getElementById("val-card-cost").style.color = "#dc2626"; document.getElementById("val-card-cost").style.fontWeight = "800"; document.getElementById("val-card-cost").innerText = "待點選";
-      document.getElementById("val-base-fee").style.color = "#dc2626"; document.getElementById("val-base-fee").style.fontWeight = "800"; document.getElementById("val-base-fee").innerText = "待點選";
+      basePrintEl.style.color = "#dc2626";
+      basePrintEl.style.fontWeight = "800";
+      basePrintEl.innerText = "待點選";
     }
 
     const cardCost = Math.round(qty * baseTierPrice);
@@ -1230,7 +1232,7 @@
 ────────────────
 1. 材質：${q.material}
 2. 尺寸：${q.size}
-3. 數量：${q.qty.toLocaleString()} 張 (牌價單張 $${q.baseTierPrice} / 版費與開機基本費 $${q.appliedBaseFee.toLocaleString()})
+3. 數量：${q.qty.toLocaleString()} 張
 4. 版面與變數：共 ${q.layoutCount} 版｜${q.varPosLabel}
 5. 後加工與寄送：表面【${q.surfaceSpec}】｜${q.holeSpec}｜${q.cornerSpec}｜寄送 ${q.shipPoints} 點（運費 NT$ ${q.totalShipFee.toLocaleString()} / ${q.shipMethodLabel}）
 6. 交期條件：${q.deliveryLabel}
