@@ -315,7 +315,7 @@
               <div>
                 <div class="vm-header">
                   <span class="vm-title" id="vm-title-multi">② 多版面混搭（無變數）</span>
-                  <span class="vm-badge vm-badge-blue">含3版・第4版+$300</span>
+                  <span class="vm-badge vm-badge-blue" id="vm-badge-multi">含3版・第4版+$300</span>
                 </div>
                 <div class="vm-svg-wrap" id="vm-svg-multi"></div>
               </div>
@@ -338,7 +338,7 @@
               <div>
                 <div class="vm-header">
                   <span class="vm-title">④ 多款多色＋套印文字／編號／QR</span>
-                  <span class="vm-badge vm-badge-blue">含3版・第4版+$300</span>
+                  <span class="vm-badge vm-badge-blue" id="vm-badge-wb-multivar">含3版・第4版+$100</span>
                 </div>
                 <div class="vm-svg-wrap" id="vm-svg-wb-multivar"></div>
               </div>
@@ -379,22 +379,30 @@
           </div>
 
           <div id="var-owner-subbox" class="sub-box" style="display:none;">
-            <label class="field-label unselected-label" id="lbl-var-owner-title">步驟 B：請點選變數資料製作方式（必選）*：</label>
-            <div class="radio-cards-2" id="var-owner-group">
-              <label class="radio-card unselected-card" onclick="selectVarOwner('chiao', this)">
-                <input type="radio" name="var-owner" value="chiao">
-                <div>
-                  <div>1. 委託我司代套變數（基本免費，但若是太複雜可能會收額外費用）</div>
-                  <div style="font-size:0.78rem; color:#0f766e; margin-top:2px;">請提供乾淨底圖（AI/PDF）與欄位整理完成之 Excel 名冊</div>
-                </div>
-              </label>
-              <label class="radio-card unselected-card" onclick="selectVarOwner('client', this)">
-                <input type="radio" name="var-owner" value="client">
-                <div>
-                  <div>2. 客戶自行完成變數（可存 AI 或多頁 PDF 交檔）</div>
-                  <div style="font-size:0.78rem; color:#dc2626; margin-top:2px;">⚠️ 可能會另外額外收取處理費，需看到檔案才能報價</div>
-                </div>
-              </label>
+            <!-- 大卡模式顯示步驟 B；手環模式自動隱藏並鎖定為我司代套 -->
+            <div id="var-owner-selector-block">
+              <label class="field-label unselected-label" id="lbl-var-owner-title">步驟 B：請點選變數資料製作方式（必選）*：</label>
+              <div class="radio-cards-2" id="var-owner-group">
+                <label class="radio-card unselected-card" onclick="selectVarOwner('chiao', this)">
+                  <input type="radio" name="var-owner" value="chiao">
+                  <div>
+                    <div>1. 委託我司代套變數（基本免費，但若是太複雜可能會收額外費用）</div>
+                    <div style="font-size:0.78rem; color:#0f766e; margin-top:2px;">請提供乾淨底圖（AI/PDF）與欄位整理完成之 Excel 名冊</div>
+                  </div>
+                </label>
+                <label class="radio-card unselected-card" onclick="selectVarOwner('client', this)">
+                  <input type="radio" name="var-owner" value="client">
+                  <div>
+                    <div>2. 客戶自行完成變數（可存 AI 或多頁 PDF 交檔）</div>
+                    <div style="font-size:0.78rem; color:#dc2626; margin-top:2px;">⚠️ 可能會另外額外收取處理費，需看到檔案才能報價</div>
+                  </div>
+                </label>
+              </div>
+            </div>
+
+            <!-- 手環專用：統一由我司代套變數說明條 -->
+            <div id="wb-var-locked-banner" style="display:none; background:#eff6ff; border:1.5px solid #3b82f6; border-radius:7px; padding:9px 12px; margin-bottom:10px; font-size:0.86rem; font-weight:800; color:#1e3a8a;">
+              🔒 <b>手環變數統一由我司代套：</b>請提供乾淨底圖（AI/PDF）與整理完成之 Excel 名冊（不接受客戶自行拼排變數檔）。
             </div>
 
             <div id="chiao-var-wrap" style="display:none; margin-top:11px;">
@@ -608,7 +616,7 @@
         </div>
 
         <div class="sum-row"><span id="lbl-base-print-row">印製費用 (<span id="lbl-mat-calc">待選材質尺寸</span>)</span><span id="val-base-print-cost" style="color:#dc2626; font-weight:800;">待點選</span></div>
-        <div class="sum-row"><span>超出版數加費 (第4組起)</span><span id="val-extra-layout">NT$ 0</span></div>
+        <div class="sum-row"><span id="lbl-extra-layout-row">超出版數加費 (第4組起)</span><span id="val-extra-layout">NT$ 0</span></div>
         <div class="sum-row"><span>變數套印 / 檔案處理費</span><span id="val-var-pos" style="color:#dc2626; font-weight:800;">待點選</span></div>
         <div class="sum-row"><span id="lbl-process-row">表面處理 / 打孔 / 圓角</span><span id="val-process-fee" style="color:#dc2626; font-weight:800;">待選表面處理</span></div>
         <div class="sum-row"><span>運費 (<span id="lbl-ship-detail">未滿$3,500收$120</span>)</span><span id="val-ship-fee">NT$ 0</span></div>
@@ -673,7 +681,9 @@
 
   let ALL_PRICE_MATRIX = [];
   let CFG = {
-    FREE_LAYOUTS: 3, EXTRA_LAYOUT_FEE: 300, FREE_SAME_VAR_GROUPS: 2, EXTRA_VAR_GROUP_FEE: 300,
+    FREE_LAYOUTS: 3, EXTRA_LAYOUT_FEE: 300,
+    WB_FREE_LAYOUTS: 3, WB_EXTRA_LAYOUT_FEE: 100,
+    FREE_SAME_VAR_GROUPS: 2, EXTRA_VAR_GROUP_FEE: 300,
     TWO_HOLE_UNIT_FEE: 1, ROUND_CORNER_UNIT_FEE: 0, GLOSSY_SURFACE_UNIT_FEE: 0,
     EXTRA_SHIP_POINT_FEE: 100, MIN_FREE_SHIP_AMOUNT: 3500, UNDER_MIN_SHIP_FEE: 120
   };
@@ -828,11 +838,19 @@
     const grid = document.getElementById("visual-mode-group");
     const photoCard = document.getElementById("vm-card-photo");
     const wbMultiVarCard = document.getElementById("vm-card-wb-multivar");
+    const freeLay = isWb ? CFG.WB_FREE_LAYOUTS : CFG.FREE_LAYOUTS;
+    const extraFee = isWb ? CFG.WB_EXTRA_LAYOUT_FEE : CFG.EXTRA_LAYOUT_FEE;
+    const nextStart = freeLay + 1;
+
+    document.getElementById("vm-badge-multi").innerText = `含${freeLay}版・第${nextStart}版+$${extraFee}`;
+    document.getElementById("lbl-layout-count-title").innerText = `底稿版面／變數模板總數（基本費內含 ${freeLay} 組，第 ${nextStart} 組起每多 1 組 +NT$ ${extraFee}）：`;
+    document.getElementById("lbl-extra-layout-row").innerText = `超出版數加費 (第${nextStart}組起)`;
 
     if (isWb) {
       grid.classList.add("wb-stack");
       photoCard.style.display = "none";
       wbMultiVarCard.style.display = "flex";
+      document.getElementById("vm-badge-wb-multivar").innerText = `含${freeLay}版・第${nextStart}版+$${extraFee}`;
       document.getElementById("vm-title-multi").innerText = "② 多款分色混搭（無變數）";
       document.getElementById("vm-title-vartext").innerText = "③ 單一版面＋套印文字／編號／QR";
       document.getElementById("vm-desc-single").innerText = "所有手環圖案完全一致（每款基本起印 10 條；左側 34mm 破壞刀留白＋214×19mm 固定編排區），無個人變數。";
@@ -1040,6 +1058,9 @@
     document.getElementById("photo-var-caveat-wrap").style.display = "none";
     document.getElementById("diff-pos-excel-hint").style.display = "none";
 
+    document.getElementById("var-owner-selector-block").style.display = isWb ? "none" : "block";
+    document.getElementById("wb-var-locked-banner").style.display = isWb ? "block" : "none";
+
     document.querySelectorAll("#var-owner-group .radio-card").forEach(c => { c.classList.remove("active", "active-danger"); c.classList.add("unselected-card"); const r = c.querySelector("input"); if (r) r.checked = false; });
     document.getElementById("lbl-var-owner-title").classList.add("unselected-label");
     document.getElementById("lbl-var-owner-title").innerText = "步驟 B：請點選變數資料製作方式（必選）*：";
@@ -1048,7 +1069,9 @@
 
     document.querySelectorAll("#var-pos-group .radio-card").forEach(c => { c.classList.remove("active"); c.classList.add("unselected-card"); const r = c.querySelector("input"); if (r) r.checked = false; });
     document.getElementById("lbl-var-pos-title").classList.add("unselected-label");
-    document.getElementById("lbl-var-pos-title").innerText = "步驟 C：請點選各版面變數位置、排法或顏色是否相同（必選）*：";
+    document.getElementById("lbl-var-pos-title").innerText = isWb
+      ? "步驟 B：請點選各版面變數位置、排法或顏色是否相同（必選）*："
+      : "步驟 C：請點選各版面變數位置、排法或顏色是否相同（必選）*：";
 
     ["chk-agree-chiao-caveat", "chk-agree-caveat", "chk-agree-photo-caveat", "chk-agree-urgent"].forEach(id => { const el = document.getElementById(id); if (el) el.checked = false; });
 
@@ -1187,6 +1210,10 @@
     visualMode = mode;
     const isWb = (productCategory === "wristband");
     const unitWord = isWb ? "條" : "張";
+    const freeLay = isWb ? CFG.WB_FREE_LAYOUTS : CFG.FREE_LAYOUTS;
+    const extraFee = isWb ? CFG.WB_EXTRA_LAYOUT_FEE : CFG.EXTRA_LAYOUT_FEE;
+    const nextStart = freeLay + 1;
+
     document.querySelectorAll("#visual-mode-group .visual-mode-card").forEach(c => c.classList.remove("active", "active-warning", "unselected-card"));
     el.classList.add(mode === "var_photo" ? "active-warning" : "active");
     const lbl = document.getElementById("lbl-visual-mode-title");
@@ -1204,25 +1231,37 @@
       if (parseInt(inpLayouts.value) < 2) inpLayouts.value = 2;
       layoutBox.style.display = "block";
       layoutHint.innerText = isWb
-        ? `💡 同一尺寸多款固定底圖可合併計算總條數（每款基本起印 10 條；各款數量不一可於下方備註簡述配比）；基本費內含 3 版，第 4 版起每版 +NT$ 300。`
-        : `💡 同一尺寸多款固定底圖（無個人變數）可合併計算總印製${unitWord}數；基本費內含 3 版，第 4 版起每版 +NT$ 300。`;
+        ? `💡 同一尺寸多款固定底圖可合併計算總條數（每款基本起印 10 條；各款數量不一可於下方備註簡述配比）；基本費內含 ${freeLay} 版，第 ${nextStart} 版起每版 +NT$ ${extraFee}。`
+        : `💡 同一尺寸多款固定底圖（無個人變數）可合併計算總印製${unitWord}數；基本費內含 ${freeLay} 版，第 ${nextStart} 版起每版 +NT$ ${extraFee}。`;
       varOwnerBox.style.display = "none"; photoWrap.style.display = "none";
     } else if (mode === "var_text") {
       layoutBox.style.display = "block";
       layoutHint.innerText = isWb
-        ? "💡 手環每款基本起印 10 條；若所有手環共用同一張底圖且變數排法/顏色相同，請填 1；若有多款底圖或不同排法/顏色，請填入總組數。"
+        ? `💡 手環每款基本起印 10 條（基本費內含 ${freeLay} 版，第 ${nextStart} 版起每版 +NT$ ${extraFee}）；若所有手環共用同一張底圖且變數排法/顏色相同，請填 1；若有多款底圖或不同排法/顏色，請填入總組數。`
         : "💡 若所有版面共用同一張底圖且變數排法/顏色相同，請填 1；若有多款底圖或同底圖但不同排法/顏色，請填入總組數。";
       varOwnerBox.style.display = "block"; photoWrap.style.display = "none";
     } else if (mode === "var_multi_color") {
       if (parseInt(inpLayouts.value) < 2) inpLayouts.value = 2;
       layoutBox.style.display = "block";
-      layoutHint.innerText = "💡 多款分色手環＋各自套印流水號／編號／QR：每款基本起印 10 條（各款數量不一可於備註簡述配比）；請填入底色款式／變數模板總數（含 3 組，第 4 組起每組 +NT$ 300）。";
+      layoutHint.innerText = `💡 多款分色手環＋各自套印流水號／編號／QR：每款基本起印 10 條（各款數量不一可於備註簡述配比）；請填入底色款式／變數模板總數（含 ${freeLay} 組，第 ${nextStart} 組起每組 +NT$ ${extraFee}）。`;
       varOwnerBox.style.display = "block"; photoWrap.style.display = "none";
     } else if (mode === "var_photo") {
       layoutBox.style.display = "block";
       layoutHint.innerText = "💡 請填入實際底圖／變數模板總數，並於備註填寫大頭照人數／張數以便人工核價。";
       varOwnerBox.style.display = "block"; photoWrap.style.display = "block";
     }
+
+    if (isWb && isVariableVisualMode(mode)) {
+      varOwnerMode = "chiao";
+      document.getElementById("var-owner-selector-block").style.display = "none";
+      document.getElementById("wb-var-locked-banner").style.display = "block";
+      document.getElementById("chiao-var-wrap").style.display = "block";
+      document.getElementById("client-var-caveat-wrap").style.display = "none";
+    } else if (!isWb && isVariableVisualMode(mode)) {
+      document.getElementById("var-owner-selector-block").style.display = "block";
+      document.getElementById("wb-var-locked-banner").style.display = "none";
+    }
+
     recalcAll();
   }
 
@@ -1239,12 +1278,14 @@
   }
 
   function selectVarPos(val, el) {
+    const isWb = (productCategory === "wristband");
     varPosMode = val;
     document.querySelectorAll("#var-pos-group .radio-card").forEach(c => c.classList.remove("active", "unselected-card"));
     el.classList.add("active");
     const r = el.querySelector("input"); if (r) r.checked = true;
     const lbl = document.getElementById("lbl-var-pos-title");
-    lbl.classList.remove("unselected-label"); lbl.innerText = "步驟 C：各版面變數位置、排法或顏色規則：";
+    lbl.classList.remove("unselected-label");
+    lbl.innerText = isWb ? "步驟 B：各版面變數位置、排法或顏色規則：" : "步驟 C：各版面變數位置、排法或顏色規則：";
     document.getElementById("diff-pos-excel-hint").style.display = (val === "different") ? "block" : "none";
     const inpLayouts = document.getElementById("inp-layouts");
     const layoutHint = document.getElementById("layout-count-hint");
@@ -1285,8 +1326,8 @@
     if (!size) missing.push(isWb ? "手環尺寸" : "卡片尺寸");
     if (!visualMode) missing.push("版面圖式與變數方式");
     const needsVarSub = isVariableVisualMode(visualMode);
-    if (needsVarSub && !varOwnerMode) missing.push("變數製作方式");
-    if (needsVarSub && varOwnerMode === "chiao" && !varPosMode) missing.push("各版變數位置/排法/顏色規則");
+    if (needsVarSub && !isWb && !varOwnerMode) missing.push("變數製作方式");
+    if (needsVarSub && (isWb || varOwnerMode === "chiao") && !varPosMode) missing.push("各版變數位置/排法/顏色規則");
     if (!isWb && !isLockedThin && !isUvDirect && surfaceSpec !== "霧膜" && surfaceSpec !== "亮面") missing.push("表面處理");
     if (!deliveryMode) missing.push("交期條件");
     return missing;
@@ -1492,12 +1533,15 @@
     }
 
     const cardCost = Math.round(qty * baseTierPrice);
-    const extraLayouts = Math.max(0, layoutCount - CFG.FREE_LAYOUTS);
-    const extraLayoutFee = extraLayouts * CFG.EXTRA_LAYOUT_FEE;
+    const freeLayoutsLimit = isWb ? CFG.WB_FREE_LAYOUTS : CFG.FREE_LAYOUTS;
+    const perExtraLayoutFee = isWb ? CFG.WB_EXTRA_LAYOUT_FEE : CFG.EXTRA_LAYOUT_FEE;
+    const extraLayouts = Math.max(0, layoutCount - freeLayoutsLimit);
+    const extraLayoutFee = extraLayouts * perExtraLayoutFee;
     document.getElementById("val-extra-layout").innerText = `NT$ ${extraLayoutFee.toLocaleString()}`;
 
     const needsVarSub = isVariableVisualMode(visualMode);
-    const diffVarFee = (needsVarSub && varOwnerMode === "chiao" && varPosMode === "different") ? (layoutCount * CFG.EXTRA_VAR_GROUP_FEE) : 0;
+    const effectiveVarOwner = (isWb && needsVarSub) ? "chiao" : varOwnerMode;
+    const diffVarFee = (needsVarSub && effectiveVarOwner === "chiao" && varPosMode === "different") ? (layoutCount * CFG.EXTRA_VAR_GROUP_FEE) : 0;
 
     let varPosLabel = "";
     const varPosEl = document.getElementById("val-var-pos");
@@ -1521,9 +1565,9 @@
         ? "【含大頭照/個人圖檔變數-須另外報價】"
         : (visualMode === "var_multi_color" ? "【多款多色分組＋套印流水號/編號/QR】" : "【套印文字/編號/QR變數】");
 
-      if (!varOwnerMode || (varOwnerMode === "chiao" && !varPosMode)) {
-        varPosEl.style.color = "#dc2626"; varPosEl.style.fontWeight = "800"; varPosEl.innerText = "待點選製作方式";
-      } else if (varOwnerMode === "client") {
+      if (!effectiveVarOwner || (effectiveVarOwner === "chiao" && !varPosMode)) {
+        varPosEl.style.color = "#dc2626"; varPosEl.style.fontWeight = "800"; varPosEl.innerText = "待點選變數規則";
+      } else if (effectiveVarOwner === "client") {
         varPosLabel = `${modePrefix} 客戶自行完成變數（可存AI或多頁PDF；可能會另外額外收取處理費，需看到檔案才能報價）`;
         varPosEl.innerHTML = `<span style="color:#dc2626; font-weight:800;">視檔案狀況另計 (需看檔)</span>`;
         sumCaveatEl.innerText = "⚠️ 自排變數可能另收處理費，需看到檔案才能做最後報價";
@@ -1652,10 +1696,10 @@
     const shipMethodLabel = (shipMethod === "express") ? "改寄國內快捷（額外費用會在正式下單時提列在正式報價單上）" : `一般貨運/宅配（${shipDetailText}）`;
     const noteRaw = document.getElementById("inp-note").value.trim();
     const tags = [];
-    if (isWb) tags.push("[🎗️無紡布手環:每款基本10條/單面全彩/不上膜/左側34mm破壞刀留白+背膠自黏/214×19mm編排區]");
+    if (isWb) tags.push("[🎗️無紡布手環:每款基本10條/含3版第4版+$100/單面全彩/不上膜/左側34mm破壞刀留白+背膠自黏/214×19mm編排區]");
     if (isUvDirect) tags.push("[UV直噴:半霧面效果/四邊導圓角/1孔-橫孔3.5×14mm]");
     if (visualMode === "var_photo") tags.push("[📸含大頭照/個人圖檔變數-須另外報價]");
-    if (needsVarSub && varOwnerMode === "chiao" && varPosMode === "different") tags.push("[📑多版面或不同變數排法/顏色-需附底圖與分Sheet名冊]");
+    if (needsVarSub && effectiveVarOwner === "chiao" && varPosMode === "different") tags.push("[📑多版面或不同變數排法/顏色-需附底圖與分Sheet名冊]");
     if (deliveryMode === "urgent") tags.push("[🚨特殊急件交期-需另外報價]");
     else tags.push("[標準工作天:定稿後3~7工作天]");
     if (shipMethod === "express") tags.push("[🚚改寄國內快捷-正式下單提列額外費用]");
@@ -1674,8 +1718,8 @@
       projectName: document.getElementById("project-name").value.trim(),
       material: mat, size: size, qty: qty, baseTierPrice: baseTierPrice, appliedBaseFee: appliedBaseFee,
       layoutCount: layoutCount, visualMode: visualMode,
-      varOwnerMode: needsVarSub ? varOwnerMode : "none",
-      varPosMode: (needsVarSub && varOwnerMode === "chiao") ? varPosMode : "none",
+      varOwnerMode: needsVarSub ? effectiveVarOwner : "none",
+      varPosMode: (needsVarSub && effectiveVarOwner === "chiao") ? varPosMode : "none",
       varPosLabel: varPosLabel, surfaceSpec: surfaceSpec, holeSpec: holeSpec, cornerSpec: cornerSpec,
       shipPoints: shipPoints, shipMethod: shipMethod, shipMethodLabel: shipMethodLabel, totalShipFee: totalShipFee,
       deliveryMode: deliveryMode, deliveryLabel: deliveryLabel, unitAvgPrice: unitAvgPrice,
@@ -1693,7 +1737,8 @@
       if (firstUnselected) firstUnselected.scrollIntoView({ behavior: "smooth", block: "center" });
       return false;
     }
-    if (productCategory === "wristband") {
+    const isWb = (productCategory === "wristband");
+    if (isWb) {
       const qtyVal = Math.max(1, parseInt(document.getElementById("inp-qty").value) || 1);
       const layVal = (visualMode === "single") ? 1 : Math.max(1, parseInt(document.getElementById("inp-layouts").value) || 1);
       const minRequired = layVal * 10;
@@ -1704,13 +1749,14 @@
       }
     }
     const needsVarSub = isVariableVisualMode(visualMode);
+    const effectiveVarOwner = (isWb && needsVarSub) ? "chiao" : varOwnerMode;
     if (needsVarSub) {
-      if (varOwnerMode === "chiao" && !document.getElementById("chk-agree-chiao-caveat")?.checked) {
+      if (effectiveVarOwner === "chiao" && !document.getElementById("chk-agree-chiao-caveat")?.checked) {
         alert("🚨 提醒：您選擇了「委託我司代套變數」，請先勾選紅色警示框內的確認選項！");
         document.getElementById("chiao-var-wrap")?.scrollIntoView({ behavior: "smooth", block: "center" });
         return false;
       }
-      if (varOwnerMode === "client" && !document.getElementById("chk-agree-caveat")?.checked) {
+      if (effectiveVarOwner === "client" && !document.getElementById("chk-agree-caveat")?.checked) {
         alert("🚨 提醒：您選擇了「客戶自行完成變數」，請先勾選紅色警示框內的確認選項！");
         document.getElementById("client-var-caveat-wrap")?.scrollIntoView({ behavior: "smooth", block: "center" });
         return false;
