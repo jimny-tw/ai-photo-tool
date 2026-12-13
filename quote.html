@@ -352,7 +352,7 @@
           </div>
 
           <div id="layout-count-subbox" class="sub-box" style="display:none;">
-            <label class="field-label" id="lbl-layout-count-title">底稿版面總數（基本費內含 3 個版面，第 4 版起每多 1 版 +NT$ 300）：</label>
+            <label class="field-label" id="lbl-layout-count-title">底稿版面／變數模板總數（基本費內含 3 組，第 4 組起每多 1 組 +NT$ 300）：</label>
             <input type="number" id="inp-layouts" min="1" value="1" oninput="recalcAll()" style="font-weight:800; font-size:1.05rem;">
             <div id="layout-count-hint" style="font-size:0.82rem; color:#475569; margin-top:5px;"></div>
           </div>
@@ -377,40 +377,40 @@
             </div>
 
             <div id="chiao-var-wrap" style="display:none; margin-top:11px;">
-              <label class="field-label unselected-label" id="lbl-var-pos-title">步驟 C：請點選各版面變數位置是否相同（必選）*：</label>
+              <label class="field-label unselected-label" id="lbl-var-pos-title">步驟 C：請點選各版面變數位置、排法或顏色是否相同（必選）*：</label>
               <div class="radio-cards-2" id="var-pos-group">
                 <label class="radio-card unselected-card" onclick="selectVarPos('same', this)">
                   <input type="radio" name="var-pos" value="same">
                   <div>
-                    <div>單一底圖／各版變數位置完全相同</div>
-                    <div style="font-size:0.78rem; color:#0f766e;">基本免費（基本費內含 2 組同位置變數）</div>
+                    <div>單一底圖／各版變數位置、排法與顏色完全相同</div>
+                    <div style="font-size:0.78rem; color:#0f766e;">基本免費（基本費內含 2 組同位置同規格變數）</div>
                   </div>
                 </label>
                 <label class="radio-card unselected-card" onclick="selectVarPos('different', this)">
                   <input type="radio" name="var-pos" value="different">
                   <div>
-                    <div>多個版面，且各版面變數位置不同</div>
-                    <div style="font-size:0.78rem; color:#dc2626;">依複雜度酌收排版處理費（系統初估每版 +NT$ 300）</div>
+                    <div>多版面／變數位置、排法或文字顏色不同</div>
+                    <div style="font-size:0.78rem; color:#dc2626;">含同底圖但排法/顏色不同，依模板總數計費（初估每組 +NT$ 300）</div>
                   </div>
                 </label>
               </div>
 
               <div id="diff-pos-excel-hint" style="display:none; background:#fffbeb; border:1px solid #f59e0b; border-radius:6px; padding:9px 11px; margin-top:9px; font-size:0.83rem; color:#92400e; font-weight:700;">
-                📑 <b>多版面不同變數位置交檔規定：</b>請提供各款獨立底圖檔，並將 Excel 名冊依照「版面款式」<b>分工作表（Sheet）</b>整理，切勿全部混在同一張總表內。
+                📑 <b>多版面／不同變數排法或顏色交檔規定：</b>即使底圖相同，只要變數位置、排法（單行／多行）或文字顏色不同，即視為不同變數模板。請將 Excel 名冊依照「版面款式／變數排法或顏色」<b>分工作表（Sheet）</b>整理，並在底稿標明各組字級與色值，切勿混在同一張總表內。
               </div>
 
               <div class="red-alert-banner">
                 <span style="font-size:1.3rem;">🚨</span>
-                <span>重要警示：委託我司代套變數基本免費，但若是太複雜（如多版面變數位置不同、多組欄位或特殊排版）可能會收額外處理費，需看到檔案才能做最後報價！</span>
+                <span>重要警示：委託我司代套變數基本免費，但若是太複雜（如多版面、同底圖但變數排法/顏色不同，或多組欄位）可能會收額外處理費，需看到檔案才能做最後報價！</span>
               </div>
               <div class="caveat-box">
                 <ul class="caveat-list">
-                  <li><b>審檔確認最終報價：</b>純文字／序號／QR Code 變數代套基本免費；若實際案件涉及<b>多版面且變數位置不同、多組複雜欄位或 Excel 名冊需人工整理對位</b>，將視複雜度酌收額外檔案處理費，<b>須看到底稿與名冊檔案才能確認最終報價</b>。</li>
-                  <li><b>交檔建議：</b>請提供分層明確、未含刀模線的底稿（AI / PDF）與欄位整理完成之 Excel 名冊。</li>
+                  <li><b>審檔確認最終報價：</b>純文字／序號／QR Code 變數代套基本免費；若實際案件涉及<b>多版面變數位置不同、同底圖但變數排法或文字顏色不同、多組複雜欄位或 Excel 名冊需人工整理對位</b>，將視變數模板總數與複雜度酌收額外檔案處理費，<b>須看到底稿與名冊檔案才能確認最終報價</b>。</li>
+                  <li><b>交檔建議：</b>請提供分層明確、未含刀模線的底稿（AI / PDF）與依模板分工作表整理完成之 Excel 名冊。</li>
                 </ul>
                 <label class="caveat-agree-label">
                   <input type="checkbox" id="chk-agree-chiao-caveat" onchange="recalcAll()">
-                  <span>我已了解並同意：委託代套變數基本免費，但若涉及多版面不同位置或排版過於複雜，需提供檔案檢視並可能酌收額外處理費</span>
+                  <span>我已了解並同意：委託代套變數基本免費，但若涉及多版面、不同變數排法/顏色或排版過於複雜，需提供檔案檢視並可能酌收額外處理費</span>
                 </label>
               </div>
             </div>
@@ -560,7 +560,7 @@
       <div class="summary-card">
         <div class="step-title" style="color:#0f766e;">💰 即時同業初估報價明細</div>
         <div class="sum-row"><span>大卡印製費用 (<span id="lbl-mat-calc">待選材質尺寸</span>)</span><span id="val-base-print-cost" style="color:#dc2626; font-weight:800;">待點選</span></div>
-        <div class="sum-row"><span>超出版數加費 (第4版起)</span><span id="val-extra-layout">NT$ 0</span></div>
+        <div class="sum-row"><span>超出版數加費 (第4組起)</span><span id="val-extra-layout">NT$ 0</span></div>
         <div class="sum-row"><span>變數套印 / 檔案處理費</span><span id="val-var-pos" style="color:#dc2626; font-weight:800;">待點選</span></div>
         <div class="sum-row"><span>表面處理 / 打孔 / 圓角</span><span id="val-process-fee" style="color:#dc2626; font-weight:800;">待選表面處理</span></div>
         <div class="sum-row"><span>運費 (<span id="lbl-ship-detail">未滿$3,500收$120</span>)</span><span id="val-ship-fee">NT$ 0</span></div>
@@ -595,7 +595,7 @@
           </div>
 
           <div id="summary-caveat-note" style="margin-top:7px; font-size:0.8rem; font-weight:900; color:#dc2626; background:#fee2e2; padding:5px 7px; border-radius:5px;">
-            ⚠️ 委託代套變數基本免費，但若是太複雜（如多版面不同變數位置）可能會收額外費用，需看到檔案才能做最後報價
+            ⚠️ 委託代套變數基本免費，但若是太複雜（如多版面、同底圖但變數排法/顏色不同）可能會收額外費用，需看到檔案才能做最後報價
           </div>
 
           <div id="summary-express-note" style="display:none; margin-top:6px; font-size:0.8rem; font-weight:900; color:#991b1b; background:#fee2e2; border:1px solid #f87171; padding:5px 7px; border-radius:5px;">
@@ -747,7 +747,7 @@
 
     document.querySelectorAll("#var-pos-group .radio-card").forEach(c => { c.classList.remove("active"); c.classList.add("unselected-card"); const r = c.querySelector("input"); if (r) r.checked = false; });
     document.getElementById("lbl-var-pos-title").classList.add("unselected-label");
-    document.getElementById("lbl-var-pos-title").innerText = "步驟 C：請點選各版面變數位置是否相同（必選）*：";
+    document.getElementById("lbl-var-pos-title").innerText = "步驟 C：請點選各版面變數位置、排法或顏色是否相同（必選）*：";
 
     ["chk-agree-chiao-caveat", "chk-agree-caveat", "chk-agree-photo-caveat", "chk-agree-urgent"].forEach(id => { const el = document.getElementById(id); if (el) el.checked = false; });
 
@@ -898,11 +898,11 @@
       varOwnerBox.style.display = "none"; photoWrap.style.display = "none";
     } else if (mode === "var_text") {
       layoutBox.style.display = "block";
-      layoutHint.innerText = "💡 若所有卡片共用同一張底圖套變數，版數請填 1；若有多款底圖（如貴賓款＋工作證款）請填入實際底圖款數。";
+      layoutHint.innerText = "💡 若所有卡片共用同一張底圖且變數排法/顏色相同，請填 1；若有多款底圖或同底圖但不同排法/顏色，請填入總組數。";
       varOwnerBox.style.display = "block"; photoWrap.style.display = "none";
     } else if (mode === "var_photo") {
       layoutBox.style.display = "block";
-      layoutHint.innerText = "💡 請填入實際底圖版面總數，並於備註填寫大頭照人數／張數以便人工核價。";
+      layoutHint.innerText = "💡 請填入實際底圖／變數模板總數，並於備註填寫大頭照人數／張數以便人工核價。";
       varOwnerBox.style.display = "block"; photoWrap.style.display = "block";
     }
     recalcAll();
@@ -926,10 +926,16 @@
     el.classList.add("active");
     const r = el.querySelector("input"); if (r) r.checked = true;
     const lbl = document.getElementById("lbl-var-pos-title");
-    lbl.classList.remove("unselected-label"); lbl.innerText = "步驟 C：各版面變數位置規則：";
+    lbl.classList.remove("unselected-label"); lbl.innerText = "步驟 C：各版面變數位置、排法或顏色規則：";
     document.getElementById("diff-pos-excel-hint").style.display = (val === "different") ? "block" : "none";
     const inpLayouts = document.getElementById("inp-layouts");
-    if (val === "different" && parseInt(inpLayouts.value) < 2) inpLayouts.value = 2;
+    const layoutHint = document.getElementById("layout-count-hint");
+    if (val === "different") {
+      if (parseInt(inpLayouts.value) < 2) inpLayouts.value = 2;
+      if (layoutHint) layoutHint.innerText = "💡 若同底圖但有 3 種變數排法或顏色，請在此填入變數模板總數「3」，並依該 3 組分工作表提供 Excel 名冊。";
+    } else if (layoutHint) {
+      layoutHint.innerText = "💡 若所有卡片共用同一張底圖且變數排法/顏色相同，請填 1；若有多款底圖但同位置同規格變數，請填入底圖款數。";
+    }
     recalcAll();
   }
 
@@ -957,7 +963,7 @@
     if (!visualMode) missing.push("版面圖式與變數方式");
     const needsVarSub = (visualMode === "var_text" || visualMode === "var_photo");
     if (needsVarSub && !varOwnerMode) missing.push("變數製作方式");
-    if (needsVarSub && varOwnerMode === "chiao" && !varPosMode) missing.push("各版變數位置規則");
+    if (needsVarSub && varOwnerMode === "chiao" && !varPosMode) missing.push("各版變數位置/排法/顏色規則");
     if (!isLockedThin && !isUvDirect && surfaceSpec !== "霧膜" && surfaceSpec !== "亮面") missing.push("表面處理");
     if (!deliveryMode) missing.push("交期條件");
     return missing;
@@ -1043,12 +1049,12 @@
         varPosEl.innerHTML = `<span style="color:#dc2626; font-weight:800;">視檔案狀況另計 (需看檔)</span>`;
         sumCaveatEl.innerText = "⚠️ 自排變數可能另收處理費，需看到檔案才能做最後報價";
       } else if (varPosMode === "different") {
-        varPosLabel = `${photoPrefix} 委託我司代套變數（基本免費，但若是太複雜可能會收額外費用）- 多版面變數位置不同（初估每版+$300，依複雜度審檔確認）`;
+        varPosLabel = `${photoPrefix} 委託我司代套變數（基本免費，但若是太複雜可能會收額外費用）- 多版面／變數位置、排法或顏色不同（初估每組+$300，依複雜度審檔確認）`;
         varPosEl.style.color = "#334155"; varPosEl.style.fontWeight = "normal";
         varPosEl.innerHTML = `NT$ ${diffVarFee.toLocaleString()} <span style="font-size:0.75rem; color:#dc2626;">(+看檔確認)</span>`;
-        sumCaveatEl.innerText = "⚠️ 多版面且變數位置不同：依複雜度酌收處理費，需看到底圖與分頁 Excel 才能最終報價";
+        sumCaveatEl.innerText = "⚠️ 多版面或同底圖但變數排法/顏色不同：依模板總數與複雜度酌收處理費，需看到底圖與分頁 Excel 才能最終報價";
       } else {
-        varPosLabel = `${photoPrefix} 委託我司代套變數（基本免費，但若是太複雜可能會收額外費用）- 各版變數位置相同`;
+        varPosLabel = `${photoPrefix} 委託我司代套變數（基本免費，但若是太複雜可能會收額外費用）- 各版變數位置、排法與顏色完全相同`;
         varPosEl.innerHTML = `<span style="color:#0f766e; font-weight:800;">NT$ 0 (基本免費/複雜另計)</span>`;
         sumCaveatEl.innerText = "⚠️ 委託我司代套變數基本免費，但若是太複雜可能會收額外費用，需看到檔案才能做最後報價";
       }
@@ -1167,7 +1173,7 @@
     const tags = [];
     if (isUvDirect) tags.push("[UV直噴:半霧面效果/四邊導圓角/1孔-橫孔3.5×14mm]");
     if (visualMode === "var_photo") tags.push("[📸含大頭照/個人圖檔變數-須另外報價]");
-    if (needsVarSub && varOwnerMode === "chiao" && varPosMode === "different") tags.push("[📑多版面變數位置不同-需附各款底圖與分Sheet名冊]");
+    if (needsVarSub && varOwnerMode === "chiao" && varPosMode === "different") tags.push("[📑多版面或不同變數排法/顏色-需附底圖與分Sheet名冊]");
     if (deliveryMode === "urgent") tags.push("[🚨特殊急件交期-需另外報價]");
     else tags.push("[標準工作天:定稿後3~7工作天]");
     if (shipMethod === "express") tags.push("[🚚改寄國內快捷-正式下單提列額外費用]");
@@ -1259,7 +1265,7 @@
     if (q.visualMode === "var_text" || q.visualMode === "var_photo") {
       caveatLine = (q.varOwnerMode === "client")
         ? "\n🚨【檔案處理提醒】客戶自行完成變數（可存AI或多頁PDF）：可能會另外額外收取處理費，需看到檔案才能最終報價（請勿拼大版，須提供單張含四邊出血之檔案）。"
-        : "\n🚨【檔案處理提醒】委託我司代套變數（基本免費，但若是太複雜可能會收額外費用）：若涉及多版面變數位置不同，請提供各款獨立底圖與分工作表(Sheet)之 Excel 名冊，需看到檔案才能做最後報價。";
+        : "\n🚨【檔案處理提醒】委託我司代套變數（基本免費，但若是太複雜可能會收額外費用）：若涉及多版面或同底圖但變數排法/顏色不同，請提供底圖與分工作表(Sheet)之 Excel 名冊，需看到檔案才能做最後報價。";
     }
     const photoLine = (q.visualMode === "var_photo") ? "\n📸【大頭照套印特別提醒】本案有套印大頭照／個人獨立圖檔之需求，須另外人工報價（以上初估金額尚未包含大頭照處理費）。" : "";
     const expressLine = (q.shipMethod === "express") ? "\n🚚【國內快捷運費提醒】本案指定「改寄國內快捷」，額外費用會在正式下單時提列在正式報價單上。" : "";
@@ -1274,7 +1280,7 @@
 1. 材質：${q.material}
 2. 尺寸：${q.size}
 3. 數量：${q.qty.toLocaleString()} 張
-4. 版面與變數：共 ${q.layoutCount} 版｜${q.varPosLabel}
+4. 版面與變數：共 ${q.layoutCount} 組｜${q.varPosLabel}
 5. 後加工與寄送：表面【${q.surfaceSpec}】｜${q.holeSpec}｜${q.cornerSpec}｜寄送 ${q.shipPoints} 點（運費 NT$ ${q.totalShipFee.toLocaleString()} / ${q.shipMethodLabel}）
 6. 交期條件：${q.deliveryLabel}
 ────────────────
