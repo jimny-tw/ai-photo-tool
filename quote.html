@@ -294,7 +294,7 @@
         <div class="field-group" style="margin-bottom:0;">
           <label class="field-label">3. 總製作數量 (張)：</label>
           <input type="number" id="inp-qty" min="1" value="300" oninput="recalcAll()" style="font-weight:900; font-size:1.1rem; color:#1e3a8a;">
-          <div class="tier-hint-bar unselected-hint" id="tier-display-bar">⚠️ 請先選擇「1. 卡片材質」與「2. 卡片尺寸」以顯示級距單價與基本費</div>
+          <div class="tier-hint-bar unselected-hint" id="tier-display-bar">⚠️ 請先選擇「1. 卡片材質」與「2. 卡片尺寸」以顯示適用計價</div>
         </div>
       </div>
 
@@ -336,19 +336,18 @@
                 </div>
                 <div class="vm-svg-wrap">
                   <svg width="100%" height="78" viewBox="0 0 210 78" xmlns="http://www.w3.org/2000/svg">
-                    <!-- 款 A -->
                     <rect x="16" y="7" width="52" height="64" rx="4" fill="#ecfdf5" stroke="#059669" stroke-width="1.5"/>
                     <rect x="22" y="15" width="40" height="12" rx="2" fill="#059669"/>
                     <text x="42" y="23.5" font-size="7.5" font-weight="bold" fill="#fff" text-anchor="middle">款A 貴賓證</text>
                     <text x="42" y="45" font-size="7.5" fill="#065f46" text-anchor="middle">固定圖面</text>
                     <text x="42" y="62" font-size="7" font-weight="bold" fill="#059669" text-anchor="middle">× N張</text>
-                    <!-- 款 B -->
+
                     <rect x="79" y="7" width="52" height="64" rx="4" fill="#eff6ff" stroke="#2563eb" stroke-width="1.5"/>
                     <rect x="85" y="15" width="40" height="12" rx="2" fill="#2563eb"/>
                     <text x="105" y="23.5" font-size="7.5" font-weight="bold" fill="#fff" text-anchor="middle">款B 工作證</text>
                     <text x="105" y="45" font-size="7.5" fill="#1e40af" text-anchor="middle">固定圖面</text>
                     <text x="105" y="62" font-size="7" font-weight="bold" fill="#2563eb" text-anchor="middle">× N張</text>
-                    <!-- 款 C -->
+
                     <rect x="142" y="7" width="52" height="64" rx="4" fill="#fff7ed" stroke="#ea580c" stroke-width="1.5"/>
                     <rect x="148" y="15" width="40" height="12" rx="2" fill="#ea580c"/>
                     <text x="168" y="23.5" font-size="7.5" font-weight="bold" fill="#fff" text-anchor="middle">款C 媒體證</text>
@@ -422,14 +421,14 @@
             </div>
           </div>
 
-          <!-- 動態展開區 1：版面數量輸入（單一版面時自動鎖定 1 版；多版面或變數模式可輸入總版數） -->
+          <!-- 動態展開區 1：版面數量輸入 -->
           <div id="layout-count-subbox" class="sub-box" style="display:none;">
             <label class="field-label" id="lbl-layout-count-title">底稿版面總數（基本費內含 3 個版面，第 4 版起每多 1 版 +NT$ 300）：</label>
             <input type="number" id="inp-layouts" min="1" value="1" oninput="recalcAll()" style="font-weight:800; font-size:1.05rem;">
             <div id="layout-count-hint" style="font-size:0.78rem; color:#475569; margin-top:5px;"></div>
           </div>
 
-          <!-- 動態展開區 2：變數處理方式（僅在選 ③ 或 ④ 時展開） -->
+          <!-- 動態展開區 2：變數處理方式 -->
           <div id="var-owner-subbox" class="sub-box" style="display:none;">
             <label class="field-label unselected-label" id="lbl-var-owner-title">步驟 B：請點選變數資料製作方式（必選）*：</label>
             <div class="radio-cards-2" id="var-owner-group">
@@ -634,7 +633,7 @@
       <div class="summary-card">
         <div class="step-title" style="color:#0f766e;">💰 即時同業初估報價明細</div>
         <div class="sum-row"><span>卡片材料費 (<span id="lbl-mat-calc">待選材質尺寸</span>)</span><span id="val-card-cost" style="color:#dc2626; font-weight:800;">待點選</span></div>
-        <div class="sum-row"><span>級距基本費 (<span id="lbl-base-tier">待選</span>)</span><span id="val-base-fee" style="color:#dc2626; font-weight:800;">待點選</span></div>
+        <div class="sum-row"><span>版費與開機基本費</span><span id="val-base-fee" style="color:#dc2626; font-weight:800;">待點選</span></div>
         <div class="sum-row"><span>超出版數加費 (第4版起)</span><span id="val-extra-layout">NT$ 0</span></div>
         <div class="sum-row"><span>變數套印 / 檔案處理費</span><span id="val-var-pos" style="color:#dc2626; font-weight:800;">待點選</span></div>
         <div class="sum-row"><span>表面處理 / 打孔 / 圓角</span><span id="val-process-fee" style="color:#dc2626; font-weight:800;">待選表面處理</span></div>
@@ -713,7 +712,6 @@
     UNDER_MIN_SHIP_FEE: 120
   };
 
-  // visualMode: 'single' | 'multi_static' | 'var_text' | 'var_photo'
   let visualMode = "";
   let varOwnerMode = "";
   let varPosMode = "";
@@ -850,7 +848,6 @@
     document.getElementById("inp-ship-points").value = 1;
     document.getElementById("inp-note").value = "";
 
-    // 重設四張視覺圖卡狀態
     document.querySelectorAll("#visual-mode-group .visual-mode-card").forEach(c => {
       c.classList.remove("active", "active-warning");
       c.classList.add("unselected-card");
@@ -1085,7 +1082,6 @@
     const diffHint = document.getElementById("diff-pos-excel-hint");
     if (diffHint) diffHint.style.display = (val === "different") ? "block" : "none";
 
-    // 若選「多個版面，且各版面變數位置不同」而版數為 1，自動幫使用者帶成 2 版
     const inpLayouts = document.getElementById("inp-layouts");
     if (val === "different" && parseInt(inpLayouts.value) < 2) {
       inpLayouts.value = 2;
@@ -1160,48 +1156,40 @@
     const tierBar = document.getElementById("tier-display-bar");
     let baseTierPrice = 0;
     let appliedBaseFee = 1600;
-    let baseTierLabel = "1~300張";
 
     if (item && item.tiers.length > 0) {
       baseTierPrice = item.tiers[0].price;
       for (const t of item.tiers) {
         if (qty >= t.minQty) baseTierPrice = t.price;
       }
-      const tierSummary = item.tiers.map(t => `滿${t.minQty}張:$${t.price}`).join(" ｜ ");
 
       if (Array.isArray(item.baseFees) && item.baseFees.length > 0) {
         appliedBaseFee = item.baseFees[0].fee;
         for (const b of item.baseFees) {
           if (qty >= b.minQty) appliedBaseFee = b.fee;
         }
-        if (qty >= 601) baseTierLabel = "601張以上";
-        else if (qty >= 301) baseTierLabel = "301~600張";
-        else baseTierLabel = "1~300張";
       }
-      const bfSummary = (item.baseFees || []).map(b => `滿${b.minQty}張:$${b.fee}`).join(" / ");
 
+      // 隱藏完整級距表與基本費門檻，僅顯示目前數量套用之單價
       tierBar.classList.remove("unselected-hint");
       tierBar.innerHTML =
-        `📊 <b>標準牌價單價：</b>${tierSummary}（目前套用：<b>$${baseTierPrice}/張</b>）<br>` +
-        `🏗️ <b>級距基本費：</b>${bfSummary}（目前套用：<b>$${appliedBaseFee.toLocaleString()}</b>）`;
+        `✅ <b>已依輸入數量（${qty.toLocaleString()} 張）自動套用同業級距計價</b>（目前套用牌價單張：<b>$${baseTierPrice} / 張</b>）`;
 
       document.getElementById("lbl-mat-calc").innerText = `${qty}張 × $${baseTierPrice}`;
       document.getElementById("val-card-cost").style.color = "#334155";
       document.getElementById("val-card-cost").style.fontWeight = "normal";
       document.getElementById("val-card-cost").innerText = `NT$ ${Math.round(qty * baseTierPrice).toLocaleString()}`;
 
-      document.getElementById("lbl-base-tier").innerText = baseTierLabel;
       document.getElementById("val-base-fee").style.color = "#334155";
       document.getElementById("val-base-fee").style.fontWeight = "normal";
       document.getElementById("val-base-fee").innerText = `NT$ ${appliedBaseFee.toLocaleString()}`;
     } else {
       tierBar.classList.add("unselected-hint");
-      tierBar.innerText = "⚠️ 請先選擇「1. 卡片材質」與「2. 卡片尺寸」以顯示級距單價與基本費";
+      tierBar.innerText = "⚠️ 請先選擇「1. 卡片材質」與「2. 卡片尺寸」以顯示適用計價";
       document.getElementById("lbl-mat-calc").innerText = "待選材質尺寸";
       document.getElementById("val-card-cost").style.color = "#dc2626";
       document.getElementById("val-card-cost").style.fontWeight = "800";
       document.getElementById("val-card-cost").innerText = "待點選";
-      document.getElementById("lbl-base-tier").innerText = "待選";
       document.getElementById("val-base-fee").style.color = "#dc2626";
       document.getElementById("val-base-fee").style.fontWeight = "800";
       document.getElementById("val-base-fee").innerText = "待點選";
@@ -1244,7 +1232,6 @@
       varPosEl.innerText = "NT$ 0 (無個人變數)";
       if (sumCaveatEl) sumCaveatEl.style.display = "none";
     } else {
-      // var_text 或 var_photo
       if (sumCaveatEl) sumCaveatEl.style.display = "block";
       const photoPrefix = (visualMode === "var_photo") ? "【含大頭照/個人圖檔變數-須另外報價】" : "【套印文字/編號/QR變數】";
 
@@ -1588,7 +1575,7 @@ VIP 專屬 ${zheLabel} 折優惠折讓：- NT$ ${q.discountAmount.toLocaleString
 ────────────────
 1. 材質：${q.material}
 2. 尺寸：${q.size}
-3. 數量：${q.qty.toLocaleString()} 張 (牌價單張 $${q.baseTierPrice} / 級距基本費 $${q.appliedBaseFee.toLocaleString()})
+3. 數量：${q.qty.toLocaleString()} 張 (牌價單張 $${q.baseTierPrice} / 版費與開機基本費 $${q.appliedBaseFee.toLocaleString()})
 4. 版面與變數：共 ${q.layoutCount} 版｜${q.varPosLabel}
 5. 後加工與寄送：表面【${q.surfaceSpec}】｜${q.holeSpec}｜${q.cornerSpec}｜寄送 ${q.shipPoints} 點（運費 NT$ ${q.totalShipFee.toLocaleString()} / ${q.shipMethodLabel}）
 6. 交期條件：${q.deliveryLabel}
