@@ -113,6 +113,24 @@
     .sum-row.strike { color: #64748b; text-decoration: line-through; }
     .sum-row.vip-deduct { background: #f0fdf4; border: 1.5px solid #4ade80; border-radius: 6px; padding: 7px 10px; color: #15803d; font-weight: 900; margin: 7px 0; }
     .sum-divider { height: 1px; background: #e2e8f0; margin: 10px 0; }
+
+    /* 動態規格模擬圖示區塊 */
+    .spec-preview-box {
+      background: #f8fafc; border: 1.5px solid #cbd5e1; border-radius: 9px;
+      padding: 10px 12px; margin-bottom: 12px; text-align: center;
+    }
+    .spec-preview-title {
+      font-size: 0.8rem; font-weight: 800; color: #475569; margin-bottom: 6px;
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    .spec-preview-tags {
+      display: flex; justify-content: center; gap: 6px; flex-wrap: wrap; margin-top: 6px;
+    }
+    .spec-tag {
+      font-size: 0.74rem; font-weight: 800; padding: 2px 8px; border-radius: 999px;
+      background: #e2e8f0; color: #1e293b;
+    }
+
     .grand-box { background: #fffbeb; border: 2px solid #f59e0b; border-radius: 9px; padding: 14px; text-align: center; margin: 14px 0; }
     .grand-box.locked-state { background: #fef2f2; border-color: #dc2626; }
     .grand-amount { font-size: 2rem; font-weight: 900; color: #b45309; }
@@ -559,6 +577,17 @@
     <div>
       <div class="summary-card">
         <div class="step-title" style="color:#0f766e;">💰 即時同業初估報價明細</div>
+
+        <!-- 卡片規格即時動態示意圖 -->
+        <div id="spec-preview-container" class="spec-preview-box" style="display:none;">
+          <div class="spec-preview-title">
+            <span>🪪 卡片規格即時示意圖</span>
+            <span id="spec-preview-dim-text" style="color:#1e3a8a; font-family:monospace;"></span>
+          </div>
+          <div id="spec-preview-svg"></div>
+          <div class="spec-preview-tags" id="spec-preview-tags"></div>
+        </div>
+
         <div class="sum-row"><span>大卡印製費用 (<span id="lbl-mat-calc">待選材質尺寸</span>)</span><span id="val-base-print-cost" style="color:#dc2626; font-weight:800;">待點選</span></div>
         <div class="sum-row"><span>超出版數加費 (第4組起)</span><span id="val-extra-layout">NT$ 0</span></div>
         <div class="sum-row"><span>變數套印 / 檔案處理費</span><span id="val-var-pos" style="color:#dc2626; font-weight:800;">待點選</span></div>
@@ -969,6 +998,96 @@
     return missing;
   }
 
+  function renderSpecPreview() {
+    const box = document.getElementById("spec-preview-container");
+    const svgWrap = document.getElementById("spec-preview-svg");
+    const dimText = document.getElementById("spec-preview-dim-text");
+    const tagsWrap = document.getElementById("spec-preview-tags");
+
+    const mat = document.getElementById("sel-material").value;
+    const size = document.getElementById("sel-size").value;
+    if (!mat || !size) {
+      box.style.display = "none";
+      return;
+    }
+
+    const isLockedThin = isThinArtCard(mat);
+    const isUvDirect = isUvDirectCard(mat);
+    const surfaceSpec = isLockedThin ? "不上膜" : (isUvDirect ? "半霧面效果" : document.getElementById("sel-surface").value);
+    const holeSpec = isLockedThin ? "不打孔" : (isUvDirect ? "1孔 - 橫孔 / 3.5×14mm" : document.getElementById("sel-hole").value);
+    const cornerSpec = isLockedThin ? "直角" : "四邊導圓角";
+
+    const nums = size.match(/(\d+(?:\.\d+)?)\s*[xX×*]\s*(\d+(?:\.\d+)?)/);
+    let wMm = nums ? parseFloat(nums[1]) : 86;
+    let hMm = nums ? parseFloat(nums[2]) : 54;
+
+    const maxBox = 112;
+    const scale = maxBox / Math.max(wMm, hMm);
+    const cardW = Math.max(44, Math.round(wMm * scale));
+    const cardH = Math.max(44, Math.round(hMm * scale));
+    const cardX = Math.round((220 - cardW) / 2);
+    const cardY = Math.round((140 - cardH) / 2);
+    const rx = isLockedThin ? 0 : 7;
+
+    let fillColor = "#f1f5f9";
+    let surfaceLabel = surfaceSpec || "未選表面";
+    let glossOverlay = "";
+    if (surfaceSpec === "亮面") {
+      fillColor = "#dbeafe";
+      glossOverlay = `<polygon points="${cardX},${cardY} ${cardX + cardW * 0.55},${cardY} ${cardX},${cardY + cardH * 0.75}" fill="#ffffff" opacity="0.55"/>`;
+    } else if (surfaceSpec === "霧膜") {
+      fillColor = "#e2e8f0";
+    } else if (isUvDirect) {
+      fillColor = "#e0e7ff";
+      surfaceLabel = "半霧面(UV直噴)";
+    } else if (isLockedThin) {
+      fillColor = "#fef3c7";
+      surfaceLabel = "不上膜";
+    }
+
+    let holesSvg = "";
+    const holeY = cardY + 9;
+    const midX = cardX + cardW / 2;
+    if (holeSpec.startsWith("1孔")) {
+      if (holeSpec.includes("圓孔")) {
+        holesSvg = `<circle cx="${midX}" cy="${holeY + 2}" r="3.5" fill="#ffffff" stroke="#dc2626" stroke-width="1.5"/>`;
+      } else {
+        holesSvg = `<rect x="${midX - 11}" y="${holeY}" width="22" height="4.5" rx="2.2" fill="#ffffff" stroke="#dc2626" stroke-width="1.5"/>`;
+      }
+    } else if (holeSpec.startsWith("2孔")) {
+      const offset = Math.max(14, Math.round(cardW * 0.26));
+      if (holeSpec.includes("圓孔")) {
+        holesSvg = `
+          <circle cx="${midX - offset}" cy="${holeY + 2}" r="3.5" fill="#ffffff" stroke="#dc2626" stroke-width="1.5"/>
+          <circle cx="${midX + offset}" cy="${holeY + 2}" r="3.5" fill="#ffffff" stroke="#dc2626" stroke-width="1.5"/>`;
+      } else {
+        holesSvg = `
+          <rect x="${midX - offset - 9}" y="${holeY}" width="18" height="4.5" rx="2.2" fill="#ffffff" stroke="#dc2626" stroke-width="1.5"/>
+          <rect x="${midX + offset - 9}" y="${holeY}" width="18" height="4.5" rx="2.2" fill="#ffffff" stroke="#dc2626" stroke-width="1.5"/>`;
+      }
+    }
+
+    const shortHole = holeSpec.split("(")[0].trim();
+    box.style.display = "block";
+    dimText.innerText = `${wMm} × ${hMm} mm`;
+    svgWrap.innerHTML = `
+      <svg width="100%" height="142" viewBox="0 0 220 142" xmlns="http://www.w3.org/2000/svg">
+        <rect x="${cardX + 3}" y="${cardY + 3}" width="${cardW}" height="${cardH}" rx="${rx}" fill="#cbd5e1"/>
+        <rect x="${cardX}" y="${cardY}" width="${cardW}" height="${cardH}" rx="${rx}" fill="${fillColor}" stroke="#1e3a8a" stroke-width="1.8"/>
+        ${glossOverlay}
+        ${holesSvg}
+        <text x="${midX}" y="${cardY + cardH / 2 + 4}" font-size="10" font-weight="bold" fill="#1e3a8a" text-anchor="middle">${surfaceLabel}</text>
+        <text x="${midX}" y="${cardY + cardH + 12}" font-size="9" font-weight="bold" fill="#475569" text-anchor="middle">寬 ${wMm}mm</text>
+        <text x="${cardX + cardW + 8}" y="${cardY + cardH / 2 + 3}" font-size="9" font-weight="bold" fill="#475569" text-anchor="start">高 ${hMm}mm</text>
+      </svg>`;
+
+    tagsWrap.innerHTML = `
+      <span class="spec-tag">${cornerSpec}</span>
+      <span class="spec-tag">${surfaceLabel}</span>
+      <span class="spec-tag">${shortHole}</span>
+    `;
+  }
+
   function recalcAll() {
     const mat = document.getElementById("sel-material").value;
     const isLockedThin = isThinArtCard(mat);
@@ -1197,6 +1316,8 @@
       deliveryMode: deliveryMode, deliveryLabel: deliveryLabel, unitAvgPrice: unitAvgPrice,
       rawSubtotal: rawSubtotal, discountAmount: discountAmount, subtotal: finalSubtotal, tax: tax, grandTotal: grandTotal, note: combinedNote
     };
+
+    renderSpecPreview();
   }
 
   function validateCaveatIfNeeded() {
