@@ -98,6 +98,12 @@
       border: 2px solid #dc2626; background: #fef2f2; color: #b91c1c; font-weight: 800;
     }
 
+    .email-policy-hint {
+      font-size: 0.78rem; font-weight: 700; margin-top: 5px; padding: 5px 8px; border-radius: 5px; line-height: 1.4;
+    }
+    .email-policy-corp { background: #f0fdf4; border: 1px solid #86efac; color: #166534; }
+    .email-policy-free { background: #fffbeb; border: 1px solid #fcd34d; color: #92400e; }
+
     .visual-mode-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; margin-top: 8px; }
     .visual-mode-grid.wb-stack { grid-template-columns: 1fr; }
     .visual-mode-grid.wb-stack .visual-mode-card { padding: 15px 18px; }
@@ -261,7 +267,8 @@
           </div>
           <div class="field-group">
             <label class="field-label">收件 Email（自動寄送存查單）：</label>
-            <input type="email" id="peer-email" placeholder="example@company.com.tw">
+            <input type="email" id="peer-email" placeholder="example@company.com.tw" oninput="updateEmailPolicyHint()">
+            <div id="email-policy-hint" class="email-policy-hint email-policy-corp" style="display:none;"></div>
           </div>
         </div>
       </div>
@@ -557,15 +564,15 @@
             <label class="radio-card unselected-card" onclick="selectDeliveryMode('normal', this)">
               <input type="radio" name="delivery-mode" value="normal">
               <div>
-                <div>標準工作天（稿件確認後 3～7 個工作天）</div>
-                <div style="font-size:0.78rem; color:#0f766e;">依標準牌價計算，不加收急件費</div>
+                <div>標準工作天：定稿後 3～7 個工作天</div>
+                <div style="font-size:0.78rem; color:#0f766e;">實際交期依當下產線排程調整，急單請先洽詢</div>
               </div>
             </label>
             <label class="radio-card unselected-card" onclick="selectDeliveryMode('urgent', this)">
               <input type="radio" name="delivery-mode" value="urgent">
               <div>
-                <div>🚨 特殊急件交期（需另外報價）</div>
-                <div style="font-size:0.78rem; color:#dc2626;">若特殊急件交期，請告知我司另外報價</div>
+                <div>🚨 特殊急件交期（需先洽詢並另外報價）</div>
+                <div style="font-size:0.78rem; color:#dc2626;">若特殊急件交期，請先聯繫確認產線檔期並另外報價</div>
               </div>
             </label>
           </div>
@@ -573,12 +580,12 @@
           <div id="urgent-caveat-wrap" style="display:none;">
             <div class="red-alert-banner">
               <span style="font-size:1.3rem;">🚨</span>
-              <span>交期重要告知：標準工作天為「稿件確認後 3～7 個工作天」；若為特殊急件交期，請告知我司另外報價！</span>
+              <span>交期重要告知：標準工作天為「定稿後 3～7 個工作天（實際交期依當下產線排程調整，急單請先洽詢）」；特殊急件請先聯繫確認檔期並另外報價！</span>
             </div>
             <div class="caveat-box">
               <label class="caveat-agree-label">
                 <input type="checkbox" id="chk-agree-urgent" onchange="recalcAll()">
-                <span>我已了解：標準工作天為稿件確認後 3～7 個工作天，本案屬特殊急件交期，需先告知貴司確認排程並另外報價</span>
+                <span>我已了解：標準工作天為定稿後 3～7 個工作天（實際交期依當下產線排程調整），本案屬特殊急件交期，需先告知貴司確認排程並另外報價</span>
               </label>
             </div>
           </div>
@@ -642,12 +649,12 @@
             🚚 改寄國內快捷：額外費用會在正式下單時提列在正式報價單上
           </div>
           <div id="summary-urgent-note" style="display:none; margin-top:6px; font-size:0.8rem; font-weight:900; color:#fff; background:#dc2626; padding:5px 7px; border-radius:5px;">
-            🚨 特殊急件交期：標準為稿件確認後 3～7 個工作天，急件請告知我司另外報價
+            🚨 特殊急件交期：標準工作天為定稿後 3～7 個工作天（實際交期依當下產線排程調整），急件請先洽詢並另外報價
           </div>
         </div>
 
         <div class="preliminary-quote-box">
-          📌 <b>重要聲明：</b>此次線上估價僅為<b>初估報價（非正式報價）</b>；標準工作天為<b>稿件確認後 3～7 個工作天</b>；確認下單並傳送檔案後，我司將依實際檔案複雜度進行報價增減。
+          📌 <b>重要聲明：</b>此次線上估價僅為<b>初估報價（非正式報價）</b>；標準工作天：<b>定稿後 3～7 個工作天（實際交期依當下產線排程調整，急單請先洽詢）</b>；確認下單並傳送檔案後，我司將依實際檔案複雜度進行報價增減。
         </div>
 
         <button type="button" class="btn-submit" id="btn-send-quote" disabled onclick="submitQuoteToChiao()">🔒 請先完成所有紅色框線必選項目</button>
@@ -662,6 +669,13 @@
 <script>
   const APP_VERSION = "v1.2";
   const GAS_API_URL = "https://script.google.com/macros/s/AKfycbzh3EjwKPqPavG1ABPyEnALHUbY_J2_goY-DUoBo63w2rG0xKI848Bs_d_vln3q9D6Irw/exec";
+
+  const FREE_EMAIL_DOMAINS = [
+    "gmail.com", "googlemail.com", "yahoo.com", "yahoo.com.tw", "yahoo.com.hk",
+    "hotmail.com", "hotmail.com.tw", "outlook.com", "live.com", "msn.com",
+    "icloud.com", "me.com", "mac.com", "pchome.com.tw", "seed.net.tw",
+    "msa.hinet.net", "umail.hinet.net", "xuite.net", "qq.com", "163.com", "126.com"
+  ];
 
   let ALL_PRICE_MATRIX = [];
   let CFG = {
@@ -683,6 +697,31 @@
     const topTag = document.getElementById("topbar-version-tag");
     if (topTag) topTag.innerText = APP_VERSION;
   })();
+
+  function checkIsFreeEmail(emailStr) {
+    const clean = String(emailStr || "").trim().toLowerCase();
+    if (!clean.includes("@")) return false;
+    const domain = clean.split("@")[1];
+    return FREE_EMAIL_DOMAINS.includes(domain);
+  }
+
+  function updateEmailPolicyHint() {
+    const emailVal = document.getElementById("peer-email").value.trim();
+    const hintEl = document.getElementById("email-policy-hint");
+    if (!emailVal || !emailVal.includes("@")) {
+      hintEl.style.display = "none";
+      return;
+    }
+    const isFree = checkIsFreeEmail(emailVal);
+    hintEl.style.display = "block";
+    if (isFree) {
+      hintEl.className = "email-policy-hint email-policy-free";
+      hintEl.innerText = "⏳ 偵測為一般免費信箱：送出後將先寫入後台並轉由專人核對確認後寄發存查單。";
+    } else {
+      hintEl.className = "email-policy-hint email-policy-corp";
+      hintEl.innerText = "✅ 偵測為企業公司信箱：非同業且常規條件下，送出後系統將自動寄發存查報價單。";
+    }
+  }
 
   function parseAllowedCategories(rawPerm) {
     const clean = String(rawPerm || "全部").replace(/\s+/g, "").toLowerCase();
@@ -786,6 +825,7 @@
     document.getElementById("peer-contact").value = peer.contact || "";
     document.getElementById("peer-phone").value = peer.phone || "";
     document.getElementById("peer-email").value = peer.email || "";
+    updateEmailPolicyHint();
 
     switchProductCategory(allowedCategories[0]);
   }
@@ -1621,12 +1661,12 @@
       deliveryStatusEl.style.color = "#dc2626"; deliveryStatusEl.style.fontWeight = "800"; deliveryStatusEl.innerText = "待點選交期";
       sumUrgentEl.style.display = "none";
     } else if (deliveryMode === "urgent") {
-      deliveryLabel = "特殊急件交期（標準為稿件確認後 3～7 個工作天，急件請告知我司另外報價）";
-      deliveryStatusEl.style.color = "#dc2626"; deliveryStatusEl.style.fontWeight = "800"; deliveryStatusEl.innerText = "🚨 特殊急件（需另外報價）";
+      deliveryLabel = "特殊急件交期（標準工作天為定稿後 3～7 個工作天，急單請先洽詢並另外報價）";
+      deliveryStatusEl.style.color = "#dc2626"; deliveryStatusEl.style.fontWeight = "800"; deliveryStatusEl.innerText = "🚨 特殊急件（需先洽詢另報）";
       sumUrgentEl.style.display = "block";
     } else {
-      deliveryLabel = "標準工作天（稿件確認後 3～7 個工作天）";
-      deliveryStatusEl.style.color = "#0f766e"; deliveryStatusEl.style.fontWeight = "800"; deliveryStatusEl.innerText = "定稿後 3～7 工作天";
+      deliveryLabel = "標準工作天：定稿後 3～7 個工作天（實際交期依當下產線排程調整，急單請先洽詢）";
+      deliveryStatusEl.style.color = "#0f766e"; deliveryStatusEl.style.fontWeight = "800"; deliveryStatusEl.innerText = "定稿後 3～7 工作天(依排程)";
       sumUrgentEl.style.display = "none";
     }
 
@@ -1684,11 +1724,12 @@
     if (isUvDirect) tags.push("[UV直噴:半霧面效果/四邊導圓角/1孔-橫孔3.5×14mm]");
     if (visualMode === "var_photo") tags.push("[📸含大頭照/個人圖檔變數-須另外報價]");
     if (needsVarSub && effectiveVarOwner === "chiao" && varPosMode === "different") tags.push("[📑多版面或不同變數排法/顏色-需附底圖與分Sheet名冊]");
-    if (deliveryMode === "urgent") tags.push("[🚨特殊急件交期-需另外報價]");
-    else tags.push("[標準工作天:定稿後3~7工作天]");
+    if (deliveryMode === "urgent") tags.push("[🚨特殊急件交期-需先洽詢另報]");
+    else tags.push("[標準工作天：定稿後 3～7 個工作天（實際交期依當下產線排程調整，急單請先洽詢）]");
     if (shipMethod === "express") tags.push("[🚚改寄國內快捷-正式下單提列額外費用]");
     const combinedNote = `${tags.join(" ")} ${noteRaw}`.trim();
 
+    const peerEmailVal = document.getElementById("peer-email").value.trim();
     lastQuoteResult = {
       appVersion: APP_VERSION,
       productCategory: productCategory,
@@ -1698,7 +1739,8 @@
       discountRate: discountRate,
       peerContact: document.getElementById("peer-contact").value.trim(),
       peerPhone: document.getElementById("peer-phone").value.trim(),
-      peerEmail: document.getElementById("peer-email").value.trim(),
+      peerEmail: peerEmailVal,
+      isFreeEmail: checkIsFreeEmail(peerEmailVal),
       projectName: document.getElementById("project-name").value.trim(),
       material: mat, size: size, qty: qty,
       layoutCount: layoutCount, visualMode: visualMode,
@@ -1763,15 +1805,20 @@
     recalcAll();
     if (!validateCaveatIfNeeded()) return;
     const q = lastQuoteResult, statusBox = document.getElementById("submit-status-box"), btn = document.getElementById("btn-send-quote");
-    btn.disabled = true; btn.innerText = "⏳ 正在傳送初估紀錄並寄信給雙方..."; statusBox.innerText = "";
+    btn.disabled = true; btn.innerText = "⏳ 正在傳送初估紀錄並進行安全分流..."; statusBox.innerText = "";
     try {
       const res = await fetch(GAS_API_URL, { method: "POST", body: JSON.stringify({ action: "submitQuote", quote: q }) });
       const data = await res.json();
       if (data.status === "ok") {
-        statusBox.style.color = "#15803d";
-        statusBox.innerText = data.clientSent
-          ? `✅ 初估單已送出（單號：${data.quoteId}｜系統 ${APP_VERSION}）！已同步寄出存查信至奇奧與您的信箱 (${q.peerEmail})。`
-          : `✅ 初估單已送出（單號：${data.quoteId}｜系統 ${APP_VERSION}）！奇奧已收到通知（因未填寫收件信箱，未寄出客戶副本）。`;
+        if (data.reviewStatus === "PENDING_REVIEW") {
+          statusBox.style.color = "#b45309";
+          statusBox.innerText = `⏳ 初估單已送出（單號：${data.quoteId}｜系統 ${APP_VERSION}）！因使用一般免費信箱或屬專案審核條件，已通知奇奧專人核對後為您寄發正式存查單。`;
+        } else {
+          statusBox.style.color = "#15803d";
+          statusBox.innerText = data.clientSent
+            ? `✅ 初估單已送出（單號：${data.quoteId}｜系統 ${APP_VERSION}）！已同步寄出存查信至奇奧與您的企業信箱 (${q.peerEmail})。`
+            : `✅ 初估單已送出（單號：${data.quoteId}｜系統 ${APP_VERSION}）！奇奧已收到通知（因未填寫收件信箱，未寄出客戶副本）。`;
+        }
       } else { statusBox.style.color = "#dc2626"; statusBox.innerText = "❌ 送出失敗：" + (data.message || "未知錯誤"); }
     } catch (e) { statusBox.style.color = "#dc2626"; statusBox.innerText = "❌ 網路連線異常，請稍後再試或直接複製 LINE 明細傳送。"; }
     btn.disabled = false; btn.innerText = "📩 送出初估明細並寄送雙方存查";
@@ -1797,7 +1844,7 @@
     }
     const photoLine = (q.visualMode === "var_photo") ? "\n📸【大頭照套印特別提醒】本案有套印大頭照／個人獨立圖檔之需求，須另外人工報價（以上初估金額尚未包含大頭照處理費）。" : "";
     const expressLine = (q.shipMethod === "express") ? "\n🚚【國內快捷運費提醒】本案指定「改寄國內快捷」，額外費用會在正式下單時提列在正式報價單上。" : "";
-    const urgentLine = (q.deliveryMode === "urgent") ? "\n🚨【交期與急件提醒】標準工作天為「稿件確認後 3～7 個工作天」；本案為特殊急件交期，已告知需由貴司確認排程並另外報價。" : "\n⏱️【標準交期】稿件確認後 3～7 個工作天（若特殊急件交期請告知我司另外報價）。";
+    const urgentLine = (q.deliveryMode === "urgent") ? "\n🚨【交期與急件提醒】標準工作天：定稿後 3～7 個工作天（實際交期依當下產線排程調整）；本案為特殊急件交期，已告知需先洽詢貴司確認排程並另外報價。" : "\n⏱️【標準交期】定稿後 3～7 個工作天（實際交期依當下產線排程調整，急單請先洽詢）。";
 
     const procLine = isWb
       ? `5. 結構工藝與寄送：${q.surfaceSpec}｜${q.holeSpec}｜${q.cornerSpec}｜每款基本10條｜寄送 ${q.shipPoints} 點（運費 NT$ ${q.totalShipFee.toLocaleString()} / ${q.shipMethodLabel}）`
@@ -1822,7 +1869,7 @@ ${priceBlock}
 均攤未稅單價：NT$ ${q.unitAvgPrice} / ${q.unitWord}
 備註：${q.note || "無"}${photoLine}${caveatLine}${expressLine}${urgentLine}
 ────────────────
-📌【重要聲明】此次線上估價僅為初估報價（非正式報價）；確認下單並傳送檔案後，我司將重新依實際檔案為基礎進行報價增減。`;
+📌【重要聲明】此次線上估價僅為初估報價（非正式報價）；標準工作天：定稿後 3～7 個工作天（實際交期依當下產線排程調整，急單請先洽詢）；確認下單並傳送檔案後，我司將重新依實際檔案為基礎進行報價增減。`;
 
     navigator.clipboard.writeText(txt).then(() => alert(`✅ 已複製初估報價明細（${APP_VERSION}）！可直接貼上 LINE 傳送。`));
   }
