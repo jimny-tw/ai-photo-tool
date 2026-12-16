@@ -364,7 +364,21 @@
     .control-row { display: flex; align-items: center; justify-content: space-between; gap: 4px; font-size: 11px; }
     .control-row label { width: 34px; flex-shrink: 0; font-weight: 700; color: #334155; }
     .control-row input[type="range"] { flex: 1; height: 4px; cursor: pointer; }
-    .control-val-tag { width: 32px; text-align: right; font-size: 10px; font-weight: 700; color: #64748b; flex-shrink: 0; }
+    .control-val-tag { width: 36px; text-align: right; font-size: 10px; font-weight: 700; color: #64748b; flex-shrink: 0; }
+
+    .angle-nudge-btn {
+      background: #e0e7ff;
+      border: 1px solid #a5b4fc;
+      color: #3730a3;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 1px 4px;
+      border-radius: 3px;
+      cursor: pointer;
+      line-height: 1.2;
+      flex-shrink: 0;
+    }
+    .angle-nudge-btn:hover { background: #c7d2fe; }
 
     .card-footer-actions { display: flex; justify-content: space-between; align-items: center; gap: 3px; flex-wrap: wrap; padding-top: 3px; border-top: 1px dashed #e2e8f0; }
     .mini-chip-btn {
@@ -502,14 +516,14 @@
       <!-- 常駐拖曳上傳區 -->
       <div class="dropzone" id="dropArea">
         <strong style="font-size: 16px; color:#1e3a8a;">📂 點擊選取或直接拖曳多張照片到此處</strong>
-        <span style="font-size: 13px; color: #64748b; margin-left: 6px;">（自動統一大頭比例 + 頭頂留白對齊 ‧ 卡片內支援左右/上下變形微調）</span>
+        <span style="font-size: 13px; color: #64748b; margin-left: 6px;">（自動統一大頭比例 + 頭頂留白對齊 ‧ 卡片內支援角度旋轉與左右/上下微調）</span>
         <input type="file" id="fileInput" multiple accept="image/*">
       </div>
 
       <progress id="progressBar" value="0" max="100"></progress>
 
       <div class="preview-header" id="previewHeader" style="display: none;">
-        <strong style="font-size: 14px; color:#0f172a;">🖼️ 照片預覽與微調區（卡片內可直接拖移位置、滾輪縮放、調整左右/上下比例）：</strong>
+        <strong style="font-size: 14px; color:#0f172a;">🖼️ 照片預覽與微調區（卡片內可直接拖移位置、滾輪縮放、微調角度與左右/上下比例）：</strong>
         <div style="display:flex; align-items:center; gap:10px;">
           <span id="previewCount" style="font-size: 13px; color: #475569; font-weight:700;"></span>
           <button type="button" class="clear-all-header-btn" onclick="clearAllPhotos(true)">🗑️ 全部清除</button>
@@ -1017,7 +1031,7 @@
     });
   </script>
 
-  <!-- 2. 完整 AI 引擎、雙眼瞳距+去背肩寬大頭比例統一、頭頂留白對齊、一鍵清除與 ZIP 打包邏輯 -->
+  <!-- 2. 完整 AI 引擎、角度微調旋轉、雙眼瞳距+去背肩寬大頭比例統一、頭頂留白對齊與 ZIP 打包邏輯 -->
   <script type="module">
     import { FilesetResolver, FaceDetector, ImageSegmenter } from "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/vision_bundle.mjs";
 
@@ -1185,6 +1199,7 @@
         scale: 1.0,
         scaleX: 1.0,
         scaleY: 1.0,
+        rotationDeg: 0,
         autoTonePreset: autoTone,
         autoToneApplied: autoColor,
         brightness: autoColor ? autoTone.brightness : 100,
@@ -1296,6 +1311,7 @@
       const baseScale = Math.max(tw / iw, th / ih);
       item.scaleX = 1.0;
       item.scaleY = 1.0;
+      item.rotationDeg = 0;
 
       const sliderVal = parseInt(document.getElementById('faceRatioSlider')?.value, 10) || 62;
       const zoomFactor = sliderVal / 62;
@@ -1339,9 +1355,17 @@
       }
     }
 
+    function formatAngleText(deg) {
+      const val = Number(deg) || 0;
+      if (Math.abs(val) < 0.05) return '0.0°';
+      return (val > 0 ? '+' : '') + val.toFixed(1) + '°';
+    }
+
     function syncCardSliders(card, item) {
       if (!card) return;
       card.querySelector('.scale-slider').value = item.scale;
+      card.querySelector('.angle-slider').value = item.rotationDeg;
+      card.querySelector('.angle-val').textContent = formatAngleText(item.rotationDeg);
       card.querySelector('.scale-x-slider').value = item.scaleX;
       card.querySelector('.scale-y-slider').value = item.scaleY;
       card.querySelector('.scale-x-val').textContent = Math.round(item.scaleX * 100) + '%';
@@ -1375,6 +1399,13 @@
           <div class="control-row">
             <label>縮放</label>
             <input type="range" class="scale-slider" min="0.4" max="4.0" step="0.02" value="${item.scale}">
+          </div>
+          <div class="control-row">
+            <label style="color:#4338ca;">角度</label>
+            <button type="button" class="angle-nudge-btn angle-minus-btn" title="逆時針微調 0.5 度">↺</button>
+            <input type="range" class="angle-slider" min="-30" max="30" step="0.5" value="${item.rotationDeg}">
+            <button type="button" class="angle-nudge-btn angle-plus-btn" title="順時針微調 0.5 度">↻</button>
+            <span class="control-val-tag angle-val">0.0°</span>
           </div>
           <div class="control-row">
             <label style="color:#0369a1;">左右</label>
@@ -1443,6 +1474,33 @@
       card.querySelector('.scale-slider').addEventListener('input', (e) => {
         item.scale = parseFloat(e.target.value);
         renderCard(item);
+      });
+
+      /* 微調角度滑桿與 ±0.5° 按鈕（雙擊角度數字可歸零） */
+      const angleSlider = card.querySelector('.angle-slider');
+      const angleValTag = card.querySelector('.angle-val');
+
+      function updateItemAngle(newDeg) {
+        const clamped = Math.min(30, Math.max(-30, Math.round(newDeg * 10) / 10));
+        item.rotationDeg = clamped;
+        angleSlider.value = clamped;
+        angleValTag.textContent = formatAngleText(clamped);
+        renderCard(item);
+      }
+
+      angleSlider.addEventListener('input', (e) => {
+        updateItemAngle(parseFloat(e.target.value));
+      });
+      card.querySelector('.angle-minus-btn').addEventListener('click', () => {
+        updateItemAngle((item.rotationDeg || 0) - 0.5);
+      });
+      card.querySelector('.angle-plus-btn').addEventListener('click', () => {
+        updateItemAngle((item.rotationDeg || 0) + 0.5);
+      });
+      angleValTag.title = '雙擊歸零角度';
+      angleValTag.style.cursor = 'pointer';
+      angleValTag.addEventListener('dblclick', () => {
+        updateItemAngle(0);
       });
 
       card.querySelector('.scale-x-slider').addEventListener('input', (e) => {
@@ -1576,10 +1634,19 @@
       const baseScale = Math.max(tw / iw, th / ih);
       const drawW = iw * baseScale * item.scale * (item.scaleX || 1.0);
       const drawH = ih * baseScale * item.scale * (item.scaleY || 1.0);
+      const rad = ((item.rotationDeg || 0) * Math.PI) / 180;
 
       ctx.save();
       ctx.filter = `brightness(${item.brightness}%) contrast(${item.contrast}%) saturate(${item.saturate}%)`;
-      ctx.drawImage(source, item.offsetX, item.offsetY, drawW, drawH);
+      if (Math.abs(rad) > 0.0001) {
+        const cx = item.offsetX + drawW * 0.5;
+        const cy = item.offsetY + drawH * 0.5;
+        ctx.translate(cx, cy);
+        ctx.rotate(rad);
+        ctx.drawImage(source, -drawW * 0.5, -drawH * 0.5, drawW, drawH);
+      } else {
+        ctx.drawImage(source, item.offsetX, item.offsetY, drawW, drawH);
+      }
       ctx.restore();
     }
 
@@ -1722,7 +1789,9 @@
       statusEl.textContent = `✅ 已完成打包下載 (${totalCount} 張)`;
 
       setTimeout(() => {
-        if (confirm(`✅ 已打包下載 ${totalCount} 張照片！\n\n是否立即清除目前工作台的照片，準備下一批作業？`)) {
+        if (confirm(`✅ 已打包下載 ${totalCount} 張照片！
+
+是否立即清除目前工作台的照片，準備下一批作業？`)) {
           window.clearAllPhotos(false);
         }
       }, 600);
@@ -1842,7 +1911,11 @@
       }
 
       if (!data.success) {
-        alert(`⚠️ 無法匯出照片\n\n${data.message}\n\n服務專線：0929-361-899（奇奧戰略科技有限公司）`);
+        alert(`⚠️ 無法匯出照片
+
+${data.message}
+
+服務專線：0929-361-899（奇奧戰略科技有限公司）`);
         return false;
       }
 
