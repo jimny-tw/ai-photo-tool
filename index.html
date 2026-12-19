@@ -1,8 +1,9 @@
 <!DOCTYPE html>
+<!-- 智剪 AI ‧ 批次人像去背裁切大師 | 版本: v3.2 (2026-12-19) | 順序調整(左右變形/上下變形/縮放/角度) + 清晰度銳化 + 大圖單張流 -->
 <html lang="zh-Hant">
 <head>
   <meta charset="UTF-8">
-  <title>智剪 AI ‧ 批次人像去背裁切大師</title>
+  <title>智剪 AI ‧ 批次人像去背裁切大師 (v3.2)</title>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
@@ -31,11 +32,21 @@
       z-index: 50;
       border-bottom: 1px solid #0f172a;
     }
-    .company-brand { display: flex; align-items: center; gap: 10px; }
+    .company-brand { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
     .company-title { font-size: 17px; font-weight: 700; letter-spacing: 0.5px; }
     .company-tax {
       font-size: 12px; background: rgba(255,255,255,0.18);
       padding: 2px 8px; border-radius: 4px; font-weight: 600;
+    }
+    .version-badge {
+      font-size: 12px;
+      background: rgba(56, 189, 248, 0.25);
+      color: #e0f2fe;
+      border: 1px solid rgba(125, 211, 252, 0.5);
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-weight: 700;
+      letter-spacing: 0.3px;
     }
     .company-contact { font-size: 12.5px; color: #e0e9ff; display: flex; gap: 16px; flex-wrap: wrap; align-items: center; }
     .company-contact a { color: #93c5fd; text-decoration: none; }
@@ -148,7 +159,7 @@
     .center-canvas-area {
       flex: 1;
       min-width: 0;
-      padding: 14px 18px 32px 18px;
+      padding: 14px 18px 24px 18px;
       background: #f1f5f9;
       display: flex;
       flex-direction: column;
@@ -175,7 +186,7 @@
     .dropzone {
       border: 2px dashed #2563eb;
       border-radius: 10px;
-      padding: 14px 16px;
+      padding: 12px 16px;
       text-align: center;
       background: #ffffff;
       cursor: pointer;
@@ -191,7 +202,7 @@
     progress { width: 100%; height: 8px; margin-top: 8px; display: none; }
 
     .preview-header {
-      margin-top: 12px;
+      margin-top: 10px;
       display: flex;
       justify-content: space-between;
       align-items: center;
@@ -199,6 +210,30 @@
       padding-bottom: 6px;
       gap: 10px;
       flex-wrap: wrap;
+    }
+
+    .view-mode-switch {
+      display: inline-flex;
+      background: #e2e8f0;
+      border-radius: 7px;
+      padding: 2px;
+      border: 1px solid #cbd5e1;
+    }
+    .view-mode-btn {
+      border: none;
+      background: transparent;
+      color: #334155;
+      font-size: 12.5px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 5px;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .view-mode-btn.active {
+      background: #2563eb;
+      color: #ffffff;
+      box-shadow: 0 1px 3px rgba(37, 99, 235, 0.35);
     }
 
     .clear-all-header-btn {
@@ -218,12 +253,233 @@
       border-color: #b91c1c;
     }
 
-    /* 中間照片網格：固定 4~5 張一排 */
-    .preview-grid {
+    /* ========== 大圖單張流工作台 ========== */
+    .single-view-container {
+      display: none;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: 10px;
+      background: #ffffff;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 12px;
+      padding: 12px 16px;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.06);
+    }
+    .single-view-container.active {
+      display: flex;
+    }
+    .single-stage-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 18px;
+      min-height: 360px;
+    }
+    .single-nav-btn {
+      background: #f8fafc;
+      border: 1.5px solid #cbd5e1;
+      color: #0f172a;
+      border-radius: 10px;
+      padding: 14px 14px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      min-width: 74px;
+      transition: all 0.15s;
+      user-select: none;
+    }
+    .single-nav-btn:hover:not(:disabled) {
+      background: #eff6ff;
+      border-color: #2563eb;
+      color: #1d4ed8;
+    }
+    .single-nav-btn:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+    .single-nav-btn .arrow { font-size: 22px; line-height: 1; }
+
+    .single-canvas-frame {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+    }
+    .single-canvas-wrapper {
+      position: relative;
+      height: min(46vh, 420px);
+      max-width: 100%;
+      background-color: #2b2b2b;
+      background-image: linear-gradient(45deg, #383838 25%, transparent 25%), linear-gradient(-45deg, #383838 25%, transparent 25%), linear-gradient(45deg, transparent 75%, #383838 75%), linear-gradient(-45deg, transparent 75%, #383838 75%);
+      background-size: 16px 16px; background-position: 0 0, 0 8px, 8px -8px, -8px 0px;
+      border: 2px solid #475569;
+      border-radius: 8px;
+      overflow: hidden;
+      cursor: grab;
+      user-select: none;
+      box-shadow: 0 8px 20px rgba(15, 23, 42, 0.15);
+    }
+    .single-canvas-wrapper:active { cursor: grabbing; }
+    .single-canvas-wrapper canvas { width: 100%; height: 100%; display: block; }
+
+    .single-filename-bar {
+      font-size: 13px;
+      font-weight: 700;
+      color: #334155;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* 單張模式下的統一微調列 */
+    .single-controls-panel {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 9px;
+      padding: 10px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .single-controls-grid {
       display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px 14px;
+    }
+    @media (max-width: 1200px) {
+      .single-controls-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+    .single-actions-row {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      padding-top: 6px;
+      border-top: 1px dashed #cbd5e1;
+    }
+    .single-action-btn {
+      background: #ffffff;
+      border: 1.5px solid #cbd5e1;
+      color: #1e293b;
+      font-size: 13px;
+      font-weight: 700;
+      padding: 6px 12px;
+      border-radius: 7px;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .single-action-btn:hover { background: #e2e8f0; }
+    .single-action-btn.active { background: #16a34a; color: #fff; border-color: #15803d; }
+    .single-action-btn.auto-tone-active { background: #0284c7; color: #fff; border-color: #0369a1; }
+    .single-action-btn.primary { background: #2563eb; color: #fff; border-color: #1d4ed8; }
+    .single-action-btn.primary:hover { background: #1d4ed8; }
+    .single-action-btn.danger { background: #fee2e2; color: #dc2626; border-color: #fca5a5; }
+    .single-action-btn.danger:hover { background: #dc2626; color: #fff; }
+
+    /* 底部縮圖膠捲 */
+    .filmstrip-container {
+      margin-top: 4px;
+      padding-top: 8px;
+      border-top: 1.5px solid #e2e8f0;
+    }
+    .filmstrip-label {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: #475569;
+      margin-bottom: 6px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .filmstrip-list {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 6px;
+    }
+    .filmstrip-list::-webkit-scrollbar { height: 7px; }
+    .filmstrip-list::-webkit-scrollbar-thumb { background: #94a3b8; border-radius: 4px; }
+    .filmstrip-item {
+      flex-shrink: 0;
+      width: 78px;
+      background: #f8fafc;
+      border: 2px solid #cbd5e1;
+      border-radius: 7px;
+      padding: 4px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      position: relative;
+      transition: all 0.15s;
+    }
+    .filmstrip-item:hover { border-color: #60a5fa; background: #eff6ff; }
+    .filmstrip-item.active {
+      border-color: #2563eb;
+      background: #dbeafe;
+      box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.25);
+    }
+    .filmstrip-thumb {
+      width: 66px;
+      height: 78px;
+      background: #fff;
+      border-radius: 4px;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 1px solid #e2e8f0;
+    }
+    .filmstrip-thumb canvas {
+      max-width: 100%;
+      max-height: 100%;
+      display: block;
+    }
+    .filmstrip-name {
+      font-size: 10.5px;
+      font-weight: 700;
+      color: #334155;
+      width: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      text-align: center;
+    }
+    .filmstrip-check {
+      position: absolute;
+      top: 2px;
+      right: 2px;
+      width: 16px;
+      height: 16px;
+      background: #16a34a;
+      color: #fff;
+      border-radius: 50%;
+      font-size: 10px;
+      font-weight: 900;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.3);
+    }
+    .filmstrip-item.reviewed .filmstrip-check {
+      display: flex;
+    }
+
+    /* ========== 網格總覽模式 ========== */
+    .preview-grid {
+      display: none;
       grid-template-columns: repeat(5, 1fr);
       gap: 11px;
       margin-top: 11px;
+    }
+    .preview-grid.active {
+      display: grid;
     }
     @media (max-width: 1680px) {
       .preview-grid { grid-template-columns: repeat(4, 1fr); }
@@ -361,24 +617,39 @@
       background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 6px;
       padding: 5px 6px; display: flex; flex-direction: column; gap: 3px;
     }
-    .control-row { display: flex; align-items: center; justify-content: space-between; gap: 4px; font-size: 11px; }
-    .control-row label { width: 34px; flex-shrink: 0; font-weight: 700; color: #334155; }
-    .control-row input[type="range"] { flex: 1; height: 4px; cursor: pointer; }
-    .control-val-tag { width: 36px; text-align: right; font-size: 10px; font-weight: 700; color: #64748b; flex-shrink: 0; }
+    .control-row { display: flex; align-items: center; justify-content: space-between; gap: 3px; font-size: 11px; }
+    .control-row label { width: 46px; flex-shrink: 0; font-weight: 700; color: #334155; white-space: nowrap; }
+    .control-row input[type="range"] { flex: 1; min-width: 0; height: 4px; cursor: pointer; }
+    .control-val-tag { width: 34px; text-align: right; font-size: 10.5px; font-weight: 700; color: #64748b; flex-shrink: 0; cursor: pointer; }
+    .control-val-tag:hover { color: #1d4ed8; }
+
+    .nudge-btn {
+      width: 18px;
+      height: 18px;
+      padding: 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: #e2e8f0;
+      border: 1px solid #cbd5e1;
+      color: #1e293b;
+      font-size: 11px;
+      font-weight: 800;
+      border-radius: 3px;
+      cursor: pointer;
+      line-height: 1;
+      flex-shrink: 0;
+      user-select: none;
+    }
+    .nudge-btn:hover { background: #cbd5e1; color: #0f172a; }
+    .nudge-btn:active { background: #94a3b8; color: #ffffff; }
 
     .angle-nudge-btn {
       background: #e0e7ff;
       border: 1px solid #a5b4fc;
       color: #3730a3;
-      font-size: 10px;
-      font-weight: 700;
-      padding: 1px 4px;
-      border-radius: 3px;
-      cursor: pointer;
-      line-height: 1.2;
-      flex-shrink: 0;
     }
-    .angle-nudge-btn:hover { background: #c7d2fe; }
+    .angle-nudge-btn:hover { background: #c7d2fe; color: #1e1b4b; }
 
     .card-footer-actions { display: flex; justify-content: space-between; align-items: center; gap: 3px; flex-wrap: wrap; padding-top: 3px; border-top: 1px dashed #e2e8f0; }
     .mini-chip-btn {
@@ -441,7 +712,7 @@
       <div id="custAuthMsg" style="color:#dc2626; font-size:13.5px; font-weight:700; margin-top:10px; min-height:20px;"></div>
       <div style="margin-top:12px; padding-top:10px; border-top:1px solid #e2e8f0; font-size:12px; color:#64748b; line-height:1.6;">
         奇奧戰略科技有限公司 ｜ 額度儲值與客服專線：<strong>0929-361-899</strong><br>
-        <a href="javascript:void(0)" onclick="openPrivacyModal(false)" style="color:#2563eb; font-weight:700; text-decoration:underline;">🔒 個人資料保護法告知暨隱私權聲明（本機運算不上傳照片）</a>
+        <span style="color:#475569; font-weight:700;">版本：v3.2（2026-12-19）</span> ｜ <a href="javascript:void(0)" onclick="openPrivacyModal(false)" style="color:#2563eb; font-weight:700; text-decoration:underline;">🔒 個人資料保護法告知暨隱私權聲明</a>
       </div>
     </div>
   </div>
@@ -451,6 +722,7 @@
     <div class="company-brand">
       <span class="company-title">智剪 AI ‧ 批次人像去背裁切大師</span>
       <span class="company-tax">企業客戶專屬版</span>
+      <span id="headerVersionBadge" class="version-badge">v3.2 ‧ 2026-12-19</span>
     </div>
     <div class="company-contact">
       <span id="headerCustomerName" style="font-weight:700; color:#fff;">👤 尚未登入</span>
@@ -516,20 +788,130 @@
       <!-- 常駐拖曳上傳區 -->
       <div class="dropzone" id="dropArea">
         <strong style="font-size: 16px; color:#1e3a8a;">📂 點擊選取或直接拖曳多張照片到此處</strong>
-        <span style="font-size: 13px; color: #64748b; margin-left: 6px;">（自動統一大頭比例 + 頭頂留白對齊 ‧ 卡片內支援角度旋轉與左右/上下微調）</span>
+        <span style="font-size: 13px; color: #64748b; margin-left: 6px;">（預設大圖單張流 ‧ 鍵盤 ←/→ 快速切換 ‧ 支援 −/+ 逐格微調與雙擊歸零）</span>
         <input type="file" id="fileInput" multiple accept="image/*">
       </div>
 
       <progress id="progressBar" value="0" max="100"></progress>
 
       <div class="preview-header" id="previewHeader" style="display: none;">
-        <strong style="font-size: 14px; color:#0f172a;">🖼️ 照片預覽與微調區（卡片內可直接拖移位置、滾輪縮放、微調角度與左右/上下比例）：</strong>
-        <div style="display:flex; align-items:center; gap:10px;">
+        <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+          <strong style="font-size: 14px; color:#0f172a;">🖼️ 照片預覽與微調區：</strong>
+          <div class="view-mode-switch" role="group" aria-label="檢視模式切換">
+            <button type="button" id="btnModeSingle" class="view-mode-btn active" onclick="setViewMode('single')">🔍 單張大圖</button>
+            <button type="button" id="btnModeGrid" class="view-mode-btn" onclick="setViewMode('grid')">⊞ 網格總覽</button>
+          </div>
           <span id="previewCount" style="font-size: 13px; color: #475569; font-weight:700;"></span>
-          <button type="button" class="clear-all-header-btn" onclick="clearAllPhotos(true)">🗑️ 全部清除</button>
+        </div>
+        <button type="button" class="clear-all-header-btn" onclick="clearAllPhotos(true)">🗑️ 全部清除</button>
+      </div>
+
+      <!-- 模式 A：大圖單張流 + 統一微調列 + 底部縮圖膠捲 -->
+      <div id="singleViewContainer" class="single-view-container">
+        <div class="single-stage-row">
+          <button type="button" id="singlePrevBtn" class="single-nav-btn" onclick="navigateSingle(-1)" title="上一張 (鍵盤 ←)">
+            <span class="arrow">‹</span>
+            <span>上一張</span>
+          </button>
+
+          <div class="single-canvas-frame">
+            <div id="singleCanvasWrapper" class="single-canvas-wrapper">
+              <canvas id="singleMainCanvas" width="750" height="960"></canvas>
+              <div class="rule-of-thirds-grid" id="singleGridOverlay"></div>
+              <div class="circle-guide-overlay" id="singleCircleOverlay" style="width:88%; height:88%;"></div>
+            </div>
+            <div class="single-filename-bar">
+              <span id="singleFileName">--</span>
+              <span id="singleIndexTag" style="color:#64748b; font-size:12px;">(0 / 0)</span>
+            </div>
+          </div>
+
+          <button type="button" id="singleNextBtn" class="single-nav-btn" onclick="navigateSingle(1)" title="下一張 (鍵盤 →)">
+            <span class="arrow">›</span>
+            <span>下一張</span>
+          </button>
+        </div>
+
+        <div class="single-controls-panel">
+          <div class="single-controls-grid">
+            <div class="control-row">
+              <label style="color:#0369a1;">左右變形</label>
+              <button type="button" class="nudge-btn" id="sScaleXMinus" title="左右縮小 1%">−</button>
+              <input type="range" id="sScaleXSlider" min="0.7" max="1.3" step="0.01" value="1.0">
+              <button type="button" class="nudge-btn" id="sScaleXPlus" title="左右放大 1%">+</button>
+              <span class="control-val-tag" id="sScaleXVal" title="雙擊歸零為 100%">100%</span>
+            </div>
+            <div class="control-row">
+              <label style="color:#0369a1;">上下變形</label>
+              <button type="button" class="nudge-btn" id="sScaleYMinus" title="上下縮小 1%">−</button>
+              <input type="range" id="sScaleYSlider" min="0.7" max="1.3" step="0.01" value="1.0">
+              <button type="button" class="nudge-btn" id="sScaleYPlus" title="上下放大 1%">+</button>
+              <span class="control-val-tag" id="sScaleYVal" title="雙擊歸零為 100%">100%</span>
+            </div>
+            <div class="control-row">
+              <label>縮放</label>
+              <button type="button" class="nudge-btn" id="sScaleMinus" title="縮小 2%">−</button>
+              <input type="range" id="sScaleSlider" min="0.4" max="4.0" step="0.02" value="1.0">
+              <button type="button" class="nudge-btn" id="sScalePlus" title="放大 2%">+</button>
+              <span class="control-val-tag" id="sScaleVal" title="雙擊重設為 100%">100%</span>
+            </div>
+            <div class="control-row">
+              <label style="color:#4338ca;">角度</label>
+              <button type="button" class="nudge-btn angle-nudge-btn" id="sAngleMinus" title="逆時針微調 0.5 度">↺</button>
+              <input type="range" id="sAngleSlider" min="-30" max="30" step="0.5" value="0">
+              <button type="button" class="nudge-btn angle-nudge-btn" id="sAnglePlus" title="順時針微調 0.5 度">↻</button>
+              <span class="control-val-tag" id="sAngleVal" title="雙擊歸零角度">0.0°</span>
+            </div>
+            <div class="control-row">
+              <label>亮度</label>
+              <button type="button" class="nudge-btn" id="sBrightMinus" title="亮度 -1">−</button>
+              <input type="range" id="sBrightSlider" min="60" max="150" value="100">
+              <button type="button" class="nudge-btn" id="sBrightPlus" title="亮度 +1">+</button>
+              <span class="control-val-tag" id="sBrightVal" title="雙擊還原為 100">100</span>
+            </div>
+            <div class="control-row">
+              <label>對比</label>
+              <button type="button" class="nudge-btn" id="sContrastMinus" title="對比 -1">−</button>
+              <input type="range" id="sContrastSlider" min="70" max="150" value="100">
+              <button type="button" class="nudge-btn" id="sContrastPlus" title="對比 +1">+</button>
+              <span class="control-val-tag" id="sContrastVal" title="雙擊還原為 100">100</span>
+            </div>
+            <div class="control-row">
+              <label>飽和</label>
+              <button type="button" class="nudge-btn" id="sSatMinus" title="飽和 -1">−</button>
+              <input type="range" id="sSatSlider" min="50" max="150" value="100">
+              <button type="button" class="nudge-btn" id="sSatPlus" title="飽和 +1">+</button>
+              <span class="control-val-tag" id="sSatVal" title="雙擊還原為 100">100</span>
+            </div>
+            <div class="control-row">
+              <label style="color:#0f766e;">清晰</label>
+              <button type="button" class="nudge-btn" id="sSharpMinus" title="清晰度 -5">−</button>
+              <input type="range" id="sSharpSlider" min="0" max="100" step="1" value="0">
+              <button type="button" class="nudge-btn" id="sSharpPlus" title="清晰度 +5">+</button>
+              <span class="control-val-tag" id="sSharpVal" title="雙擊歸零為 0">0</span>
+            </div>
+          </div>
+
+          <div class="single-actions-row">
+            <button type="button" class="single-action-btn" id="sToggleBgBtn">✂️ 去背換底</button>
+            <button type="button" class="single-action-btn" id="sAutoToneBtn">✨ 智慧校色</button>
+            <button type="button" class="single-action-btn" id="sCenterBtn">🎯 頭頂對齊置中</button>
+            <button type="button" class="single-action-btn" id="sResetBtn">↺ 還原原圖</button>
+            <button type="button" class="single-action-btn primary" id="sDownloadBtn">⬇ 下載單張</button>
+            <button type="button" class="single-action-btn danger" id="sDeleteBtn">✕ 移除此張</button>
+          </div>
+        </div>
+
+        <div class="filmstrip-container">
+          <div class="filmstrip-label">
+            <span>🎞️ 照片膠捲（點擊快速切換，看過的照片自動打勾 ✓）</span>
+            <span id="filmstripReviewedCount" style="color:#15803d;">已檢視：0 / 0</span>
+          </div>
+          <div id="filmstripList" class="filmstrip-list"></div>
         </div>
       </div>
 
+      <!-- 模式 B：網格總覽 -->
       <div class="preview-grid" id="previewGrid"></div>
     </main>
 
@@ -678,7 +1060,7 @@
 
   <!-- 公司頁尾與技術支援資訊 -->
   <footer class="company-footer">
-    <div><strong>版權所有 © 奇奧戰略科技有限公司 All Rights Reserved.</strong> ｜ 統一編號：53890994 ｜ <a href="javascript:void(0)" onclick="openPrivacyModal(false)" style="color:#fde047; font-weight:700;">🔒 個資法與隱私權聲明</a></div>
+    <div><strong>版權所有 © 奇奧戰略科技有限公司 All Rights Reserved.</strong> ｜ 統一編號：53890994 ｜ <span id="footerVersionText" style="color:#7dd3fc; font-weight:700;">版本：v3.2 (2026-12-19)</span> ｜ <a href="javascript:void(0)" onclick="openPrivacyModal(false)" style="color:#fde047; font-weight:700;">🔒 個資法與隱私權聲明</a></div>
     <div>地址：830高雄市鳳山區文清街119巷6號1F ｜ 服務專線：0929-361-899 ｜ 信箱：<a href="mailto:tw.myid@gmail.com">tw.myid@gmail.com</a></div>
   </footer>
 
@@ -727,8 +1109,10 @@
     </div>
   </div>
 
-  <!-- 1. 全域 UI 互動、左側切換右側屬性面板與 記憶 1 / 記憶 2 / 自訂 尺寸控制 -->
+  <!-- 1. 全域版本資訊、UI 互動與尺寸控制 -->
   <script>
+    window.APP_VERSION = 'v3.2';
+    window.APP_RELEASE_DATE = '2026-12-19';
     window.savedCustomerColor = localStorage.getItem('qiao_customer_bg_color') || '#FFFFFF';
     const STORAGE_KEY_HEAD_MARGIN = 'qiao_customer_head_top_margin_mm_v1';
     const STORAGE_KEY_FACE_RATIO = 'qiao_customer_face_ratio_pct_v2';
@@ -737,12 +1121,8 @@
     function openPrivacyModal(forceAck = false) {
       const overlay = document.getElementById('privacyModalOverlay');
       const closeXBtn = document.getElementById('privacyCloseXBtn');
-      if (closeXBtn) {
-        closeXBtn.style.display = forceAck ? 'none' : 'inline-block';
-      }
-      if (overlay) {
-        overlay.style.display = 'flex';
-      }
+      if (closeXBtn) closeXBtn.style.display = forceAck ? 'none' : 'inline-block';
+      if (overlay) overlay.style.display = 'flex';
     }
 
     function acknowledgePrivacyModal() {
@@ -757,12 +1137,10 @@
       document.getElementById('rightPanelTitle').textContent = titleText;
       document.querySelectorAll('.tool-page').forEach(p => p.classList.remove('active'));
       document.getElementById(pageId)?.classList.add('active');
-
       document.querySelectorAll('.rt-btn').forEach(b => b.classList.remove('active'));
       if (btnEl) btnEl.classList.add('active');
     }
 
-    /* 大頭放大比例 (%) 記憶與更新 */
     function loadFaceRatioPct() {
       const saved = parseInt(localStorage.getItem(STORAGE_KEY_FACE_RATIO), 10);
       return (!isNaN(saved) && saved >= 40 && saved <= 80) ? saved : 62;
@@ -772,12 +1150,9 @@
       const pct = Math.min(80, Math.max(40, parseInt(val, 10) || 62));
       document.getElementById('faceRatioVal').textContent = pct + '%';
       localStorage.setItem(STORAGE_KEY_FACE_RATIO, String(pct));
-      if (typeof window.centerAllFaces === 'function') {
-        window.centerAllFaces();
-      }
+      if (typeof window.centerAllFaces === 'function') window.centerAllFaces();
     }
 
-    /* 頭頂留白距離 (mm) 記憶與更新 */
     function loadHeadTopMarginMm() {
       const saved = parseFloat(localStorage.getItem(STORAGE_KEY_HEAD_MARGIN));
       return (!isNaN(saved) && saved >= 0 && saved <= 20) ? saved : 2.0;
@@ -786,9 +1161,7 @@
     function updateHeadMarginNote(mm) {
       const note = document.getElementById('headMarginPxNote');
       const px = Math.round((mm / 25.4) * 300);
-      if (note) {
-        note.textContent = `💡 依 300 DPI 換算約保留 ${px} px 頭頂空間（自動偵測去背影像最高點）`;
-      }
+      if (note) note.textContent = `💡 依 300 DPI 換算約保留 ${px} px 頭頂空間（自動偵測去背影像最高點）`;
     }
 
     function handleHeadMarginChange() {
@@ -798,9 +1171,7 @@
       if (mm > 20) mm = 20;
       localStorage.setItem(STORAGE_KEY_HEAD_MARGIN, String(mm));
       updateHeadMarginNote(mm);
-      if (typeof window.centerAllFaces === 'function') {
-        window.centerAllFaces();
-      }
+      if (typeof window.centerAllFaces === 'function') window.centerAllFaces();
     }
 
     function setHeadMarginPreset(mm) {
@@ -809,7 +1180,6 @@
       handleHeadMarginChange();
     }
 
-    /* 記憶 1 (750x960)、記憶 2 (400x440)、自訂 (點選才解鎖寬高輸入) */
     const STORAGE_KEY_CUSTOM_DIM = 'qiao_customer_custom_dim_v3';
 
     function loadCustomDim() {
@@ -851,13 +1221,11 @@
       const container = document.getElementById('memorySlotContainer');
       if (!container) return;
       container.innerHTML = '';
-
       const items = [
         { title: '記憶 1', sub: '750×960', tip: '套用固定尺寸 750×960' },
         { title: '記憶 2', sub: '400×440', tip: '套用固定尺寸 400×440' },
         { title: '自訂', sub: `${customDim.width}×${customDim.height}`, tip: '點擊解鎖下方寬高輸入框自訂尺寸' }
       ];
-
       items.forEach((item, idx) => {
         const btn = document.createElement('button');
         btn.type = 'button';
@@ -872,7 +1240,6 @@
     function selectMemorySlot(idx) {
       activeMemorySlotIndex = idx;
       activeStandardPresetIndex = -1;
-
       if (idx === 0) {
         setCustomInputsUnlocked(false);
         applyTargetDimensions(750, 960, false);
@@ -885,7 +1252,6 @@
         const wInput = document.getElementById('targetWidth');
         if (wInput) wInput.focus();
       }
-
       renderMemorySlots();
       initPresetButtons();
     }
@@ -896,7 +1262,6 @@
       if (wInput) wInput.value = w;
       if (hInput) hInput.value = h;
       updateMmNote(w, h);
-
       if (circleMode) {
         const circleCb = document.getElementById('toggleCircleCheckbox');
         if (circleCb && !circleCb.checked) {
@@ -904,12 +1269,8 @@
           window.handleToggleCircle(true);
         }
       }
-
-      if (typeof window.centerAllFaces === 'function') {
-        window.centerAllFaces();
-      } else if (typeof window.renderAllCards === 'function') {
-        window.renderAllCards();
-      }
+      if (typeof window.centerAllFaces === 'function') window.centerAllFaces();
+      else if (typeof window.renderAllCards === 'function') window.renderAllCards();
     }
 
     function handleDimensionInput() {
@@ -917,18 +1278,13 @@
       const w = parseInt(document.getElementById('targetWidth').value, 10) || 10;
       const h = parseInt(document.getElementById('targetHeight').value, 10) || 10;
       updateMmNote(w, h);
-
       if (w >= 10 && h >= 10) {
         customDim = { width: w, height: h };
         saveCustomDim();
         renderMemorySlots();
       }
-
-      if (typeof window.centerAllFaces === 'function') {
-        window.centerAllFaces();
-      } else if (typeof window.renderAllCards === 'function') {
-        window.renderAllCards();
-      }
+      if (typeof window.centerAllFaces === 'function') window.centerAllFaces();
+      else if (typeof window.renderAllCards === 'function') window.renderAllCards();
     }
 
     function updateMmNote(w, h) {
@@ -971,7 +1327,6 @@
       });
     }
 
-    /* 底色同步 */
     function syncCustomerColor(hex) {
       if (!/^#[0-9A-Fa-f]{6}$/.test(hex)) return;
       hex = hex.toUpperCase();
@@ -1023,7 +1378,6 @@
       const ratioSlider = document.getElementById('faceRatioSlider');
       if (ratioSlider) ratioSlider.value = savedRatio;
       document.getElementById('faceRatioVal').textContent = savedRatio + '%';
-
       const savedMargin = loadHeadTopMarginMm();
       const marginInput = document.getElementById('headTopMarginMm');
       if (marginInput) marginInput.value = savedMargin.toFixed(1);
@@ -1031,17 +1385,23 @@
     });
   </script>
 
-  <!-- 2. 完整 AI 引擎、角度微調旋轉、雙眼瞳距+去背肩寬大頭比例統一、頭頂留白對齊與 ZIP 打包邏輯 -->
+  <!-- 2. 完整 AI 引擎、大圖單張流 + 底部縮圖膠捲 + 網格總覽雙模式 -->
   <script type="module">
     import { FilesetResolver, FaceDetector, ImageSegmenter } from "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/vision_bundle.mjs";
 
     let faceDetector = null;
     let imageSegmenter = null;
     const photoItems = [];
+    let currentViewMode = 'single'; // 'single' | 'grid'
+    let currentSingleIndex = -1;
 
     const dropArea = document.getElementById('dropArea');
     const fileInput = document.getElementById('fileInput');
     const previewGrid = document.getElementById('previewGrid');
+    const singleViewContainer = document.getElementById('singleViewContainer');
+    const singleCanvasWrapper = document.getElementById('singleCanvasWrapper');
+    const singleMainCanvas = document.getElementById('singleMainCanvas');
+    const filmstripList = document.getElementById('filmstripList');
     const previewHeader = document.getElementById('previewHeader');
     const previewCount = document.getElementById('previewCount');
     const convertBtn = document.getElementById('convertBtn');
@@ -1082,22 +1442,14 @@
 
     dropArea.addEventListener('click', () => fileInput.click());
     dropArea.addEventListener('dragover', (e) => {
-      e.preventDefault();
-      e.stopPropagation();
-      dropArea.classList.add('dragover');
+      e.preventDefault(); e.stopPropagation(); dropArea.classList.add('dragover');
     });
     dropArea.addEventListener('dragleave', (e) => {
-      e.preventDefault();
-      e.stopPropagation();
-      dropArea.classList.remove('dragover');
+      e.preventDefault(); e.stopPropagation(); dropArea.classList.remove('dragover');
     });
     dropArea.addEventListener('drop', (e) => {
-      e.preventDefault();
-      e.stopPropagation();
-      dropArea.classList.remove('dragover');
-      if (e.dataTransfer && e.dataTransfer.files.length > 0) {
-        handleFiles(e.dataTransfer.files);
-      }
+      e.preventDefault(); e.stopPropagation(); dropArea.classList.remove('dragover');
+      if (e.dataTransfer && e.dataTransfer.files.length > 0) handleFiles(e.dataTransfer.files);
     });
     fileInput.addEventListener('change', (e) => {
       if (e.target.files.length > 0) {
@@ -1114,6 +1466,7 @@
       progressBar.value = 0;
       const autoRemoveBg = document.getElementById('autoRemoveBgOnUpload').checked;
       const autoColor = document.getElementById('autoColorOnUpload').checked;
+      const wasEmpty = photoItems.length === 0;
 
       for (let i = 0; i < files.length; i++) {
         const file = files[i];
@@ -1122,7 +1475,9 @@
           const item = await createPhotoItem(file, autoRemoveBg, autoColor);
           photoItems.push(item);
           createCardElement(item);
-          renderCard(item);
+          createFilmstripElement(item);
+          renderItemToCanvas(item, item.canvasEl);
+          renderItemToThumb(item);
         } catch (err) {
           console.error("處理圖片失敗:", file.name, err);
         }
@@ -1131,6 +1486,12 @@
 
       statusEl.textContent = `✅ 已載入 ${photoItems.length} 張照片`;
       setTimeout(() => { progressBar.style.display = 'none'; }, 800);
+
+      if (wasEmpty && photoItems.length > 0) {
+        selectSingleIndex(0);
+      } else if (currentSingleIndex >= 0 && currentSingleIndex < photoItems.length) {
+        syncSingleView();
+      }
       updateHeaderVisibility();
     }
 
@@ -1147,37 +1508,28 @@
     function analyzeAutoTone(img) {
       const sampleSize = 120;
       const c = document.createElement('canvas');
-      c.width = sampleSize;
-      c.height = sampleSize;
+      c.width = sampleSize; c.height = sampleSize;
       const ctx = c.getContext('2d');
       ctx.drawImage(img, 0, 0, sampleSize, sampleSize);
       const data = ctx.getImageData(0, 0, sampleSize, sampleSize).data;
 
       let sumLuma = 0, minLuma = 255, maxLuma = 0, sumSat = 0;
       const count = sampleSize * sampleSize;
-
       for (let i = 0; i < data.length; i += 4) {
         const r = data[i], g = data[i + 1], b = data[i + 2];
         const luma = 0.299 * r + 0.587 * g + 0.114 * b;
         sumLuma += luma;
         if (luma < minLuma) minLuma = luma;
         if (luma > maxLuma) maxLuma = luma;
-
         const maxC = Math.max(r, g, b);
         const minC = Math.min(r, g, b);
         sumSat += maxC === 0 ? 0 : (maxC - minC) / maxC;
       }
-
       const avgLuma = sumLuma / count;
       const dynamicRange = maxLuma - minLuma;
       const avgSat = sumSat / count;
-
-      let targetBrightness = Math.round(100 + (132 - avgLuma) * 0.42);
-      targetBrightness = Math.min(135, Math.max(82, targetBrightness));
-
-      let targetContrast = dynamicRange < 175 ? Math.round(100 + (175 - dynamicRange) * 0.22) : 104;
-      targetContrast = Math.min(128, Math.max(95, targetContrast));
-
+      let targetBrightness = Math.min(135, Math.max(82, Math.round(100 + (132 - avgLuma) * 0.42)));
+      let targetContrast = Math.min(128, Math.max(95, dynamicRange < 175 ? Math.round(100 + (175 - dynamicRange) * 0.22) : 104));
       let targetSaturate = avgSat < 0.28 ? 112 : 105;
       return { brightness: targetBrightness, contrast: targetContrast, saturate: targetSaturate };
     }
@@ -1194,21 +1546,22 @@
         cutoutCanvas: null,
         subjectBounds: null,
         faceCenter: null,
-        offsetX: 0,
-        offsetY: 0,
-        scale: 1.0,
-        scaleX: 1.0,
-        scaleY: 1.0,
-        rotationDeg: 0,
+        offsetX: 0, offsetY: 0,
+        scale: 1.0, scaleX: 1.0, scaleY: 1.0, rotationDeg: 0,
         autoTonePreset: autoTone,
         autoToneApplied: autoColor,
         brightness: autoColor ? autoTone.brightness : 100,
         contrast: autoColor ? autoTone.contrast : 100,
         saturate: autoColor ? autoTone.saturate : 100,
+        sharpness: 0,
         bgEnabled: autoRemoveBg,
         bgMode: 'color',
         bgColor: window.savedCustomerColor,
-        canvasEl: null
+        reviewed: false,
+        canvasEl: null,
+        wrapperEl: null,
+        thumbCanvasEl: null,
+        filmstripEl: null
       };
 
       if (faceDetector) {
@@ -1239,10 +1592,7 @@
         } catch (e) {}
       }
 
-      if (autoRemoveBg && imageSegmenter) {
-        await generateCutout(item);
-      }
-
+      if (autoRemoveBg && imageSegmenter) await generateCutout(item);
       autoFitItem(item, true);
       return item;
     }
@@ -1252,8 +1602,7 @@
       const w = item.img.naturalWidth;
       const h = item.img.naturalHeight;
       const c = document.createElement('canvas');
-      c.width = w;
-      c.height = h;
+      c.width = w; c.height = h;
       const ctx = c.getContext('2d');
       ctx.drawImage(item.img, 0, 0, w, h);
 
@@ -1263,9 +1612,7 @@
         if (mask && mask.length === w * h) {
           const imgData = ctx.getImageData(0, 0, w, h);
           const data = imgData.data;
-
-          let minY = h, maxY = 0, minX = w, maxX = 0;
-          let foundForeground = false;
+          let minY = h, maxY = 0, minX = w, maxX = 0, foundForeground = false;
 
           for (let y = 0; y < h; y++) {
             const rowOffset = y * w;
@@ -1274,7 +1621,6 @@
               const conf = mask[p];
               const alpha = conf <= 0.25 ? 0 : conf >= 0.75 ? 255 : Math.round(((conf - 0.25) / 0.5) * 255);
               data[p * 4 + 3] = alpha;
-
               if (alpha > 140) {
                 foundForeground = true;
                 if (y < minY) minY = y;
@@ -1284,22 +1630,16 @@
               }
             }
           }
-
           ctx.putImageData(imgData, 0, 0);
           item.cutoutCanvas = c;
-
           if (foundForeground && minY < h) {
             item.subjectBounds = {
-              topNy: minY / h,
-              bottomNy: maxY / h,
-              centerNx: ((minX + maxX) * 0.5) / w,
-              widthRatio: (maxX - minX) / w
+              topNy: minY / h, bottomNy: maxY / h,
+              centerNx: ((minX + maxX) * 0.5) / w, widthRatio: (maxX - minX) / w
             };
           }
         }
-      } catch (e) {
-        console.warn("去背處理失敗:", e);
-      }
+      } catch (e) { console.warn("去背處理失敗:", e); }
     }
 
     function autoFitItem(item, useHeadAlign = true) {
@@ -1307,11 +1647,8 @@
       const th = parseInt(document.getElementById('targetHeight').value, 10) || 960;
       const iw = item.img.naturalWidth;
       const ih = item.img.naturalHeight;
-
       const baseScale = Math.max(tw / iw, th / ih);
-      item.scaleX = 1.0;
-      item.scaleY = 1.0;
-      item.rotationDeg = 0;
+      item.scaleX = 1.0; item.scaleY = 1.0; item.rotationDeg = 0;
 
       const sliderVal = parseInt(document.getElementById('faceRatioSlider')?.value, 10) || 62;
       const zoomFactor = sliderVal / 62;
@@ -1320,22 +1657,16 @@
       if (useHeadAlign && item.faceCenter) {
         let requiredTotalScale = baseScale;
         if (item.faceCenter.eyeDistPx > 12) {
-          const targetEyeDistPx = tw * 0.245 * zoomFactor;
-          requiredTotalScale = targetEyeDistPx / item.faceCenter.eyeDistPx;
+          requiredTotalScale = (tw * 0.245 * zoomFactor) / item.faceCenter.eyeDistPx;
         } else if (item.faceCenter.faceHeightPx > 20) {
-          const targetFaceHeightPx = th * 0.43 * zoomFactor;
-          requiredTotalScale = targetFaceHeightPx / item.faceCenter.faceHeightPx;
+          requiredTotalScale = (th * 0.43 * zoomFactor) / item.faceCenter.faceHeightPx;
         }
-
-        autoScale = requiredTotalScale / baseScale;
-        autoScale = Math.min(3.8, Math.max(0.72, autoScale));
+        autoScale = Math.min(3.8, Math.max(0.72, requiredTotalScale / baseScale));
       }
 
       item.scale = Number(autoScale.toFixed(2));
-
       const drawW = iw * baseScale * item.scale;
       const drawH = ih * baseScale * item.scale;
-
       const headMarginMm = parseFloat(document.getElementById('headTopMarginMm')?.value);
       const safeMarginMm = (!isNaN(headMarginMm) && headMarginMm >= 0) ? headMarginMm : 2.0;
       const targetTopMarginPx = (safeMarginMm / 25.4) * 300;
@@ -1343,12 +1674,8 @@
       if (useHeadAlign && (item.subjectBounds || item.faceCenter)) {
         const centerNx = item.faceCenter ? item.faceCenter.nx : item.subjectBounds.centerNx;
         const headTopNy = item.subjectBounds ? item.subjectBounds.topNy : item.faceCenter.crownNy;
-
-        const subjectCenterX = centerNx * drawW;
-        const headTopY = headTopNy * drawH;
-
-        item.offsetX = (tw * 0.5) - subjectCenterX;
-        item.offsetY = targetTopMarginPx - headTopY;
+        item.offsetX = (tw * 0.5) - (centerNx * drawW);
+        item.offsetY = targetTopMarginPx - (headTopNy * drawH);
       } else {
         item.offsetX = (tw - drawW) * 0.5;
         item.offsetY = (th - drawH) * 0.5;
@@ -1361,9 +1688,104 @@
       return (val > 0 ? '+' : '') + val.toFixed(1) + '°';
     }
 
+    function applySharpenToContext(ctx, width, height, amount) {
+      if (!amount || amount <= 0) return;
+      const strength = (amount / 100) * 1.25; // 0 ~ 1.25
+      const imgData = ctx.getImageData(0, 0, width, height);
+      const src = imgData.data;
+      const dst = new Uint8ClampedArray(src.length);
+      const w4 = width * 4;
+
+      // Copy borders directly
+      dst.set(src);
+
+      for (let y = 1; y < height - 1; y++) {
+        const row = y * w4;
+        for (let x = 1; x < width - 1; x++) {
+          const i = row + x * 4;
+          const up = i - w4;
+          const dn = i + w4;
+          const lf = i - 4;
+          const rt = i + 4;
+          for (let c = 0; c < 3; c++) {
+            const center = src[i + c];
+            const blur = (src[up + c] + src[dn + c] + src[lf + c] + src[rt + c]) * 0.25;
+            dst[i + c] = center + (center - blur) * strength * 2.2;
+          }
+          dst[i + 3] = src[i + 3];
+        }
+      }
+      imgData.data.set(dst);
+      ctx.putImageData(imgData, 0, 0);
+    }
+
+    function renderItemToCanvas(item, canvas) {
+      if (!canvas) return;
+      const tw = parseInt(document.getElementById('targetWidth').value, 10) || 750;
+      const th = parseInt(document.getElementById('targetHeight').value, 10) || 960;
+      if (canvas.width !== tw || canvas.height !== th) {
+        canvas.width = tw; canvas.height = th;
+      }
+
+      const ctx = canvas.getContext('2d');
+      ctx.clearRect(0, 0, tw, th);
+      if (item.bgEnabled && item.bgMode === 'color') {
+        ctx.fillStyle = item.bgColor || window.savedCustomerColor;
+        ctx.fillRect(0, 0, tw, th);
+      } else if (!item.bgEnabled) {
+        ctx.fillStyle = '#FFFFFF';
+        ctx.fillRect(0, 0, tw, th);
+      }
+
+      const source = (item.bgEnabled && item.cutoutCanvas) ? item.cutoutCanvas : item.img;
+      const iw = item.img.naturalWidth, ih = item.img.naturalHeight;
+      const baseScale = Math.max(tw / iw, th / ih);
+      const drawW = iw * baseScale * item.scale * (item.scaleX || 1.0);
+      const drawH = ih * baseScale * item.scale * (item.scaleY || 1.0);
+      const rad = ((item.rotationDeg || 0) * Math.PI) / 180;
+
+      ctx.save();
+      ctx.filter = `brightness(${item.brightness}%) contrast(${item.contrast}%) saturate(${item.saturate}%)`;
+      if (Math.abs(rad) > 0.0001) {
+        ctx.translate(item.offsetX + drawW * 0.5, item.offsetY + drawH * 0.5);
+        ctx.rotate(rad);
+        ctx.drawImage(source, -drawW * 0.5, -drawH * 0.5, drawW, drawH);
+      } else {
+        ctx.drawImage(source, item.offsetX, item.offsetY, drawW, drawH);
+      }
+      ctx.restore();
+      if (item.sharpness && item.sharpness > 0) {
+        applySharpenToContext(ctx, tw, th, item.sharpness);
+      }
+    }
+
+    function renderItemToThumb(item) {
+      if (!item.thumbCanvasEl || !item.canvasEl) return;
+      const tw = item.canvasEl.width, th = item.canvasEl.height;
+      const tc = item.thumbCanvasEl;
+      tc.width = Math.min(90, tw);
+      tc.height = Math.round(tc.width * (th / tw));
+      const ctx = tc.getContext('2d');
+      ctx.clearRect(0, 0, tc.width, tc.height);
+      ctx.drawImage(item.canvasEl, 0, 0, tc.width, tc.height);
+    }
+
+    function renderCard(item) {
+      const tw = parseInt(document.getElementById('targetWidth').value, 10) || 750;
+      const th = parseInt(document.getElementById('targetHeight').value, 10) || 960;
+      if (item.wrapperEl) item.wrapperEl.style.aspectRatio = `${tw} / ${th}`;
+      renderItemToCanvas(item, item.canvasEl);
+      renderItemToThumb(item);
+      if (photoItems[currentSingleIndex] === item) {
+        singleCanvasWrapper.style.aspectRatio = `${tw} / ${th}`;
+        renderItemToCanvas(item, singleMainCanvas);
+      }
+    }
+
     function syncCardSliders(card, item) {
       if (!card) return;
       card.querySelector('.scale-slider').value = item.scale;
+      card.querySelector('.scale-val').textContent = Math.round(item.scale * 100) + '%';
       card.querySelector('.angle-slider').value = item.rotationDeg;
       card.querySelector('.angle-val').textContent = formatAngleText(item.rotationDeg);
       card.querySelector('.scale-x-slider').value = item.scaleX;
@@ -1371,9 +1793,290 @@
       card.querySelector('.scale-x-val').textContent = Math.round(item.scaleX * 100) + '%';
       card.querySelector('.scale-y-val').textContent = Math.round(item.scaleY * 100) + '%';
       card.querySelector('.bright-slider').value = item.brightness;
+      card.querySelector('.bright-val').textContent = item.brightness;
       card.querySelector('.contrast-slider').value = item.contrast;
+      card.querySelector('.contrast-val').textContent = item.contrast;
       card.querySelector('.sat-slider').value = item.saturate;
+      card.querySelector('.sat-val').textContent = item.saturate;
+      const sSharp = card.querySelector('.sharp-slider'); if (sSharp) sSharp.value = item.sharpness || 0;
+      const sSharpV = card.querySelector('.sharp-val'); if (sSharpV) sSharpV.textContent = item.sharpness || 0;
+      card.querySelector('.toggle-bg-btn').classList.toggle('active', item.bgEnabled);
       card.querySelector('.auto-tone-btn').classList.toggle('auto-tone-active', item.autoToneApplied);
+    }
+
+    function syncSingleControls(item) {
+      if (!item) return;
+      document.getElementById('singleFileName').textContent = item.fileName;
+      document.getElementById('singleIndexTag').textContent = `(${currentSingleIndex + 1} / ${photoItems.length})`;
+      document.getElementById('sScaleSlider').value = item.scale;
+      document.getElementById('sScaleVal').textContent = Math.round(item.scale * 100) + '%';
+      document.getElementById('sAngleSlider').value = item.rotationDeg;
+      document.getElementById('sAngleVal').textContent = formatAngleText(item.rotationDeg);
+      document.getElementById('sScaleXSlider').value = item.scaleX;
+      document.getElementById('sScaleXVal').textContent = Math.round(item.scaleX * 100) + '%';
+      document.getElementById('sScaleYSlider').value = item.scaleY;
+      document.getElementById('sScaleYVal').textContent = Math.round(item.scaleY * 100) + '%';
+      document.getElementById('sBrightSlider').value = item.brightness;
+      document.getElementById('sBrightVal').textContent = item.brightness;
+      document.getElementById('sContrastSlider').value = item.contrast;
+      document.getElementById('sContrastVal').textContent = item.contrast;
+      document.getElementById('sSatSlider').value = item.saturate;
+      document.getElementById('sSatVal').textContent = item.saturate;
+      document.getElementById('sSharpSlider').value = item.sharpness || 0;
+      document.getElementById('sSharpVal').textContent = item.sharpness || 0;
+      document.getElementById('sToggleBgBtn').classList.toggle('active', item.bgEnabled);
+      document.getElementById('sAutoToneBtn').classList.toggle('auto-tone-active', item.autoToneApplied);
+      document.getElementById('singlePrevBtn').disabled = currentSingleIndex <= 0;
+      document.getElementById('singleNextBtn').disabled = currentSingleIndex >= photoItems.length - 1;
+    }
+
+    function updateReviewedCount() {
+      const reviewed = photoItems.filter(p => p.reviewed).length;
+      const el = document.getElementById('filmstripReviewedCount');
+      if (el) el.textContent = `已檢視：${reviewed} / ${photoItems.length}`;
+    }
+
+    function syncSingleView() {
+      if (photoItems.length === 0) {
+        currentSingleIndex = -1;
+        return;
+      }
+      if (currentSingleIndex < 0) currentSingleIndex = 0;
+      if (currentSingleIndex >= photoItems.length) currentSingleIndex = photoItems.length - 1;
+      const item = photoItems[currentSingleIndex];
+      item.reviewed = true;
+      photoItems.forEach((p, idx) => {
+        if (p.filmstripEl) {
+          p.filmstripEl.classList.toggle('active', idx === currentSingleIndex);
+          p.filmstripEl.classList.toggle('reviewed', p.reviewed);
+        }
+      });
+      if (item.filmstripEl) {
+        item.filmstripEl.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
+      }
+      const tw = parseInt(document.getElementById('targetWidth').value, 10) || 750;
+      const th = parseInt(document.getElementById('targetHeight').value, 10) || 960;
+      singleCanvasWrapper.style.aspectRatio = `${tw} / ${th}`;
+      renderItemToCanvas(item, singleMainCanvas);
+      syncSingleControls(item);
+      updateReviewedCount();
+    }
+
+    window.selectSingleIndex = function(idx) {
+      if (idx < 0 || idx >= photoItems.length) return;
+      currentSingleIndex = idx;
+      syncSingleView();
+    };
+
+    window.navigateSingle = function(delta) {
+      if (photoItems.length === 0) return;
+      const next = currentSingleIndex + delta;
+      if (next >= 0 && next < photoItems.length) {
+        currentSingleIndex = next;
+        syncSingleView();
+      }
+    };
+
+    window.setViewMode = function(mode) {
+      currentViewMode = mode;
+      document.getElementById('btnModeSingle').classList.toggle('active', mode === 'single');
+      document.getElementById('btnModeGrid').classList.toggle('active', mode === 'grid');
+      if (photoItems.length > 0) {
+        singleViewContainer.classList.toggle('active', mode === 'single');
+        previewGrid.classList.toggle('active', mode === 'grid');
+        if (mode === 'single') syncSingleView();
+      } else {
+        singleViewContainer.classList.remove('active');
+        previewGrid.classList.remove('active');
+      }
+    };
+
+    /* 鍵盤 ← / → 快速切換上下張 */
+    document.addEventListener('keydown', (e) => {
+      if (currentViewMode !== 'single' || photoItems.length === 0) return;
+      if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA' || e.target.tagName === 'SELECT') return;
+      if (e.key === 'ArrowLeft') { e.preventDefault(); window.navigateSingle(-1); }
+      if (e.key === 'ArrowRight') { e.preventDefault(); window.navigateSingle(1); }
+    });
+
+    /* 單張模式大圖拖曳與滾輪縮放 */
+    let sDragging = false, sStartX = 0, sStartY = 0;
+    singleCanvasWrapper.addEventListener('pointerdown', (e) => {
+      if (!photoItems[currentSingleIndex]) return;
+      sDragging = true; sStartX = e.clientX; sStartY = e.clientY;
+      singleCanvasWrapper.setPointerCapture(e.pointerId);
+    });
+    singleCanvasWrapper.addEventListener('pointermove', (e) => {
+      if (!sDragging) return;
+      const item = photoItems[currentSingleIndex];
+      if (!item) return;
+      const rect = singleCanvasWrapper.getBoundingClientRect();
+      item.offsetX += (e.clientX - sStartX) * (singleMainCanvas.width / rect.width);
+      item.offsetY += (e.clientY - sStartY) * (singleMainCanvas.height / rect.height);
+      sStartX = e.clientX; sStartY = e.clientY;
+      renderCard(item);
+    });
+    singleCanvasWrapper.addEventListener('pointerup', () => { sDragging = false; });
+    singleCanvasWrapper.addEventListener('wheel', (e) => {
+      const item = photoItems[currentSingleIndex];
+      if (!item) return;
+      e.preventDefault();
+      applyItemScale(item, item.scale + (e.deltaY < 0 ? 0.05 : -0.05));
+    }, { passive: false });
+
+    /* 共用屬性更新函式（同步單張與網格） */
+    function applyItemScale(item, val) {
+      item.scale = Math.min(4.0, Math.max(0.4, Math.round(val * 100) / 100));
+      renderCard(item);
+      syncCardSliders(document.getElementById(item.id), item);
+      if (photoItems[currentSingleIndex] === item) syncSingleControls(item);
+    }
+    function applyItemAngle(item, val) {
+      item.rotationDeg = Math.min(30, Math.max(-30, Math.round(val * 10) / 10));
+      renderCard(item);
+      syncCardSliders(document.getElementById(item.id), item);
+      if (photoItems[currentSingleIndex] === item) syncSingleControls(item);
+    }
+    function applyItemScaleX(item, val) {
+      const clamped = Math.min(1.3, Math.max(0.7, Math.round(val * 100) / 100));
+      const tw = item.canvasEl.width, th = item.canvasEl.height;
+      const baseScale = Math.max(tw / item.img.naturalWidth, th / item.img.naturalHeight);
+      const oldW = item.img.naturalWidth * baseScale * item.scale * item.scaleX;
+      const newW = item.img.naturalWidth * baseScale * item.scale * clamped;
+      item.offsetX -= (newW - oldW) * 0.5;
+      item.scaleX = clamped;
+      renderCard(item);
+      syncCardSliders(document.getElementById(item.id), item);
+      if (photoItems[currentSingleIndex] === item) syncSingleControls(item);
+    }
+    function applyItemScaleY(item, val) {
+      const clamped = Math.min(1.3, Math.max(0.7, Math.round(val * 100) / 100));
+      const tw = item.canvasEl.width, th = item.canvasEl.height;
+      const baseScale = Math.max(tw / item.img.naturalWidth, th / item.img.naturalHeight);
+      const oldH = item.img.naturalHeight * baseScale * item.scale * item.scaleY;
+      const newH = item.img.naturalHeight * baseScale * item.scale * clamped;
+      item.offsetY -= (newH - oldH) * 0.15;
+      item.scaleY = clamped;
+      renderCard(item);
+      syncCardSliders(document.getElementById(item.id), item);
+      if (photoItems[currentSingleIndex] === item) syncSingleControls(item);
+    }
+    function applyItemTone(item, prop, val, minV, maxV) {
+      item[prop] = Math.min(maxV, Math.max(minV, Math.round(val)));
+      item.autoToneApplied = false;
+      renderCard(item);
+      syncCardSliders(document.getElementById(item.id), item);
+      if (photoItems[currentSingleIndex] === item) syncSingleControls(item);
+    }
+    async function toggleItemBg(item, btnEl) {
+      item.bgEnabled = !item.bgEnabled;
+      if (item.bgEnabled && !item.cutoutCanvas && imageSegmenter) {
+        if (btnEl) btnEl.textContent = '⏳';
+        await generateCutout(item);
+        if (btnEl) btnEl.textContent = btnEl.id === 'sToggleBgBtn' ? '✂️ 去背換底' : '✂️去背';
+      }
+      renderCard(item);
+      syncCardSliders(document.getElementById(item.id), item);
+      if (photoItems[currentSingleIndex] === item) syncSingleControls(item);
+    }
+    function toggleItemAutoTone(item) {
+      item.autoToneApplied = !item.autoToneApplied;
+      if (item.autoToneApplied) {
+        item.brightness = item.autoTonePreset.brightness;
+        item.contrast = item.autoTonePreset.contrast;
+        item.saturate = item.autoTonePreset.saturate;
+      } else {
+        item.brightness = 100; item.contrast = 100; item.saturate = 100;
+      }
+      renderCard(item);
+      syncCardSliders(document.getElementById(item.id), item);
+      if (photoItems[currentSingleIndex] === item) syncSingleControls(item);
+    }
+    function deleteItem(item) {
+      const idx = photoItems.findIndex(p => p.id === item.id);
+      if (idx > -1) photoItems.splice(idx, 1);
+      if (item.img?.src?.startsWith('blob:')) URL.revokeObjectURL(item.img.src);
+      document.getElementById(item.id)?.remove();
+      item.filmstripEl?.remove();
+      if (currentSingleIndex >= photoItems.length) currentSingleIndex = photoItems.length - 1;
+      updateHeaderVisibility();
+      if (photoItems.length > 0 && currentViewMode === 'single') syncSingleView();
+    }
+
+    /* 綁定單張模式控制列 */
+    const getCur = () => photoItems[currentSingleIndex];
+    document.getElementById('sScaleSlider').addEventListener('input', (e) => getCur() && applyItemScale(getCur(), parseFloat(e.target.value)));
+    document.getElementById('sScaleMinus').addEventListener('click', () => getCur() && applyItemScale(getCur(), getCur().scale - 0.02));
+    document.getElementById('sScalePlus').addEventListener('click', () => getCur() && applyItemScale(getCur(), getCur().scale + 0.02));
+    document.getElementById('sScaleVal').addEventListener('dblclick', () => getCur() && applyItemScale(getCur(), 1.0));
+
+    document.getElementById('sAngleSlider').addEventListener('input', (e) => getCur() && applyItemAngle(getCur(), parseFloat(e.target.value)));
+    document.getElementById('sAngleMinus').addEventListener('click', () => getCur() && applyItemAngle(getCur(), (getCur().rotationDeg || 0) - 0.5));
+    document.getElementById('sAnglePlus').addEventListener('click', () => getCur() && applyItemAngle(getCur(), (getCur().rotationDeg || 0) + 0.5));
+    document.getElementById('sAngleVal').addEventListener('dblclick', () => getCur() && applyItemAngle(getCur(), 0));
+
+    document.getElementById('sScaleXSlider').addEventListener('input', (e) => getCur() && applyItemScaleX(getCur(), parseFloat(e.target.value)));
+    document.getElementById('sScaleXMinus').addEventListener('click', () => getCur() && applyItemScaleX(getCur(), getCur().scaleX - 0.01));
+    document.getElementById('sScaleXPlus').addEventListener('click', () => getCur() && applyItemScaleX(getCur(), getCur().scaleX + 0.01));
+    document.getElementById('sScaleXVal').addEventListener('dblclick', () => getCur() && applyItemScaleX(getCur(), 1.0));
+
+    document.getElementById('sScaleYSlider').addEventListener('input', (e) => getCur() && applyItemScaleY(getCur(), parseFloat(e.target.value)));
+    document.getElementById('sScaleYMinus').addEventListener('click', () => getCur() && applyItemScaleY(getCur(), getCur().scaleY - 0.01));
+    document.getElementById('sScaleYPlus').addEventListener('click', () => getCur() && applyItemScaleY(getCur(), getCur().scaleY + 0.01));
+    document.getElementById('sScaleYVal').addEventListener('dblclick', () => getCur() && applyItemScaleY(getCur(), 1.0));
+
+    document.getElementById('sBrightSlider').addEventListener('input', (e) => getCur() && applyItemTone(getCur(), 'brightness', parseInt(e.target.value, 10), 60, 150));
+    document.getElementById('sBrightMinus').addEventListener('click', () => getCur() && applyItemTone(getCur(), 'brightness', getCur().brightness - 1, 60, 150));
+    document.getElementById('sBrightPlus').addEventListener('click', () => getCur() && applyItemTone(getCur(), 'brightness', getCur().brightness + 1, 60, 150));
+    document.getElementById('sBrightVal').addEventListener('dblclick', () => getCur() && applyItemTone(getCur(), 'brightness', 100, 60, 150));
+
+    document.getElementById('sContrastSlider').addEventListener('input', (e) => getCur() && applyItemTone(getCur(), 'contrast', parseInt(e.target.value, 10), 70, 150));
+    document.getElementById('sContrastMinus').addEventListener('click', () => getCur() && applyItemTone(getCur(), 'contrast', getCur().contrast - 1, 70, 150));
+    document.getElementById('sContrastPlus').addEventListener('click', () => getCur() && applyItemTone(getCur(), 'contrast', getCur().contrast + 1, 70, 150));
+    document.getElementById('sContrastVal').addEventListener('dblclick', () => getCur() && applyItemTone(getCur(), 'contrast', 100, 70, 150));
+
+    document.getElementById('sSatSlider').addEventListener('input', (e) => getCur() && applyItemTone(getCur(), 'saturate', parseInt(e.target.value, 10), 50, 150));
+    document.getElementById('sSatMinus').addEventListener('click', () => getCur() && applyItemTone(getCur(), 'saturate', getCur().saturate - 1, 50, 150));
+    document.getElementById('sSatPlus').addEventListener('click', () => getCur() && applyItemTone(getCur(), 'saturate', getCur().saturate + 1, 50, 150));
+    document.getElementById('sSatVal').addEventListener('dblclick', () => getCur() && applyItemTone(getCur(), 'saturate', 100, 50, 150));
+
+    document.getElementById('sSharpSlider').addEventListener('input', (e) => getCur() && applyItemTone(getCur(), 'sharpness', parseInt(e.target.value, 10), 0, 100));
+    document.getElementById('sSharpMinus').addEventListener('click', () => getCur() && applyItemTone(getCur(), 'sharpness', (getCur().sharpness || 0) - 5, 0, 100));
+    document.getElementById('sSharpPlus').addEventListener('click', () => getCur() && applyItemTone(getCur(), 'sharpness', (getCur().sharpness || 0) + 5, 0, 100));
+    document.getElementById('sSharpVal').addEventListener('dblclick', () => getCur() && applyItemTone(getCur(), 'sharpness', 0, 0, 100));
+
+    document.getElementById('sToggleBgBtn').addEventListener('click', (e) => getCur() && toggleItemBg(getCur(), e.currentTarget));
+    document.getElementById('sAutoToneBtn').addEventListener('click', () => getCur() && toggleItemAutoTone(getCur()));
+    document.getElementById('sCenterBtn').addEventListener('click', () => {
+      const item = getCur(); if (!item) return;
+      autoFitItem(item, true); renderCard(item);
+      syncCardSliders(document.getElementById(item.id), item); syncSingleControls(item);
+    });
+    document.getElementById('sResetBtn').addEventListener('click', () => {
+      const item = getCur(); if (!item) return;
+      item.autoToneApplied = false; item.brightness = 100; item.contrast = 100; item.saturate = 100; item.sharpness = 0;
+      autoFitItem(item, true); renderCard(item);
+      syncCardSliders(document.getElementById(item.id), item); syncSingleControls(item);
+    });
+    document.getElementById('sDownloadBtn').addEventListener('click', () => getCur() && downloadSingleItem(getCur()));
+    document.getElementById('sDeleteBtn').addEventListener('click', () => getCur() && deleteItem(getCur()));
+
+    function createFilmstripElement(item) {
+      const el = document.createElement('div');
+      el.className = 'filmstrip-item';
+      el.title = item.fileName;
+      el.innerHTML = `
+        <span class="filmstrip-check">✓</span>
+        <div class="filmstrip-thumb"><canvas></canvas></div>
+        <span class="filmstrip-name">${item.fileName}</span>
+      `;
+      item.thumbCanvasEl = el.querySelector('canvas');
+      item.filmstripEl = el;
+      el.addEventListener('click', () => {
+        const idx = photoItems.indexOf(item);
+        if (idx >= 0) window.selectSingleIndex(idx);
+      });
+      filmstripList.appendChild(el);
     }
 
     function createCardElement(item) {
@@ -1383,7 +2086,6 @@
       const card = document.createElement('div');
       card.className = 'preview-card';
       card.id = item.id;
-
       card.innerHTML = `
         <div class="card-top-row">
           <span class="filename" title="${item.fileName}">${item.fileName}</span>
@@ -1397,37 +2099,60 @@
         </div>
         <div class="compact-control-box">
           <div class="control-row">
+            <label style="color:#0369a1;">左右變形</label>
+            <button type="button" class="nudge-btn scale-x-minus-btn" title="左右縮小 1%">−</button>
+            <input type="range" class="scale-x-slider" min="0.7" max="1.3" step="0.01" value="${item.scaleX}">
+            <button type="button" class="nudge-btn scale-x-plus-btn" title="左右放大 1%">+</button>
+            <span class="control-val-tag scale-x-val" title="雙擊歸零為 100%">100%</span>
+          </div>
+          <div class="control-row">
+            <label style="color:#0369a1;">上下變形</label>
+            <button type="button" class="nudge-btn scale-y-minus-btn" title="上下縮小 1%">−</button>
+            <input type="range" class="scale-y-slider" min="0.7" max="1.3" step="0.01" value="${item.scaleY}">
+            <button type="button" class="nudge-btn scale-y-plus-btn" title="上下放大 1%">+</button>
+            <span class="control-val-tag scale-y-val" title="雙擊歸零為 100%">100%</span>
+          </div>
+          <div class="control-row">
             <label>縮放</label>
+            <button type="button" class="nudge-btn scale-minus-btn" title="縮小 2%">−</button>
             <input type="range" class="scale-slider" min="0.4" max="4.0" step="0.02" value="${item.scale}">
+            <button type="button" class="nudge-btn scale-plus-btn" title="放大 2%">+</button>
+            <span class="control-val-tag scale-val" title="雙擊重設為 100%">${Math.round(item.scale * 100)}%</span>
           </div>
           <div class="control-row">
             <label style="color:#4338ca;">角度</label>
-            <button type="button" class="angle-nudge-btn angle-minus-btn" title="逆時針微調 0.5 度">↺</button>
+            <button type="button" class="nudge-btn angle-nudge-btn angle-minus-btn" title="逆時針微調 0.5 度">↺</button>
             <input type="range" class="angle-slider" min="-30" max="30" step="0.5" value="${item.rotationDeg}">
-            <button type="button" class="angle-nudge-btn angle-plus-btn" title="順時針微調 0.5 度">↻</button>
-            <span class="control-val-tag angle-val">0.0°</span>
-          </div>
-          <div class="control-row">
-            <label style="color:#0369a1;">左右</label>
-            <input type="range" class="scale-x-slider" min="0.7" max="1.3" step="0.01" value="${item.scaleX}">
-            <span class="control-val-tag scale-x-val">100%</span>
-          </div>
-          <div class="control-row">
-            <label style="color:#0369a1;">上下</label>
-            <input type="range" class="scale-y-slider" min="0.7" max="1.3" step="0.01" value="${item.scaleY}">
-            <span class="control-val-tag scale-y-val">100%</span>
+            <button type="button" class="nudge-btn angle-nudge-btn angle-plus-btn" title="順時針微調 0.5 度">↻</button>
+            <span class="control-val-tag angle-val" title="雙擊歸零角度">0.0°</span>
           </div>
           <div class="control-row">
             <label>亮度</label>
+            <button type="button" class="nudge-btn bright-minus-btn" title="亮度 -1">−</button>
             <input type="range" class="bright-slider" min="60" max="150" value="${item.brightness}">
+            <button type="button" class="nudge-btn bright-plus-btn" title="亮度 +1">+</button>
+            <span class="control-val-tag bright-val" title="雙擊還原為 100">${item.brightness}</span>
           </div>
           <div class="control-row">
             <label>對比</label>
+            <button type="button" class="nudge-btn contrast-minus-btn" title="對比 -1">−</button>
             <input type="range" class="contrast-slider" min="70" max="150" value="${item.contrast}">
+            <button type="button" class="nudge-btn contrast-plus-btn" title="對比 +1">+</button>
+            <span class="control-val-tag contrast-val" title="雙擊還原為 100">${item.contrast}</span>
           </div>
           <div class="control-row">
             <label>飽和</label>
+            <button type="button" class="nudge-btn sat-minus-btn" title="飽和 -1">−</button>
             <input type="range" class="sat-slider" min="50" max="150" value="${item.saturate}">
+            <button type="button" class="nudge-btn sat-plus-btn" title="飽和 +1">+</button>
+            <span class="control-val-tag sat-val" title="雙擊還原為 100">${item.saturate}</span>
+          </div>
+          <div class="control-row">
+            <label style="color:#0f766e;">清晰</label>
+            <button type="button" class="nudge-btn sharp-minus-btn" title="清晰度 -5">−</button>
+            <input type="range" class="sharp-slider" min="0" max="100" step="1" value="${item.sharpness || 0}">
+            <button type="button" class="nudge-btn sharp-plus-btn" title="清晰度 +5">+</button>
+            <span class="control-val-tag sharp-val" title="雙擊歸零為 0">${item.sharpness || 0}</span>
           </div>
           <div class="card-footer-actions">
             <button type="button" class="mini-chip-btn toggle-bg-btn ${item.bgEnabled ? 'active' : ''}">✂️去背</button>
@@ -1445,209 +2170,76 @@
 
       let isDragging = false, startX = 0, startY = 0;
       wrapper.addEventListener('pointerdown', (e) => {
-        isDragging = true;
-        startX = e.clientX;
-        startY = e.clientY;
-        wrapper.setPointerCapture(e.pointerId);
+        isDragging = true; startX = e.clientX; startY = e.clientY; wrapper.setPointerCapture(e.pointerId);
       });
       wrapper.addEventListener('pointermove', (e) => {
         if (!isDragging) return;
         const rect = wrapper.getBoundingClientRect();
-        const ratioX = canvas.width / rect.width;
-        const ratioY = canvas.height / rect.height;
-        item.offsetX += (e.clientX - startX) * ratioX;
-        item.offsetY += (e.clientY - startY) * ratioY;
-        startX = e.clientX;
-        startY = e.clientY;
+        item.offsetX += (e.clientX - startX) * (canvas.width / rect.width);
+        item.offsetY += (e.clientY - startY) * (canvas.height / rect.height);
+        startX = e.clientX; startY = e.clientY;
         renderCard(item);
       });
       wrapper.addEventListener('pointerup', () => { isDragging = false; });
-
       wrapper.addEventListener('wheel', (e) => {
-        e.preventDefault();
-        const delta = e.deltaY < 0 ? 0.05 : -0.05;
-        item.scale = Math.min(4.0, Math.max(0.4, item.scale + delta));
-        card.querySelector('.scale-slider').value = item.scale;
-        renderCard(item);
+        e.preventDefault(); applyItemScale(item, item.scale + (e.deltaY < 0 ? 0.05 : -0.05));
       }, { passive: false });
 
-      card.querySelector('.scale-slider').addEventListener('input', (e) => {
-        item.scale = parseFloat(e.target.value);
-        renderCard(item);
-      });
+      card.querySelector('.scale-slider').addEventListener('input', (e) => applyItemScale(item, parseFloat(e.target.value)));
+      card.querySelector('.scale-minus-btn').addEventListener('click', () => applyItemScale(item, item.scale - 0.02));
+      card.querySelector('.scale-plus-btn').addEventListener('click', () => applyItemScale(item, item.scale + 0.02));
+      card.querySelector('.scale-val').addEventListener('dblclick', () => applyItemScale(item, 1.0));
 
-      /* 微調角度滑桿與 ±0.5° 按鈕（雙擊角度數字可歸零） */
-      const angleSlider = card.querySelector('.angle-slider');
-      const angleValTag = card.querySelector('.angle-val');
+      card.querySelector('.angle-slider').addEventListener('input', (e) => applyItemAngle(item, parseFloat(e.target.value)));
+      card.querySelector('.angle-minus-btn').addEventListener('click', () => applyItemAngle(item, (item.rotationDeg || 0) - 0.5));
+      card.querySelector('.angle-plus-btn').addEventListener('click', () => applyItemAngle(item, (item.rotationDeg || 0) + 0.5));
+      card.querySelector('.angle-val').addEventListener('dblclick', () => applyItemAngle(item, 0));
 
-      function updateItemAngle(newDeg) {
-        const clamped = Math.min(30, Math.max(-30, Math.round(newDeg * 10) / 10));
-        item.rotationDeg = clamped;
-        angleSlider.value = clamped;
-        angleValTag.textContent = formatAngleText(clamped);
-        renderCard(item);
-      }
+      card.querySelector('.scale-x-slider').addEventListener('input', (e) => applyItemScaleX(item, parseFloat(e.target.value)));
+      card.querySelector('.scale-x-minus-btn').addEventListener('click', () => applyItemScaleX(item, item.scaleX - 0.01));
+      card.querySelector('.scale-x-plus-btn').addEventListener('click', () => applyItemScaleX(item, item.scaleX + 0.01));
+      card.querySelector('.scale-x-val').addEventListener('dblclick', () => applyItemScaleX(item, 1.0));
 
-      angleSlider.addEventListener('input', (e) => {
-        updateItemAngle(parseFloat(e.target.value));
-      });
-      card.querySelector('.angle-minus-btn').addEventListener('click', () => {
-        updateItemAngle((item.rotationDeg || 0) - 0.5);
-      });
-      card.querySelector('.angle-plus-btn').addEventListener('click', () => {
-        updateItemAngle((item.rotationDeg || 0) + 0.5);
-      });
-      angleValTag.title = '雙擊歸零角度';
-      angleValTag.style.cursor = 'pointer';
-      angleValTag.addEventListener('dblclick', () => {
-        updateItemAngle(0);
-      });
+      card.querySelector('.scale-y-slider').addEventListener('input', (e) => applyItemScaleY(item, parseFloat(e.target.value)));
+      card.querySelector('.scale-y-minus-btn').addEventListener('click', () => applyItemScaleY(item, item.scaleY - 0.01));
+      card.querySelector('.scale-y-plus-btn').addEventListener('click', () => applyItemScaleY(item, item.scaleY + 0.01));
+      card.querySelector('.scale-y-val').addEventListener('dblclick', () => applyItemScaleY(item, 1.0));
 
-      card.querySelector('.scale-x-slider').addEventListener('input', (e) => {
-        const newScaleX = parseFloat(e.target.value);
-        const tw = canvas.width;
-        const iw = item.img.naturalWidth;
-        const ih = item.img.naturalHeight;
-        const baseScale = Math.max(tw / iw, canvas.height / ih);
-        const oldW = iw * baseScale * item.scale * item.scaleX;
-        const newW = iw * baseScale * item.scale * newScaleX;
-        item.offsetX -= (newW - oldW) * 0.5;
-        item.scaleX = newScaleX;
-        card.querySelector('.scale-x-val').textContent = Math.round(newScaleX * 100) + '%';
-        renderCard(item);
-      });
+      card.querySelector('.bright-slider').addEventListener('input', (e) => applyItemTone(item, 'brightness', parseInt(e.target.value, 10), 60, 150));
+      card.querySelector('.bright-minus-btn').addEventListener('click', () => applyItemTone(item, 'brightness', item.brightness - 1, 60, 150));
+      card.querySelector('.bright-plus-btn').addEventListener('click', () => applyItemTone(item, 'brightness', item.brightness + 1, 60, 150));
+      card.querySelector('.bright-val').addEventListener('dblclick', () => applyItemTone(item, 'brightness', 100, 60, 150));
 
-      card.querySelector('.scale-y-slider').addEventListener('input', (e) => {
-        const newScaleY = parseFloat(e.target.value);
-        const th = canvas.height;
-        const iw = item.img.naturalWidth;
-        const ih = item.img.naturalHeight;
-        const baseScale = Math.max(canvas.width / iw, th / ih);
-        const oldH = ih * baseScale * item.scale * item.scaleY;
-        const newH = ih * baseScale * item.scale * newScaleY;
-        item.offsetY -= (newH - oldH) * 0.15;
-        item.scaleY = newScaleY;
-        card.querySelector('.scale-y-val').textContent = Math.round(newScaleY * 100) + '%';
-        renderCard(item);
-      });
+      card.querySelector('.contrast-slider').addEventListener('input', (e) => applyItemTone(item, 'contrast', parseInt(e.target.value, 10), 70, 150));
+      card.querySelector('.contrast-minus-btn').addEventListener('click', () => applyItemTone(item, 'contrast', item.contrast - 1, 70, 150));
+      card.querySelector('.contrast-plus-btn').addEventListener('click', () => applyItemTone(item, 'contrast', item.contrast + 1, 70, 150));
+      card.querySelector('.contrast-val').addEventListener('dblclick', () => applyItemTone(item, 'contrast', 100, 70, 150));
 
-      card.querySelector('.bright-slider').addEventListener('input', (e) => {
-        item.brightness = parseInt(e.target.value, 10);
-        item.autoToneApplied = false;
-        card.querySelector('.auto-tone-btn').classList.remove('auto-tone-active');
-        renderCard(item);
-      });
-      card.querySelector('.contrast-slider').addEventListener('input', (e) => {
-        item.contrast = parseInt(e.target.value, 10);
-        item.autoToneApplied = false;
-        card.querySelector('.auto-tone-btn').classList.remove('auto-tone-active');
-        renderCard(item);
-      });
-      card.querySelector('.sat-slider').addEventListener('input', (e) => {
-        item.saturate = parseInt(e.target.value, 10);
-        item.autoToneApplied = false;
-        card.querySelector('.auto-tone-btn').classList.remove('auto-tone-active');
-        renderCard(item);
-      });
+      card.querySelector('.sat-slider').addEventListener('input', (e) => applyItemTone(item, 'saturate', parseInt(e.target.value, 10), 50, 150));
+      card.querySelector('.sat-minus-btn').addEventListener('click', () => applyItemTone(item, 'saturate', item.saturate - 1, 50, 150));
+      card.querySelector('.sat-plus-btn').addEventListener('click', () => applyItemTone(item, 'saturate', item.saturate + 1, 50, 150));
+      card.querySelector('.sat-val').addEventListener('dblclick', () => applyItemTone(item, 'saturate', 100, 50, 150));
 
-      const bgBtn = card.querySelector('.toggle-bg-btn');
-      bgBtn.addEventListener('click', async () => {
-        item.bgEnabled = !item.bgEnabled;
-        if (item.bgEnabled && !item.cutoutCanvas && imageSegmenter) {
-          bgBtn.textContent = '⏳';
-          await generateCutout(item);
-        }
-        bgBtn.textContent = '✂️去背';
-        bgBtn.classList.toggle('active', item.bgEnabled);
-        renderCard(item);
-      });
+      card.querySelector('.sharp-slider').addEventListener('input', (e) => applyItemTone(item, 'sharpness', parseInt(e.target.value, 10), 0, 100));
+      card.querySelector('.sharp-minus-btn').addEventListener('click', () => applyItemTone(item, 'sharpness', (item.sharpness || 0) - 5, 0, 100));
+      card.querySelector('.sharp-plus-btn').addEventListener('click', () => applyItemTone(item, 'sharpness', (item.sharpness || 0) + 5, 0, 100));
+      card.querySelector('.sharp-val').addEventListener('dblclick', () => applyItemTone(item, 'sharpness', 0, 0, 100));
 
-      card.querySelector('.auto-tone-btn').addEventListener('click', () => {
-        item.autoToneApplied = !item.autoToneApplied;
-        if (item.autoToneApplied) {
-          item.brightness = item.autoTonePreset.brightness;
-          item.contrast = item.autoTonePreset.contrast;
-          item.saturate = item.autoTonePreset.saturate;
-        } else {
-          item.brightness = 100;
-          item.contrast = 100;
-          item.saturate = 100;
-        }
-        syncCardSliders(card, item);
-        renderCard(item);
-      });
-
+      card.querySelector('.toggle-bg-btn').addEventListener('click', (e) => toggleItemBg(item, e.currentTarget));
+      card.querySelector('.auto-tone-btn').addEventListener('click', () => toggleItemAutoTone(item));
       card.querySelector('.center-btn').addEventListener('click', () => {
-        autoFitItem(item, true);
-        syncCardSliders(card, item);
-        renderCard(item);
+        autoFitItem(item, true); renderCard(item); syncCardSliders(card, item);
+        if (photoItems[currentSingleIndex] === item) syncSingleControls(item);
       });
       card.querySelector('.reset-btn').addEventListener('click', () => {
-        item.autoToneApplied = false;
-        item.brightness = 100;
-        item.contrast = 100;
-        item.saturate = 100;
-        autoFitItem(item, true);
-        syncCardSliders(card, item);
-        renderCard(item);
+        item.autoToneApplied = false; item.brightness = 100; item.contrast = 100; item.saturate = 100; item.sharpness = 0;
+        autoFitItem(item, true); renderCard(item); syncCardSliders(card, item);
+        if (photoItems[currentSingleIndex] === item) syncSingleControls(item);
       });
-      card.querySelector('.delete-btn').addEventListener('click', () => {
-        const idx = photoItems.findIndex(p => p.id === item.id);
-        if (idx > -1) photoItems.splice(idx, 1);
-        if (item.img?.src?.startsWith('blob:')) URL.revokeObjectURL(item.img.src);
-        card.remove();
-        updateHeaderVisibility();
-      });
-      card.querySelector('.single-download-btn').addEventListener('click', () => {
-        downloadSingleItem(item);
-      });
+      card.querySelector('.delete-btn').addEventListener('click', () => deleteItem(item));
+      card.querySelector('.single-download-btn').addEventListener('click', () => downloadSingleItem(item));
 
       previewGrid.appendChild(card);
-    }
-
-    function renderCard(item) {
-      const tw = parseInt(document.getElementById('targetWidth').value, 10) || 750;
-      const th = parseInt(document.getElementById('targetHeight').value, 10) || 960;
-      const canvas = item.canvasEl;
-      if (!canvas) return;
-
-      if (canvas.width !== tw || canvas.height !== th) {
-        canvas.width = tw;
-        canvas.height = th;
-        if (item.wrapperEl) item.wrapperEl.style.aspectRatio = `${tw} / ${th}`;
-      }
-
-      const ctx = canvas.getContext('2d');
-      ctx.clearRect(0, 0, tw, th);
-
-      if (item.bgEnabled && item.bgMode === 'color') {
-        ctx.fillStyle = item.bgColor || window.savedCustomerColor;
-        ctx.fillRect(0, 0, tw, th);
-      } else if (!item.bgEnabled) {
-        ctx.fillStyle = '#FFFFFF';
-        ctx.fillRect(0, 0, tw, th);
-      }
-
-      const source = (item.bgEnabled && item.cutoutCanvas) ? item.cutoutCanvas : item.img;
-      const iw = item.img.naturalWidth;
-      const ih = item.img.naturalHeight;
-      const baseScale = Math.max(tw / iw, th / ih);
-      const drawW = iw * baseScale * item.scale * (item.scaleX || 1.0);
-      const drawH = ih * baseScale * item.scale * (item.scaleY || 1.0);
-      const rad = ((item.rotationDeg || 0) * Math.PI) / 180;
-
-      ctx.save();
-      ctx.filter = `brightness(${item.brightness}%) contrast(${item.contrast}%) saturate(${item.saturate}%)`;
-      if (Math.abs(rad) > 0.0001) {
-        const cx = item.offsetX + drawW * 0.5;
-        const cy = item.offsetY + drawH * 0.5;
-        ctx.translate(cx, cy);
-        ctx.rotate(rad);
-        ctx.drawImage(source, -drawW * 0.5, -drawH * 0.5, drawW, drawH);
-      } else {
-        ctx.drawImage(source, item.offsetX, item.offsetY, drawW, drawH);
-      }
-      ctx.restore();
     }
 
     function updateHeaderVisibility() {
@@ -1656,21 +2248,21 @@
       convertBtn.style.display = hasPhotos ? 'flex' : 'none';
       if (clearAllDockBtn) clearAllDockBtn.style.display = hasPhotos ? 'flex' : 'none';
       previewCount.textContent = `共 ${photoItems.length} 張照片`;
+      singleViewContainer.classList.toggle('active', hasPhotos && currentViewMode === 'single');
+      previewGrid.classList.toggle('active', hasPhotos && currentViewMode === 'grid');
+      updateReviewedCount();
     }
 
-    /* 一鍵全部清除功能 */
     window.clearAllPhotos = function(askConfirm = true) {
       if (photoItems.length === 0) return;
-      if (askConfirm && !confirm(`確定要清除目前全部 ${photoItems.length} 張照片嗎？`)) {
-        return;
-      }
+      if (askConfirm && !confirm(`確定要清除目前全部 ${photoItems.length} 張照片嗎？`)) return;
       while (photoItems.length > 0) {
         const item = photoItems.pop();
-        if (item.img?.src?.startsWith('blob:')) {
-          URL.revokeObjectURL(item.img.src);
-        }
+        if (item.img?.src?.startsWith('blob:')) URL.revokeObjectURL(item.img.src);
       }
       previewGrid.innerHTML = '';
+      filmstripList.innerHTML = '';
+      currentSingleIndex = -1;
       updateHeaderVisibility();
       statusEl.textContent = '🧹 已清除全部照片，可直接拖曳上傳新批次';
     };
@@ -1681,8 +2273,7 @@
       if (mode === 'custom') {
         const prefix = document.getElementById('filePrefixInput').value.trim() || 'photo_';
         const useNum = document.getElementById('enableAutoNumber').checked;
-        const numStr = useNum ? String(index + 1).padStart(3, '0') : '';
-        return `${prefix}${numStr}.${ext}`;
+        return `${prefix}${useNum ? String(index + 1).padStart(3, '0') : ''}.${ext}`;
       }
       return `${item.baseName}.${ext}`;
     }
@@ -1696,27 +2287,27 @@
       const filename = getExportFilename(item, idx >= 0 ? idx : 0);
       const isPng = filename.endsWith('.png');
       const quality = parseFloat(document.getElementById('quality').value) || 0.95;
-      const dataUrl = item.canvasEl.toDataURL(isPng ? 'image/png' : 'image/jpeg', quality);
       const a = document.createElement('a');
-      a.href = dataUrl;
+      a.href = item.canvasEl.toDataURL(isPng ? 'image/png' : 'image/jpeg', quality);
       a.download = filename;
       a.click();
     }
 
-    window.renderAllCards = function() {
+    window.renderAllCards = () => {
       photoItems.forEach(item => renderCard(item));
+      if (photoItems[currentSingleIndex]) syncSingleControls(photoItems[currentSingleIndex]);
     };
 
-    window.centerAllFaces = function() {
+    window.centerAllFaces = () => {
       photoItems.forEach(item => {
         autoFitItem(item, true);
-        const card = document.getElementById(item.id);
-        syncCardSliders(card, item);
         renderCard(item);
+        syncCardSliders(document.getElementById(item.id), item);
       });
+      if (photoItems[currentSingleIndex]) syncSingleControls(photoItems[currentSingleIndex]);
     };
 
-    window.applyBatchAutoColor = function(enable) {
+    window.applyBatchAutoColor = (enable) => {
       photoItems.forEach(item => {
         item.autoToneApplied = enable;
         if (enable) {
@@ -1724,36 +2315,31 @@
           item.contrast = item.autoTonePreset.contrast;
           item.saturate = item.autoTonePreset.saturate;
         } else {
-          item.brightness = 100;
-          item.contrast = 100;
-          item.saturate = 100;
+          item.brightness = 100; item.contrast = 100; item.saturate = 100;
         }
-        const card = document.getElementById(item.id);
-        syncCardSliders(card, item);
         renderCard(item);
+        syncCardSliders(document.getElementById(item.id), item);
       });
+      if (photoItems[currentSingleIndex]) syncSingleControls(photoItems[currentSingleIndex]);
       statusEl.textContent = enable ? `✨ 已對 ${photoItems.length} 張照片套用 AI 智慧自動校色` : `↺ 已還原 ${photoItems.length} 張照片原始色彩`;
     };
 
-    window.applyBatchRemoveBg = async function(enable, color = '#FFFFFF', mode = 'color') {
+    window.applyBatchRemoveBg = async (enable, color = '#FFFFFF', mode = 'color') => {
       statusEl.textContent = enable ? '⏳ 正在批次套用 AI 去背與底色...' : '已取消全部去背';
       for (const item of photoItems) {
-        item.bgEnabled = enable;
-        item.bgColor = color;
-        item.bgMode = mode;
+        item.bgEnabled = enable; item.bgColor = color; item.bgMode = mode;
         if (enable && !item.cutoutCanvas && imageSegmenter) {
           await generateCutout(item);
           autoFitItem(item, true);
-          syncCardSliders(document.getElementById(item.id), item);
         }
-        const card = document.getElementById(item.id);
-        if (card) card.querySelector('.toggle-bg-btn').classList.toggle('active', enable);
         renderCard(item);
+        syncCardSliders(document.getElementById(item.id), item);
       }
+      if (photoItems[currentSingleIndex]) syncSingleControls(photoItems[currentSingleIndex]);
       statusEl.textContent = `✅ 已更新 ${photoItems.length} 張照片設定`;
     };
 
-    window.packageAndDownload = async function() {
+    window.packageAndDownload = async () => {
       if (photoItems.length === 0) return;
       convertBtn.disabled = true;
 
@@ -1783,15 +2369,13 @@
       const content = await zip.generateAsync({ type: 'blob' });
       const a = document.createElement('a');
       a.href = URL.createObjectURL(content);
-      a.download = `智剪AI_批次裁切_${new Date().toISOString().slice(0, 10)}.zip`;
+      a.download = `智剪AI_批次裁切_${window.APP_VERSION}_${new Date().toISOString().slice(0, 10)}.zip`;
       a.click();
       convertBtn.disabled = false;
       statusEl.textContent = `✅ 已完成打包下載 (${totalCount} 張)`;
 
       setTimeout(() => {
-        if (confirm(`✅ 已打包下載 ${totalCount} 張照片！
-
-是否立即清除目前工作台的照片，準備下一批作業？`)) {
+        if (confirm(`✅ 已打包下載 ${totalCount} 張照片！\n\n是否立即清除目前工作台的照片，準備下一批作業？`)) {
           window.clearAllPhotos(false);
         }
       }, 600);
@@ -1911,11 +2495,7 @@
       }
 
       if (!data.success) {
-        alert(`⚠️ 無法匯出照片
-
-${data.message}
-
-服務專線：0929-361-899（奇奧戰略科技有限公司）`);
+        alert(`⚠️ 無法匯出照片\n\n${data.message}\n\n服務專線：0929-361-899（奇奧戰略科技有限公司）`);
         return false;
       }
 
