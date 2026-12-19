@@ -667,6 +667,11 @@
           📌 <b>重要聲明：</b>此次線上估價僅為<b>初估報價（非正式報價）</b>；標準工作天：<b>定稿後 3～7 個工作天（實際交期依當下產線排程調整，急單請先洽詢）</b>；確認下單並傳送檔案後，我司將依實際檔案複雜度進行報價增減。
         </div>
 
+        <label style="display:flex; align-items:flex-start; gap:8px; background:#f8fafc; border:1px solid #cbd5e1; border-radius:7px; padding:8px 10px; margin-bottom:10px; font-size:0.82rem; color:#334155; cursor:pointer; line-height:1.45;">
+          <input type="checkbox" id="chk-agree-privacy" style="margin-top:3px;" checked>
+          <span>送出即表示已閱讀並同意本公司之 <a href="javascript:void(0)" onclick="event.preventDefault(); openPrivacyModal();" style="color:#1e3a8a; font-weight:800; text-decoration:underline;">《個資法與隱私權聲明》</a></span>
+        </label>
+
         <button type="button" class="btn-submit" id="btn-send-quote" disabled onclick="submitQuoteToChiao()">🔒 請先完成所有紅色框線必選項目</button>
         <button type="button" class="btn-copy" id="btn-copy-quote" disabled onclick="copyLineQuote()">🔒 請先完成所有紅色框線必選項目</button>
         <button type="button" class="btn-reset" onclick="resetForNewQuote()">🔄 再估一筆（保留聯絡資料・重設規格）</button>
@@ -684,7 +689,7 @@
       <span class="footer-sep">|</span>
       <span id="footer-version-text" style="color: #60a5fa; font-weight: 700;">版本：v1.2 (2026-12-19)</span>
       <span class="footer-sep">|</span>
-      <span style="color: #fbbf24; font-weight: 700;">🔒 個資法與隱私權聲明</span>
+      <a href="javascript:void(0)" onclick="openPrivacyModal()" style="color: #fbbf24; font-weight: 700; text-decoration: none; cursor: pointer;">🔒 個資法與隱私權聲明</a>
     </div>
     <div>
       地址：830高雄市鳳山區文清街119巷6號1F
@@ -696,6 +701,27 @@
   </footer>
 </div>
 
+<!-- 個資法與隱私權聲明 彈跳視窗 -->
+<div id="privacy-modal" onclick="if(event.target===this) closePrivacyModal()" style="display:none; position:fixed; inset:0; background:rgba(15,23,42,0.72); z-index:10000; align-items:center; justify-content:center; padding:16px;">
+  <div style="background:#fff; color:#1e293b; width:100%; max-width:560px; border-radius:12px; padding:22px 24px; box-shadow:0 20px 50px rgba(0,0,0,0.4); max-height:85vh; overflow-y:auto; text-align:left; line-height:1.65;">
+    <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1.5px solid #e2e8f0; padding-bottom:10px; margin-bottom:14px;">
+      <h3 style="font-size:1.1rem; font-weight:900; color:#0f172a; margin:0;">🔒 個資法與隱私權聲明</h3>
+      <button type="button" onclick="closePrivacyModal()" style="background:#e2e8f0; color:#334155; border:none; border-radius:6px; padding:4px 10px; font-weight:800; cursor:pointer;">✕ 關閉</button>
+    </div>
+    <p style="font-size:0.88rem; margin-bottom:10px;">
+      <b>奇奧戰略科技有限公司</b>（統一編號：53890994，以下簡稱本公司）依中華民國《個人資料保護法》之規定，向您告知以下蒐集、處理及利用個人資料之相關事項：
+    </p>
+    <ul style="font-size:0.86rem; color:#334155; padding-left:18px; margin-bottom:14px;">
+      <li><b>蒐集目的：</b>僅供本系統之同業身分驗證、線上初估報價、詢價聯繫、後續訂單製作與寄送服務之用。</li>
+      <li><b>資料類別：</b>公司統一編號、公司名稱、聯絡人姓名、電話／LINE、電子郵件及案件規格備註。</li>
+      <li><b>利用範圍與保護：</b>所有資料均以非公開權限保存，不會出售、出租或任意提供予無關第三方，除非經您同意或依法律規定配合主管機關調查。</li>
+      <li><b>當事人權利：</b>您可隨時聯繫本公司（專線：0929-361-899 ／ 信箱：tw.myid@gmail.com）請求查詢、閱覽、補充、更正或刪除您的聯絡資料。</li>
+    </ul>
+    <div style="text-align:right;">
+      <button type="button" onclick="closePrivacyModal()" style="background:#1e3a8a; color:#fff; border:none; border-radius:7px; padding:8px 18px; font-size:0.9rem; font-weight:800; cursor:pointer;">我已了解</button>
+    </div>
+  </div>
+</div>
 <script>
   const APP_VERSION = "v1.2";
   const GAS_API_URL = "https://script.google.com/macros/s/AKfycbzh3EjwKPqPavG1ABPyEnALHUbY_J2_goY-DUoBo63w2rG0xKI848Bs_d_vln3q9D6Irw/exec";
@@ -729,6 +755,13 @@
     const footerVer = document.getElementById("footer-version-text");
     if (footerVer) footerVer.innerText = `版本：${APP_VERSION} (2026-12-19)`;
   })();
+
+  function openPrivacyModal() {
+    document.getElementById("privacy-modal").style.display = "flex";
+  }
+  function closePrivacyModal() {
+    document.getElementById("privacy-modal").style.display = "none";
+  }
 
   function checkIsFreeEmail(emailStr) {
     const clean = String(emailStr || "").trim().toLowerCase();
@@ -1836,6 +1869,10 @@
   async function submitQuoteToChiao() {
     recalcAll();
     if (!validateCaveatIfNeeded()) return;
+    if (!document.getElementById("chk-agree-privacy")?.checked) {
+      alert("🔒 請先勾選同意《個資法與隱私權聲明》後再送出估價明細！");
+      return;
+    }
     const q = lastQuoteResult, statusBox = document.getElementById("submit-status-box"), btn = document.getElementById("btn-send-quote");
     btn.disabled = true; btn.innerText = "⏳ 正在傳送初估紀錄並進行安全分流..."; statusBox.innerText = "";
     try {
