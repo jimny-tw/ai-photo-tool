@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>奇奧戰略科技 · 大卡與手環線上自助估價系統 v1.2</title>
+  <title>奇奧戰略科技 · 大卡與手環線上自助估價系統 v1.2 (預覽版)</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; }
     body { background: #f1f5f9; color: #0f172a; line-height: 1.55; }
@@ -190,7 +190,7 @@
       <span class="version-tag" id="topbar-version-tag">v1.2</span>
     </div>
     <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
-      <span class="public-pill">✨ 免登入・即時預估預算區間</span>
+      <span class="public-pill">🧪 預覽模式・模擬價目表</span>
     </div>
   </div>
 
@@ -207,7 +207,7 @@
 
   <div class="global-notice-bar">
     <span style="font-size:1.3rem;">📢</span>
-    <span>【估價性質提醒】本系統提供「預估未稅區間」供預算參考，非正式報價單；紅色框線項目均須點選確認後才會顯示預估金額。</span>
+    <span>【估價性質提醒】本系統目前為<b>前端預覽模式</b>（尚未連線 GAS，金額為模擬試算區間）；紅色框線項目均須點選確認後才會顯示預估金額。</span>
   </div>
 
   <div class="grid-main">
@@ -659,8 +659,9 @@
 </div>
 
 <script>
-  const APP_VERSION = "v1.2-public";
-  // ★ 請替換成你新部署的「直客版 GAS 網頁應用程式網址」
+  const APP_VERSION = "v1.2-public-preview";
+  // ★ 等直客版 GAS 部署好後，將這裡換成正式的 /exec 網址並把 USE_MOCK_DATA 改為 false
+  const USE_MOCK_DATA = true;
   const GAS_API_URL = "https://script.google.com/macros/s/請替換為直客版GAS網址/exec";
 
   let EST_MIN_RATE = 1.00;
@@ -679,6 +680,48 @@
   let lastQuoteResult = {}, sharedShipPoints = 1;
 
   window.addEventListener("DOMContentLoaded", async () => {
+    if (USE_MOCK_DATA) {
+      ALL_PRICE_MATRIX = [
+        {
+          material: "PVC 亮面/霧面白卡 (0.76mm)",
+          size: "86 × 54 mm (標準信用卡)",
+          tiers: [{ minQty: 1, price: 12 }, { minQty: 100, price: 8 }, { minQty: 300, price: 6 }, { minQty: 500, price: 4.5 }],
+          baseFees: [{ minQty: 1, fee: 1600 }, { minQty: 500, fee: 1200 }]
+        },
+        {
+          material: "PVC 亮面/霧面白卡 (0.76mm)",
+          size: "100 × 70 mm (大卡)",
+          tiers: [{ minQty: 1, price: 18 }, { minQty: 100, price: 12 }, { minQty: 300, price: 9 }, { minQty: 500, price: 7 }],
+          baseFees: [{ minQty: 1, fee: 1600 }]
+        },
+        {
+          material: "銅西卡 (0.3mm)",
+          size: "100 × 70 mm (大卡)",
+          tiers: [{ minQty: 1, price: 6 }, { minQty: 300, price: 4 }, { minQty: 500, price: 3 }],
+          baseFees: [{ minQty: 1, fee: 1200 }]
+        },
+        {
+          material: "UV直噴卡 (0.76mm)",
+          size: "100 × 70 mm (大卡)",
+          tiers: [{ minQty: 1, price: 22 }, { minQty: 100, price: 16 }, { minQty: 300, price: 13 }],
+          baseFees: [{ minQty: 1, fee: 1600 }]
+        },
+        {
+          material: "無紡布手環（不織布）",
+          size: "19 × 250 mm (標準)",
+          tiers: [{ minQty: 1, price: 15 }, { minQty: 100, price: 10 }, { minQty: 300, price: 7 }, { minQty: 500, price: 5.5 }],
+          baseFees: [{ minQty: 1, fee: 800 }]
+        }
+      ];
+
+      document.getElementById("loading-overlay").style.display = "none";
+      document.getElementById("app-main").style.display = "block";
+      const urlParams = new URLSearchParams(window.location.search);
+      const initTab = urlParams.get("tab") === "wristband" ? "wristband" : "card";
+      switchProductCategory(initTab);
+      return;
+    }
+
     try {
       const res = await fetch(`${GAS_API_URL}?action=getConfig`);
       const data = await res.json();
@@ -691,7 +734,6 @@
         document.getElementById("loading-overlay").style.display = "none";
         document.getElementById("app-main").style.display = "block";
 
-        // 支援網址參數 ?tab=wristband 或 ?tab=card 自動切換
         const urlParams = new URLSearchParams(window.location.search);
         const initTab = urlParams.get("tab") === "wristband" ? "wristband" : "card";
         switchProductCategory(initTab);
@@ -1478,7 +1520,7 @@
       document.getElementById("lbl-grand-title").innerText = "預估未稅金額區間（僅供預算參考）";
       document.getElementById("val-grand").innerText = `NT$ ${estMin.toLocaleString()} ~ ${estMax.toLocaleString()}`;
       document.getElementById("val-avg-unit").innerText = "確認檔案與細節後，將另行寄發正式報價單";
-      btnSend.disabled = false; btnSend.innerText = "📩 送出估價單（專人確認後正式報價）";
+      btnSend.disabled = false; btnSend.innerText = "📩 送出估價單（預覽模式模擬送出）";
       btnCopy.disabled = false; btnCopy.innerText = "📋 複製估價明細貼至 LINE";
     }
 
@@ -1567,6 +1609,13 @@
       return;
     }
     const q = lastQuoteResult, statusBox = document.getElementById("submit-status-box"), btn = document.getElementById("btn-send-quote");
+
+    if (USE_MOCK_DATA) {
+      statusBox.style.color = "#0f766e";
+      statusBox.innerText = `🧪【預覽模式】模擬送出成功！（未實際寫入試算表或寄信）預估未稅區間：NT$ ${q.estMin.toLocaleString()} ~ ${q.estMax.toLocaleString()}`;
+      return;
+    }
+
     btn.disabled = true; btn.innerText = "⏳ 正在送出估價明細..."; statusBox.innerText = "";
     try {
       const res = await fetch(GAS_API_URL, { method: "POST", body: JSON.stringify({ action: "submitPublicQuote", quote: q }) });
