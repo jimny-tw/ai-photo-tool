@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>奇奧戰略科技 · 大卡與手環線上自助估價系統 v1.2 (預覽版)</title>
+  <title>奇奧戰略科技 · 大卡與手環線上自助估價系統 v1.2</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; }
     body { background: #f1f5f9; color: #0f172a; line-height: 1.55; }
@@ -166,6 +166,7 @@
     .caveat-agree-label input { margin-top: 3px; }
     .caveat-agree-label.amber-agree { border-color: #d97706; color: #92400e; }
 
+    /* 統一頁尾樣式 */
     .site-footer {
       background-color: #0f172a; color: #94a3b8; font-size: 13px; text-align: center;
       padding: 18px 14px; line-height: 1.9; border-top: 1px solid #1e293b;
@@ -190,7 +191,7 @@
       <span class="version-tag" id="topbar-version-tag">v1.2</span>
     </div>
     <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
-      <span class="public-pill">🧪 預覽模式・模擬價目表</span>
+      <span class="public-pill" id="mode-status-pill">🧪 預覽模式・模擬價目表</span>
     </div>
   </div>
 
@@ -207,7 +208,7 @@
 
   <div class="global-notice-bar">
     <span style="font-size:1.3rem;">📢</span>
-    <span>【估價性質提醒】本系統目前為<b>前端預覽模式</b>（尚未連線 GAS，金額為模擬試算區間）；紅色框線項目均須點選確認後才會顯示預估金額。</span>
+    <span id="global-notice-text">【估價性質提醒】此次線上估價僅為「預估未稅區間」（非正式報價單）；紅色框線項目均須親手點選確認後才會顯示預估金額。</span>
   </div>
 
   <div class="grid-main">
@@ -255,7 +256,7 @@
         <div class="field-group" style="margin-bottom:0;">
           <label class="field-label" id="lbl-qty-title">3. 總製作數量 (張)：</label>
           <input type="number" id="inp-qty" min="1" value="300" oninput="recalcAll()" style="font-weight:900; font-size:1.12rem; color:#0f766e;">
-          <div class="tier-hint-bar unselected-hint" id="tier-display-bar">⚠️ 請先選擇「1. 材質」與「2. 尺寸」以開始估價</div>
+          <div class="tier-hint-bar unselected-hint" id="tier-display-bar">⚠️ 請先選擇「1. 材質」與「2. 尺寸」以顯示預估金額區間</div>
         </div>
       </div>
 
@@ -432,7 +433,7 @@
             <div class="caveat-box amber-box">
               <ul class="caveat-list">
                 <li><b>為何須另外報價：</b>大頭照或個人獨立圖檔變數涉及照片裁切比例、人像置中對位、解析度檢核及 Excel 檔名關聯設定，工時與純文字／序號／QR Code 不同，<b>右側預估區間尚未包含大頭照套印處理費</b>。</li>
-                <li><b>專案核價方式：</b>請完成下方規格並送出或複製明細連同「底圖樣張」與「照片數量」傳送給奇奧客服，將由專人為您專案報價。</li>
+                <li><b>專案核價方式：</b>請完成下方規格並複製明細連同「底圖樣張」與「照片數量」傳送給奇奧客服，將由專人為您專案報價。</li>
               </ul>
               <label class="caveat-agree-label amber-agree">
                 <input type="checkbox" id="chk-agree-photo-caveat" onchange="recalcAll()">
@@ -601,7 +602,7 @@
         </div>
 
         <div class="preliminary-quote-box">
-          📌 <b>重要說明：</b>以上金額為系統依基本規格試算之<b>「預估未稅區間」</b>（非正式報價）。確認下單並傳送檔案後，專人將依您的實際稿件與細節另行寄發正式報價單。
+          📌 <b>重要聲明：</b>以上金額為系統依基本規格試算之<b>「預估未稅區間」</b>（非正式報價）；標準工作天：<b>定稿後 3～7 個工作天（實際交期依當下產線排程調整，急單請先洽詢）</b>；確認下單並傳送檔案後，專人將依您的實際稿件與細節另行寄發正式報價單。
         </div>
 
         <label style="display:flex; align-items:flex-start; gap:8px; background:#f8fafc; border:1px solid #cbd5e1; border-radius:7px; padding:8px 10px; margin-bottom:10px; font-size:0.82rem; color:#334155; cursor:pointer; line-height:1.45;">
@@ -617,6 +618,7 @@
     </div>
   </div>
 
+  <!-- 統一頁尾 Footer -->
   <footer class="site-footer">
     <div>
       版權所有 © 奇奧戰略科技有限公司 All Rights Reserved.
@@ -637,6 +639,7 @@
   </footer>
 </div>
 
+<!-- 個資法與隱私權聲明 彈跳視窗 -->
 <div id="privacy-modal" onclick="if(event.target===this) closePrivacyModal()" style="display:none; position:fixed; inset:0; background:rgba(15,23,42,0.72); z-index:10000; align-items:center; justify-content:center; padding:16px;">
   <div style="background:#fff; color:#1e293b; width:100%; max-width:560px; border-radius:12px; padding:22px 24px; box-shadow:0 20px 50px rgba(0,0,0,0.4); max-height:85vh; overflow-y:auto; text-align:left; line-height:1.65;">
     <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1.5px solid #e2e8f0; padding-bottom:10px; margin-bottom:14px;">
@@ -659,8 +662,8 @@
 </div>
 
 <script>
-  const APP_VERSION = "v1.2-public-preview";
-  // ★ 等直客版 GAS 部署好後，將這裡換成正式的 /exec 網址並把 USE_MOCK_DATA 改為 false
+  const APP_VERSION = "v1.2";
+  // ★ 目前為預覽模式（true）。等直客版 GAS 部署好後，將此處改為 false，並把 GAS_API_URL 換成正式 /exec 網址
   const USE_MOCK_DATA = true;
   const GAS_API_URL = "https://script.google.com/macros/s/請替換為直客版GAS網址/exec";
 
@@ -678,6 +681,13 @@
   let productCategory = "card";
   let visualMode = "", varOwnerMode = "", varPosMode = "", deliveryMode = "";
   let lastQuoteResult = {}, sharedShipPoints = 1;
+
+  (function initVersionDisplay() {
+    const topTag = document.getElementById("topbar-version-tag");
+    if (topTag) topTag.innerText = APP_VERSION;
+    const footerVer = document.getElementById("footer-version-text");
+    if (footerVer) footerVer.innerText = `版本：${APP_VERSION} (2026-12-20)`;
+  })();
 
   window.addEventListener("DOMContentLoaded", async () => {
     if (USE_MOCK_DATA) {
@@ -728,6 +738,7 @@
       return;
     }
 
+    document.getElementById("mode-status-pill").innerText = "✨ 公開直客估價版";
     try {
       const res = await fetch(`${GAS_API_URL}?action=getConfig`);
       const data = await res.json();
@@ -864,11 +875,13 @@
           <text x="43" y="25" font-size="8.5" font-weight="bold" fill="#64748b" text-anchor="middle">破壞刀留白</text>
           <rect x="76" y="8" width="427" height="28" fill="#38bdf8"/>
           <text x="288" y="26.5" font-size="12.5" font-weight="bold" fill="#ffffff" text-anchor="middle">款 A：休閒組（水藍底）× N 條（每款基本 10 條）</text>
+
           <rect x="10" y="43" width="500" height="28" rx="3" fill="#ffffff" stroke="#ea580c" stroke-width="1.5"/>
           ${tamperKnifeSvg(10, 43, 66, 28)}
           <text x="43" y="60" font-size="8.5" font-weight="bold" fill="#64748b" text-anchor="middle">破壞刀留白</text>
           <rect x="76" y="43" width="427" height="28" fill="#fb923c"/>
           <text x="288" y="61.5" font-size="12.5" font-weight="bold" fill="#ffffff" text-anchor="middle">款 B：挑戰組（活力橘）× N 條（每款基本 10 條）</text>
+
           <rect x="10" y="78" width="500" height="28" rx="3" fill="#ffffff" stroke="#16a34a" stroke-width="1.5"/>
           ${tamperKnifeSvg(10, 78, 66, 28)}
           <text x="43" y="95" font-size="8.5" font-weight="bold" fill="#64748b" text-anchor="middle">破壞刀留白</text>
@@ -900,6 +913,7 @@
           <rect x="188" y="15" width="68" height="22" rx="2" fill="#ffffff" stroke="#dc2626" stroke-width="1.4" stroke-dasharray="3 2"/>
           <text x="222" y="30.5" font-size="12" font-weight="bold" fill="#0284c7" text-anchor="middle">001~500</text>
           <text x="415" y="30.5" font-size="12" font-weight="bold" fill="#ffffff" text-anchor="middle">水藍款 × N 條</text>
+
           <rect x="10" y="51" width="500" height="36" rx="3" fill="#ffffff" stroke="#ea580c" stroke-width="1.6"/>
           ${tamperKnifeSvg(10, 51, 66, 36)}
           <text x="43" y="72" font-size="8.5" font-weight="bold" fill="#64748b" text-anchor="middle">破壞刀留白</text>
@@ -908,6 +922,7 @@
           <rect x="188" y="58" width="68" height="22" rx="2" fill="#ffffff" stroke="#dc2626" stroke-width="1.4" stroke-dasharray="3 2"/>
           <text x="222" y="73.5" font-size="12" font-weight="bold" fill="#ea580c" text-anchor="middle">001~800</text>
           <text x="415" y="73.5" font-size="12" font-weight="bold" fill="#ffffff" text-anchor="middle">橘色款 × N 條</text>
+
           <text x="260" y="105" font-size="10.8" font-weight="bold" fill="#b45309" text-anchor="middle">多款底色分組混搭＋各款獨立流水號／QR（每款基本起印 10 條・Excel 依款式分工作表）</text>
         </svg>`;
     } else {
@@ -938,11 +953,13 @@
           <text x="45" y="29" font-size="9.2" font-weight="bold" fill="#fff" text-anchor="middle">款A 貴賓證</text>
           <text x="45" y="56" font-size="9" fill="#065f46" text-anchor="middle">固定圖面</text>
           <text x="45" y="79" font-size="8.8" font-weight="bold" fill="#059669" text-anchor="middle">× N張</text>
+
           <rect x="89" y="8" width="62" height="84" rx="5" fill="#eff6ff" stroke="#2563eb" stroke-width="1.8"/>
           <rect x="96" y="18" width="48" height="16" rx="2.5" fill="#2563eb"/>
           <text x="120" y="29" font-size="9.2" font-weight="bold" fill="#fff" text-anchor="middle">款B 工作證</text>
           <text x="120" y="56" font-size="9" fill="#1e40af" text-anchor="middle">固定圖面</text>
           <text x="120" y="79" font-size="8.8" font-weight="bold" fill="#2563eb" text-anchor="middle">× N張</text>
+
           <rect x="164" y="8" width="62" height="84" rx="5" fill="#fff7ed" stroke="#ea580c" stroke-width="1.8"/>
           <rect x="171" y="18" width="48" height="16" rx="2.5" fill="#ea580c"/>
           <text x="195" y="29" font-size="9.2" font-weight="bold" fill="#fff" text-anchor="middle">款C 媒體證</text>
@@ -958,8 +975,10 @@
           <text x="55" y="46.5" font-size="9.5" font-weight="bold" fill="#dc2626" text-anchor="middle">王小明 / 001</text>
           <rect x="42" y="58" width="26" height="26" rx="2.5" fill="#fff" stroke="#dc2626" stroke-width="1.4" stroke-dasharray="2.5 1.8"/>
           <text x="55" y="74.5" font-size="9" font-weight="bold" fill="#dc2626" text-anchor="middle">QR</text>
+
           <path d="M103 50 L127 50" stroke="#2563eb" stroke-width="2.5" marker-end="url(#arrow-blue)"/>
           <defs><marker id="arrow-blue" markerWidth="7" markerHeight="7" refX="4.5" refY="3.5" orient="auto"><path d="M0,0 L7,3.5 L0,7 Z" fill="#2563eb"/></marker></defs>
+
           <rect x="134" y="14" width="90" height="72" rx="5" fill="#ecfdf5" stroke="#059669" stroke-width="1.6"/>
           <rect x="134" y="14" width="90" height="17" rx="4" fill="#059669"/>
           <text x="179" y="26" font-size="9" font-weight="bold" fill="#fff" text-anchor="middle">Excel 名冊連動</text>
@@ -1054,7 +1073,9 @@
     setSelectState(selSurface, document.getElementById("lbl-surface-title"), false, "表面處理（霧膜 / 亮面）：", "表面處理（必選・霧膜 / 亮面）*：");
 
     const selCorner = document.getElementById("sel-corner");
-    selCorner.value = "四邊導圓角"; selCorner.disabled = true; selCorner.classList.add("locked-select");
+    selCorner.value = "四邊導圓角";
+    selCorner.disabled = true;
+    selCorner.classList.add("locked-select");
     document.getElementById("lbl-corner-title").innerText = "🔒 邊角處理（依材質自動鎖定）：";
 
     const selHole = document.getElementById("sel-hole");
@@ -1526,7 +1547,7 @@
       document.getElementById("lbl-grand-title").innerText = "預估未稅金額區間（僅供預算參考）";
       document.getElementById("val-grand").innerText = `NT$ ${estMin.toLocaleString()} ~ ${estMax.toLocaleString()}`;
       document.getElementById("val-avg-unit").innerText = "確認檔案與細節後，將另行寄發正式報價單";
-      btnSend.disabled = false; btnSend.innerText = "📩 送出估價單（預覽模式模擬送出）";
+      btnSend.disabled = false; btnSend.innerText = USE_MOCK_DATA ? "📩 送出估價單（預覽模式模擬送出）" : "📩 送出估價單（專人確認後正式報價）";
       btnCopy.disabled = false; btnCopy.innerText = "📋 複製估價明細貼至 LINE";
     }
 
