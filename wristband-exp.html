@@ -1,0 +1,946 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>無紡布手環 · 3 色配對體驗區（最終定稿）</title>
+  <style>
+    :root {
+      --navy: #0b1324;
+      --card: #ffffff;
+      --line: #cbd5e1;
+      --muted: #64748b;
+      --teal: #0f766e;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans TC", sans-serif;
+      background: #f1f5f9;
+      color: #0f172a;
+    }
+    .wrap {
+      max-width: 1360px;
+      margin: 16px auto;
+      padding: 0 14px 40px;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 330px;
+      gap: 14px;
+      align-items: start;
+    }
+    @media (max-width: 1140px) { .wrap { grid-template-columns: 1fr; } }
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      overflow: hidden;
+      min-width: 0;
+    }
+    .bar-head {
+      background: var(--navy);
+      color: #fff;
+      padding: 11px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+    .title { display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: 14px; }
+    .dot-live { width: 9px; height: 9px; border-radius: 50%; background: #10b981; }
+    .pill {
+      background: #134e4a;
+      color: #99f6e4;
+      border: 1px solid #2dd4bf55;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 2px 10px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+    .body { padding: 14px 16px; min-width: 0; }
+
+    .text-row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+    .text-row label { font-size: 13px; font-weight: 700; color: #334155; }
+    .text-row input[type="text"] {
+      flex: 1;
+      min-width: 180px;
+      padding: 8px 12px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      font-size: 14px;
+    }
+    .seg { display: inline-flex; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; flex: 0 0 auto; }
+    .seg button {
+      border: 0;
+      background: #fff;
+      padding: 7px 12px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .seg button.active { background: var(--navy); color: #fff; }
+
+    .compare-list { display: flex; flex-direction: column; gap: 12px; }
+    .band-sheet {
+      background: #e2e8f0;
+      border: 1px solid #cbd5e1;
+      border-radius: 12px;
+      padding: 12px 14px;
+      cursor: pointer;
+      transition: border-color 0.15s, box-shadow 0.15s;
+      overflow: hidden;
+    }
+    .band-sheet.selected {
+      border-color: var(--teal);
+      box-shadow: 0 0 0 2px rgba(15, 118, 110, 0.2);
+    }
+    .band-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      color: #334155;
+      font-weight: 700;
+      margin-bottom: 8px;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .slot-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 2px 9px;
+      border-radius: 999px;
+      background: #fff;
+      border: 1px solid #cbd5e1;
+    }
+    .slot-tag .dot { width: 10px; height: 10px; border-radius: 50%; border: 1px solid rgba(0,0,0,0.2); }
+
+    .diecut-strip {
+      display: grid;
+      grid-template-columns: 15.5% 84.5%;
+      width: 100%;
+      height: 78px;
+      border-radius: 4px;
+      overflow: hidden;
+      border: 1px solid #cbd5e1;
+      background: #ffffff;
+    }
+    .diecut-left {
+      position: relative;
+      background: #ffffff;
+      border-right: 1.5px solid #0f172a;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      height: 100%;
+      overflow: hidden;
+    }
+    .wave-diecut {
+      width: 88%;
+      height: 86%;
+      fill: none;
+      stroke: #94a3b8;
+      stroke-width: 2.2;
+      stroke-linecap: round;
+    }
+    .wave-diecut .center-cut { stroke: #cbd5e1; stroke-width: 1.8; }
+
+    .diecut-body {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      padding: 0 16px;
+      display: flex;
+      align-items: center;
+      overflow: hidden;
+      transition: background 0.15s, color 0.15s;
+    }
+    .band-var-pack {
+      position: relative;
+      z-index: 2;
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      flex-shrink: 0;
+      height: 44px;
+    }
+    .band-qr {
+      width: 44px;
+      height: 44px;
+      background: #ffffff;
+      padding: 3px;
+      border-radius: 2px;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1px;
+      overflow: hidden;
+    }
+    .band-qr i { display: block; background: #0f172a; }
+    .band-qr i.off { background: transparent; }
+    .band-serial {
+      font-size: clamp(18px, 2vw, 28px);
+      font-weight: 500;
+      letter-spacing: 0.04em;
+      line-height: 1;
+      white-space: nowrap;
+    }
+    .zone-main {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      width: max-content;
+      max-width: calc(100% - 32px);
+      text-align: center;
+      font-size: clamp(16px, 2.05vw, 26px);
+      font-weight: 900;
+      line-height: 1.15;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    .actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
+    .btn {
+      border: 1px solid var(--line);
+      background: #fff;
+      color: #0f172a;
+      border-radius: 8px;
+      padding: 8px 14px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+    }
+    .btn.primary { background: var(--teal); color: #fff; border-color: var(--teal); }
+
+    .slot-tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+    .slot-tab {
+      border: 1px solid var(--line);
+      background: #f8fafc;
+      color: #334155;
+      border-radius: 8px;
+      padding: 7px 6px;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+    }
+    .slot-tab.active { background: var(--navy); color: #fff; border-color: var(--navy); }
+    .slot-tab .dot { width: 9px; height: 9px; border-radius: 50%; border: 1px solid rgba(255,255,255,0.5); }
+
+    .palette-head { display: flex; justify-content: space-between; align-items: center; gap: 6px; margin-bottom: 8px; flex-wrap: wrap; }
+    .palette-badge {
+      background: #b91c1c;
+      color: #fff;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+    }
+    .swatches { display: grid; grid-template-columns: repeat(9, 1fr); gap: 4px; margin-bottom: 10px; }
+    .swatch {
+      width: 100%;
+      aspect-ratio: 1;
+      max-width: 28px;
+      justify-self: center;
+      border-radius: 50%;
+      border: 1.5px solid rgba(15, 23, 42, 0.16);
+      cursor: pointer;
+      padding: 0;
+    }
+    .swatch.active { outline: 2.5px solid var(--teal); outline-offset: 2px; }
+    .info-box {
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 8px 10px;
+      font-size: 10.5px;
+      letter-spacing: -0.2px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      margin-bottom: 10px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .chip { width: 11px; height: 11px; border-radius: 50%; border: 1px solid rgba(0,0,0,0.2); flex: none; }
+
+    .var-box {
+      border: 1px solid #99f6e4;
+      background: #f0fdfa;
+      border-radius: 12px;
+      padding: 10px 12px;
+      margin-bottom: 10px;
+    }
+    .var-head { font-size: 12px; font-weight: 800; color: var(--teal); margin-bottom: 8px; }
+    .var-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 6px; font-size: 11px; }
+    .var-grid label { display: flex; flex-direction: column; gap: 3px; font-weight: 700; color: #334155; min-width: 0; }
+    .var-grid input, .var-grid select { width: 100%; padding: 5px 7px; border: 1px solid var(--line); border-radius: 7px; background: #fff; font-size: 12px; }
+    .var-grid input:disabled { background: #e2e8f0; color: #64748b; }
+    .sample-row {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      flex-wrap: nowrap;
+      overflow-x: auto;
+      margin-top: 8px;
+      font-size: 11px;
+      font-weight: 700;
+      color: #334155;
+    }
+    .sample-btn {
+      flex: 0 0 auto;
+      border: 1px solid #5eead4;
+      background: #fff;
+      color: #0f766e;
+      border-radius: 6px;
+      padding: 4px 7px;
+      font-size: 11px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .sample-btn.active { background: var(--teal); color: #fff; border-color: var(--teal); }
+    .note-btn {
+      width: 100%;
+      border: 1px solid #5eead4;
+      background: #f0fdfa;
+      color: #0f766e;
+      border-radius: 10px;
+      padding: 9px;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .copy-feedback {
+      margin-top: 6px;
+      font-size: 11px;
+      color: var(--teal);
+      font-weight: 700;
+      min-height: 16px;
+      text-align: center;
+    }
+
+    #wmModal {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(11, 19, 36, 0.58);
+      z-index: 9999;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .wm-card {
+      background: #fff;
+      border-radius: 14px;
+      max-width: 460px;
+      width: 100%;
+      padding: 20px;
+      border: 1px solid #cbd5e1;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.25);
+    }
+    .wm-title { font-size: 16px; font-weight: 900; color: #0b1324; margin-bottom: 8px; }
+    .wm-desc { font-size: 13px; line-height: 1.65; color: #334155; margin: 0 0 14px; }
+    .wm-desc a { color: var(--teal); font-weight: 700; text-decoration: none; }
+    .wm-actions { display: flex; gap: 8px; justify-content: flex-end; flex-wrap: wrap; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <section class="panel">
+      <div class="bar-head">
+        <div class="title"><span class="dot-live"></span>250×19mm 3 色配對對比區</div>
+        <span class="pill">波浪破壞刀 · 3 條同步</span>
+      </div>
+      <div class="body">
+        <div class="text-row">
+          <label for="simText">模擬文字</label>
+          <input id="simText" type="text" value="2027 夢想何不 LOVE" />
+          <div class="seg">
+            <button type="button" id="fgWhite" class="active">白字</button>
+            <button type="button" id="fgBlack">黑字</button>
+          </div>
+        </div>
+
+        <div class="compare-list" id="compareList"></div>
+
+        <div class="actions">
+          <button type="button" class="btn" id="sameColorBtn">一鍵同色(同第一條)</button>
+          <button type="button" class="btn" id="autoComboBtn">一鍵換3色(隨機配色)</button>
+          <button type="button" class="btn primary" id="downloadImgBtn">下載圖片</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="body">
+        <div class="slot-tabs" id="slotTabs">
+          <button type="button" class="slot-tab active" data-slot="0"><span class="dot"></span>第 1 條</button>
+          <button type="button" class="slot-tab" data-slot="1"><span class="dot"></span>第 2 條</button>
+          <button type="button" class="slot-tab" data-slot="2"><span class="dot"></span>第 3 條</button>
+        </div>
+
+        <div class="palette-head">
+          <strong style="font-size:14px;">標準色票 (C01~C36)</strong>
+          <span class="palette-badge" id="activeBadge">C11 天藍工藝</span>
+        </div>
+        <div class="swatches" id="swatchGrid"></div>
+        <div class="info-box" id="infoBox"></div>
+
+        <div class="var-box">
+          <div class="var-head">我的強項 · 手環變數套印</div>
+          <div class="var-grid">
+            <label>
+              變數類型
+              <select id="varType">
+                <option value="standard" selected>標準（無任何變動）</option>
+                <option value="serial">流水號 / 票號</option>
+                <option value="group">組別 / 區域名稱</option>
+                <option value="qr">QR Code ＋ 序號</option>
+              </select>
+            </label>
+            <label>
+              前綴 / 範例值
+              <input id="varPrefix" type="text" value="VIP-0001" disabled />
+            </label>
+          </div>
+          <div class="sample-row">
+            <span>1~5張：</span>
+            <button type="button" class="sample-btn active" data-idx="1">1</button>
+            <button type="button" class="sample-btn" data-idx="2">2</button>
+            <button type="button" class="sample-btn" data-idx="3">3</button>
+            <button type="button" class="sample-btn" data-idx="4">4</button>
+            <button type="button" class="sample-btn" data-idx="5">5</button>
+          </div>
+        </div>
+
+        <button type="button" class="note-btn" id="copyNoteBtn">+ 一鍵帶入備註 / 複製 3 色規格</button>
+        <div class="copy-feedback" id="copyFeedback" aria-live="polite"></div>
+      </div>
+    </section>
+  </div>
+
+  <!-- 下載前警示彈窗（不強制填個資） -->
+  <div id="wmModal" role="dialog" aria-modal="true" aria-labelledby="wmTitle">
+    <div class="wm-card">
+      <div class="wm-title" id="wmTitle">下載前提醒（打樣模擬圖）</div>
+      <p class="wm-desc">
+        匯出圖片將附上<strong>模擬打樣浮水印</strong>，僅供 3 色配對參考，非最終印刷定稿。<br>
+        若需要<strong>詳細報價</strong>、<strong>確認實際印製色差</strong>，或<strong>客戶已有圖檔需評估</strong>，歡迎直接聯繫：<br>
+        <strong>電話：</strong><a href="tel:0929361899">0929-361-899</a> ｜ <strong>Email：</strong><a href="mailto:tw.myid@gmail.com">tw.myid@gmail.com</a>
+      </p>
+      <div class="wm-actions">
+        <button type="button" class="btn" id="wmCancelBtn">取消</button>
+        <a class="btn" id="wmContactLink" href="mailto:tw.myid@gmail.com?subject=%E6%89%8B%E7%92%B0%E5%A0%B1%E5%83%B9%E8%88%87%E5%9C%96%E6%AA%A2%E8%A9%A2%E8%A9%A2">寄信報價 / 傳圖</a>
+        <button type="button" class="btn primary" id="wmConfirmBtn">仍要下載圖片</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const BRAND_WATERMARK = {
+      diagonalText: "模擬打樣 · 僅供配色參考",
+      bannerText: "詳細報價 / 已有圖檔評估請聯繫：電話 0929-361-899 ｜ Email：tw.myid@gmail.com"
+    };
+
+    const COLORS = [
+      { code: "C01", name: "深海藏青", pantone: "Pantone 2767C", cmyk: "C100 M85 Y30 K45", hex: "#1e296b" },
+      { code: "C02", name: "經典正紅", pantone: "Pantone 186C", cmyk: "C0 M100 Y80 K5", hex: "#b91c1c" },
+      { code: "C03", name: "湖水墨綠", pantone: "Pantone 3285C", cmyk: "C90 M20 Y55 K25", hex: "#0f766e" },
+      { code: "C04", name: "琥珀芥黃", pantone: "Pantone 1245C", cmyk: "C15 M35 Y100 K10", hex: "#ca8a04" },
+      { code: "C05", name: "曜石霧黑", pantone: "Pantone Black 6C", cmyk: "C60 M40 Y40 K95", hex: "#18181b" },
+      { code: "C06", name: "鈷藍亮色", pantone: "Pantone 2728C", cmyk: "C90 M65 Y0 K0", hex: "#3b5bdb" },
+      { code: "C07", name: "活力橘紅", pantone: "Pantone 1655C", cmyk: "C0 M75 Y100 K0", hex: "#ea580c" },
+      { code: "C08", name: "森林深綠", pantone: "Pantone 349C", cmyk: "C90 M25 Y80 K45", hex: "#14532d" },
+      { code: "C09", name: "皇家紫羅", pantone: "Pantone 2685C", cmyk: "C80 M100 Y0 K10", hex: "#6b21a8" },
+      { code: "C10", name: "莓果桃紅", pantone: "Pantone 214C", cmyk: "C10 M100 Y35 K5", hex: "#be185d" },
+      { code: "C11", name: "天藍工藝", pantone: "Pantone 2925C", cmyk: "C85 M25 Y0 K0", hex: "#0ea5e9" },
+      { code: "C12", name: "鋼鐵灰藍", pantone: "Pantone 7545C", cmyk: "C55 M35 Y25 K35", hex: "#475569" },
+      { code: "C13", name: "可可棕褐", pantone: "Pantone 4975C", cmyk: "C35 M85 Y100 K55", hex: "#6b2d12" },
+      { code: "C14", name: "橄欖草綠", pantone: "Pantone 5763C", cmyk: "C55 M15 Y100 K25", hex: "#4d7c0f" },
+      { code: "C15", name: "午夜墨藍", pantone: "Pantone 533C", cmyk: "C95 M75 Y40 K70", hex: "#0f172a" },
+      { code: "C16", name: "純白留白", pantone: "Pantone White", cmyk: "C0 M0 Y0 K0", hex: "#f8fafc" },
+      { code: "C17", name: "銀灰霧面", pantone: "Pantone Cool Gray 6", cmyk: "C25 M15 Y15 K15", hex: "#94a3b8" },
+      { code: "C18", name: "電光紫彩", pantone: "Pantone 2597C", cmyk: "C65 M95 Y0 K0", hex: "#9333ea" },
+      { code: "C19", name: "晴空水藍", pantone: "Pantone 298C", cmyk: "C70 M5 Y0 K0", hex: "#38bdf8" },
+      { code: "C20", name: "翡翠薄荷", pantone: "Pantone 339C", cmyk: "C85 M0 Y55 K0", hex: "#10b981" },
+      { code: "C21", name: "暖陽金黃", pantone: "Pantone 1235C", cmyk: "C5 M30 Y95 K0", hex: "#eab308" },
+      { code: "C22", name: "珊瑚粉橘", pantone: "Pantone 177C", cmyk: "C0 M65 Y45 K0", hex: "#fb7185" },
+      { code: "C23", name: "櫻花粉紅", pantone: "Pantone 232C", cmyk: "C0 M75 Y10 K0", hex: "#f472b6" },
+      { code: "C24", name: "酒紅勃根", pantone: "Pantone 209C", cmyk: "C25 M95 Y55 K45", hex: "#881337" },
+      { code: "C25", name: "陶土磚紅", pantone: "Pantone 7585C", cmyk: "C20 M80 Y95 K20", hex: "#b45309" },
+      { code: "C26", name: "軍綠苔蘚", pantone: "Pantone 5757C", cmyk: "C55 M35 Y95 K55", hex: "#3f6212" },
+      { code: "C27", name: "深青石油", pantone: "Pantone 5473C", cmyk: "C90 M45 Y35 K60", hex: "#164e63" },
+      { code: "C28", name: "奶油米白", pantone: "Pantone 7499C", cmyk: "C5 M5 Y25 K0", hex: "#fef9c3" },
+      { code: "C29", name: "冰川淺灰", pantone: "Pantone 656C", cmyk: "C20 M10 Y5 K5", hex: "#cbd5e1" },
+      { code: "C30", name: "炭筆深灰", pantone: "Pantone 432C", cmyk: "C65 M45 Y35 K70", hex: "#334155" },
+      { code: "C31", name: "薰衣草紫", pantone: "Pantone 2645C", cmyk: "C35 M55 Y0 K0", hex: "#c084fc" },
+      { code: "C32", name: "青瓷藍綠", pantone: "Pantone 3125C", cmyk: "C85 M10 Y20 K0", hex: "#06b6d4" },
+      { code: "C33", name: "草坪翠綠", pantone: "Pantone 354C", cmyk: "C80 M0 Y90 K0", hex: "#22c55e" },
+      { code: "C34", name: "蜜桃杏色", pantone: "Pantone 7507C", cmyk: "C5 M35 Y55 K0", hex: "#fdba74" },
+      { code: "C35", name: "深焙咖啡", pantone: "Pantone 476C", cmyk: "C45 M80 Y90 K75", hex: "#451a03" },
+      { code: "C36", name: "古銅棕金", pantone: "Pantone 874C", cmyk: "C35 M55 Y95 K35", hex: "#a16207" }
+    ];
+
+    const SLOT_LABELS = ["第 1 條 · 主色", "第 2 條 · 副色", "第 3 條 · VIP/分區"];
+    const STORAGE_KEY = "wristband_exp_single";
+
+    let slotColors = [COLORS[10], COLORS[2], COLORS[21]];
+    let activeSlot = 0;
+    let textColor = "#ffffff";
+    let sampleIndex = 1;
+
+    function syncVarInputState() {
+      const varType = document.getElementById("varType").value;
+      document.getElementById("varPrefix").disabled = varType === "standard";
+    }
+
+    function formatSampleValue(raw, idx) {
+      const type = document.getElementById("varType").value;
+      if (type === "standard") return "標準（無任何變動）";
+      const base = (raw || "VIP-0001").trim();
+      if (type === "group") return `${base} · 第${idx}組`;
+      const m = base.match(/^(.*?)(\d+)$/);
+      if (m) {
+        const next = String(Number(m[2]) + (idx - 1)).padStart(m[2].length, "0");
+        return `${m[1]}${next}`;
+      }
+      return `${base}-${idx}`;
+    }
+
+    function qrCells(seed) {
+      const pat = [1,0,1, 1,1,0, 0,1,1];
+      return pat.map((v, i) => `<i class="${((i + seed) % 4 === 0 ? 0 : v) ? "" : "off"}"></i>`).join("");
+    }
+
+    function renderStrips() {
+      const list = document.getElementById("compareList");
+      const txt = (document.getElementById("simText").value || "").trim() || "活動名稱";
+      const varType = document.getElementById("varType").value;
+      const isStandard = varType === "standard";
+      const showVarPack = !isStandard;
+      const varVal = formatSampleValue(document.getElementById("varPrefix").value, sampleIndex);
+      const shortNum = String(sampleIndex).padStart(3, "0");
+
+      list.innerHTML = slotColors.map((col, idx) => {
+        const isLight = col.code === "C16" || col.code === "C28";
+        const fg = isLight ? "#0f172a" : textColor;
+        const showQr = showVarPack && varType === "qr";
+        const varPackHtml = !showVarPack ? "" : `
+          <div class="band-var-pack">
+            ${showQr ? `<span class="band-qr">${qrCells(sampleIndex + idx)}</span>` : ""}
+            <span class="band-serial">${varType === "group" ? `G${sampleIndex}` : shortNum}</span>
+          </div>
+        `;
+        const metaRight = isStandard ? "標準（無任何變動）" : `抽看第 ${sampleIndex}/5 張 · ${varVal}`;
+
+        return `
+          <div class="band-sheet ${idx === activeSlot ? "selected" : ""}" data-slot="${idx}">
+            <div class="band-meta">
+              <span class="slot-tag"><span class="dot" style="background:${col.hex}"></span>${SLOT_LABELS[idx]} · ${col.code} ${col.name}</span>
+              <span>${metaRight}</span>
+            </div>
+            <div class="diecut-strip">
+              <div class="diecut-left">
+                <svg class="wave-diecut" viewBox="0 0 110 96" preserveAspectRatio="none" aria-hidden="true">
+                  <path d="M12 14 Q24 4 36 14 T60 14 T84 14 T102 14" />
+                  <path d="M12 31 Q24 21 36 31 T60 31 T84 31 T102 31" />
+                  <path d="M12 48 Q24 38 36 48 T60 48 T84 48 T102 48" />
+                  <path d="M12 65 Q24 55 36 65 T60 65 T84 65 T102 65" />
+                  <path d="M12 82 Q24 72 36 82 T60 82 T84 82 T102 82" />
+                  <line x1="56" y1="8" x2="56" y2="88" class="center-cut" />
+                </svg>
+              </div>
+              <div class="diecut-body" style="background:${col.hex};color:${fg}">
+                ${varPackHtml}
+                <div class="zone-main">${txt}</div>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      list.querySelectorAll(".band-sheet").forEach(el => {
+        el.onclick = () => { activeSlot = Number(el.dataset.slot); syncAll(); };
+      });
+    }
+
+    function renderPalette() {
+      const col = slotColors[activeSlot];
+      const grid = document.getElementById("swatchGrid");
+      grid.innerHTML = "";
+      COLORS.forEach(c => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "swatch" + (c.code === col.code ? " active" : "");
+        btn.style.background = c.hex;
+        btn.title = `${c.code} ${c.name} (${c.pantone})`;
+        btn.onclick = () => { slotColors[activeSlot] = c; syncAll(); };
+        grid.appendChild(btn);
+      });
+    }
+
+    function persistDraft() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          ratioLayout: "15.5/84.5_wave_diecut_3slot_center",
+          activeSlot,
+          slots: slotColors,
+          text: document.getElementById("simText").value,
+          textColor,
+          watermark: BRAND_WATERMARK,
+          variable: {
+            type: document.getElementById("varType").value,
+            prefix: document.getElementById("varPrefix").value,
+            sampleIndex,
+            sampleMax: 5
+          }
+        }));
+      } catch (_) {}
+    }
+
+    function loadDraft() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return;
+        const data = JSON.parse(raw);
+        if (Array.isArray(data.slots) && data.slots.length === 3) {
+          const valid = data.slots.map(s => COLORS.find(c => c.code === s?.code)).filter(Boolean);
+          if (valid.length === 3) slotColors = valid;
+        }
+        if (typeof data.activeSlot === "number" && data.activeSlot >= 0 && data.activeSlot <= 2) {
+          activeSlot = data.activeSlot;
+        }
+        if (typeof data.text === "string") {
+          document.getElementById("simText").value = data.text;
+        }
+        if (data.textColor === "#0f172a" || data.textColor === "#ffffff") {
+          textColor = data.textColor;
+        }
+        if (data.variable) {
+          const vType = data.variable.type;
+          if (["standard", "serial", "group", "qr"].includes(vType)) {
+            document.getElementById("varType").value = vType;
+          }
+          if (typeof data.variable.prefix === "string") {
+            document.getElementById("varPrefix").value = data.variable.prefix;
+          }
+          if (typeof data.variable.sampleIndex === "number" && data.variable.sampleIndex >= 1 && data.variable.sampleIndex <= 5) {
+            sampleIndex = data.variable.sampleIndex;
+          }
+        }
+      } catch (_) {}
+    }
+
+    function syncAll() {
+      syncVarInputState();
+      const col = slotColors[activeSlot];
+      document.querySelectorAll("#slotTabs .slot-tab").forEach((btn, i) => {
+        btn.classList.toggle("active", i === activeSlot);
+        btn.querySelector(".dot").style.background = slotColors[i].hex;
+      });
+
+      document.getElementById("fgWhite").classList.toggle("active", textColor === "#ffffff");
+      document.getElementById("fgBlack").classList.toggle("active", textColor === "#0f172a");
+
+      document.querySelectorAll(".sample-btn").forEach(btn => {
+        btn.classList.toggle("active", Number(btn.dataset.idx) === sampleIndex);
+      });
+
+      const badge = document.getElementById("activeBadge");
+      badge.style.background = col.hex;
+      badge.style.color = (col.code === "C16" || col.code === "C28") ? "#0f172a" : "#fff";
+      badge.textContent = `${col.code} ${col.name}`;
+
+      document.getElementById("infoBox").innerHTML =
+        `<span class="chip" style="background:${col.hex}"></span>` +
+        `${col.code} ${col.name} | ${col.pantone} | ${col.cmyk}`;
+
+      renderPalette();
+      renderStrips();
+      persistDraft();
+    }
+
+    function drawWaveDiecut(ctx, x, y, w, h) {
+      ctx.save();
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(x, y, w, h);
+
+      ctx.strokeStyle = "#94a3b8";
+      ctx.lineWidth = 3;
+      ctx.lineCap = "round";
+
+      const rows = 5;
+      for (let r = 0; r < rows; r++) {
+        const baseY = y + h * ((r + 0.8) / (rows + 0.6));
+        const amp = h * 0.055;
+        ctx.beginPath();
+        for (let px = x + 10; px <= x + w - 10; px += 6) {
+          const t = (px - (x + 10)) / Math.max(1, w - 20);
+          const py = baseY + Math.sin(t * Math.PI * 6) * amp;
+          if (px === x + 10) ctx.moveTo(px, py);
+          else ctx.lineTo(px, py);
+        }
+        ctx.stroke();
+      }
+
+      ctx.strokeStyle = "#cbd5e1";
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.moveTo(x + w * 0.5, y + 10);
+      ctx.lineTo(x + w * 0.5, y + h - 10);
+      ctx.stroke();
+
+      ctx.strokeStyle = "#0f172a";
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.moveTo(x + w, y);
+      ctx.lineTo(x + w, y + h);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    function drawQrMock(ctx, x, y, size, seed) {
+      ctx.save();
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(x, y, size, size);
+      const pat = [1, 0, 1, 1, 1, 0, 0, 1, 1];
+      const pad = Math.max(4, Math.round(size * 0.08));
+      const cell = (size - pad * 2) / 3;
+      ctx.fillStyle = "#0f172a";
+      pat.forEach((v, i) => {
+        const on = (i + seed) % 4 === 0 ? 0 : v;
+        if (!on) return;
+        const r = Math.floor(i / 3);
+        const c = i % 3;
+        ctx.fillRect(x + pad + c * cell, y + pad + r * cell, cell - 1, cell - 1);
+      });
+      ctx.restore();
+    }
+
+    function drawWatermarkOverlay(ctx, W, H, bannerH = 54) {
+      const drawPass = (color, alpha, fontSize, stepX, stepY, offsetX = 0, offsetY = 0) => {
+        ctx.save();
+        ctx.globalAlpha = alpha;
+        ctx.fillStyle = color;
+        ctx.font = `800 ${fontSize}px 'Noto Sans TC', sans-serif`;
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.translate(W / 2, bannerH + (H - bannerH) / 2);
+        ctx.rotate((-22 * Math.PI) / 180);
+
+        for (let y = -H + offsetY; y <= H; y += stepY) {
+          for (let x = -W + offsetX; x <= W; x += stepX) {
+            ctx.fillText(BRAND_WATERMARK.diagonalText, x, y);
+          }
+        }
+        ctx.restore();
+      };
+
+      drawPass("#0f172a", 0.08, 28, 480, 175, 0, 0);
+      drawPass("#ffffff", 0.13, 28, 480, 175, 240, 88);
+
+      ctx.save();
+      ctx.fillStyle = "#0b1324";
+      ctx.fillRect(0, 0, W, bannerH);
+      ctx.strokeStyle = "rgba(153, 246, 228, 0.25)";
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(0, bannerH - 0.5);
+      ctx.lineTo(W, bannerH - 0.5);
+      ctx.stroke();
+
+      ctx.fillStyle = "#99f6e4";
+      ctx.font = "700 20px 'Noto Sans TC', sans-serif";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText(BRAND_WATERMARK.bannerText, W / 2, bannerH / 2, W - 48);
+      ctx.restore();
+    }
+
+    function exportComparePng() {
+      const canvas = document.createElement("canvas");
+      const W = 1600;
+      const stripH = 150;
+      const gap = 28;
+      const pad = 36;
+      const bannerH = 54;
+      const H = bannerH + pad * 2 + slotColors.length * stripH + (slotColors.length - 1) * gap;
+      canvas.width = W;
+      canvas.height = H;
+
+      const ctx = canvas.getContext("2d");
+      ctx.fillStyle = "#f1f5f9";
+      ctx.fillRect(0, 0, W, H);
+
+      const txt = (document.getElementById("simText")?.value || "2027 夢想何不 LOVE").trim() || "活動名稱";
+      const varType = document.getElementById("varType")?.value || "standard";
+      const showVarPack = varType !== "standard";
+      const shortNum = String(sampleIndex).padStart(3, "0");
+
+      slotColors.forEach((col, idx) => {
+        const y = bannerH + pad + idx * (stripH + gap);
+        const innerW = W - pad * 2;
+        const leftW = innerW * 0.155;
+        const bodyX = pad + leftW;
+        const bodyW = innerW - leftW;
+
+        ctx.strokeStyle = "#cbd5e1";
+        ctx.lineWidth = 2;
+        ctx.strokeRect(pad, y, innerW, stripH);
+
+        drawWaveDiecut(ctx, pad, y, leftW, stripH);
+
+        ctx.fillStyle = col.hex;
+        ctx.fillRect(bodyX, y, bodyW, stripH);
+
+        const isLight = col.code === "C16" || col.code === "C28";
+        const fg = isLight ? "#0f172a" : textColor;
+        ctx.fillStyle = fg;
+
+        if (showVarPack) {
+          let curX = bodyX + 24;
+          if (varType === "qr") {
+            const qrSize = 76;
+            drawQrMock(ctx, curX, y + (stripH - qrSize) / 2, qrSize, sampleIndex + idx);
+            curX += qrSize + 18;
+          }
+          ctx.font = "600 44px 'Noto Sans TC', sans-serif";
+          ctx.textAlign = "left";
+          ctx.textBaseline = "middle";
+          const serialLabel = varType === "group" ? `G${sampleIndex}` : shortNum;
+          ctx.fillText(serialLabel, curX, y + stripH / 2);
+        }
+
+        ctx.font = "900 48px 'Noto Sans TC', sans-serif";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText(txt, bodyX + bodyW / 2, y + stripH / 2, bodyW - 48);
+      });
+
+      drawWatermarkOverlay(ctx, W, H, bannerH);
+
+      const url = canvas.toDataURL("image/png");
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `wristband-3color-sample-${Date.now()}.png`;
+      a.click();
+    }
+
+    document.querySelectorAll("#slotTabs .slot-tab").forEach(btn => {
+      btn.onclick = () => { activeSlot = Number(btn.dataset.slot); syncAll(); };
+    });
+
+    document.querySelectorAll(".sample-btn").forEach(btn => {
+      btn.onclick = () => {
+        sampleIndex = Number(btn.dataset.idx);
+        syncAll();
+      };
+    });
+
+    ["simText", "varType", "varPrefix"].forEach(id => {
+      document.getElementById(id).addEventListener("input", syncAll);
+      document.getElementById(id).addEventListener("change", syncAll);
+    });
+
+    document.getElementById("fgWhite").onclick = () => {
+      textColor = "#ffffff"; syncAll();
+    };
+    document.getElementById("fgBlack").onclick = () => {
+      textColor = "#0f172a"; syncAll();
+    };
+
+    document.getElementById("sameColorBtn").onclick = () => {
+      const baseColor = slotColors[0];
+      slotColors = [baseColor, baseColor, baseColor];
+      syncAll();
+    };
+
+    document.getElementById("autoComboBtn").onclick = () => {
+      const prevKey = slotColors.map(c => c.code).join(",");
+      let next = [];
+      for (let attempt = 0; attempt < 12; attempt++) {
+        const pool = [...COLORS];
+        const picked = [];
+        for (let i = 0; i < 3; i++) {
+          const idx = Math.floor(Math.random() * pool.length);
+          picked.push(pool.splice(idx, 1)[0]);
+        }
+        if (picked.map(c => c.code).join(",") !== prevKey) {
+          next = picked;
+          break;
+        }
+      }
+      if (next.length === 3) {
+        slotColors = next;
+        syncAll();
+      }
+    };
+
+    const wmModal = document.getElementById("wmModal");
+    function closeWmModal() { wmModal.style.display = "none"; }
+
+    document.getElementById("downloadImgBtn").onclick = () => {
+      wmModal.style.display = "flex";
+    };
+    document.getElementById("wmCancelBtn").onclick = closeWmModal;
+    wmModal.addEventListener("click", (e) => {
+      if (e.target === wmModal) closeWmModal();
+    });
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && wmModal.style.display === "flex") closeWmModal();
+    });
+    document.getElementById("wmConfirmBtn").onclick = () => {
+      persistDraft();
+      closeWmModal();
+      exportComparePng();
+    };
+
+    function specText() {
+      const varType = document.getElementById("varType").value;
+      const vNow = formatSampleValue(document.getElementById("varPrefix").value, sampleIndex);
+      const cols = slotColors.map((c, i) => `第${i + 1}條 ${c.code} ${c.name}`).join(" / ");
+      const varPart = varType === "standard"
+        ? "｜變數：標準（無任何變動）"
+        : `｜變數：${varType}（第 ${sampleIndex}/5 張：${vNow}）`;
+      return `文字：${document.getElementById("simText").value}（${textColor === "#ffffff" ? "白字" : "黑字"}）｜3色配對：${cols}${varPart}`;
+    }
+
+    document.getElementById("copyNoteBtn").onclick = async () => {
+      const s = specText();
+      const fb = document.getElementById("copyFeedback");
+      try {
+        await navigator.clipboard?.writeText(s);
+        fb.textContent = "已複製 3 色規格至剪貼簿";
+      } catch (_) {
+        fb.textContent = "請手動複製規格文字";
+      }
+      setTimeout(() => { fb.textContent = ""; }, 2400);
+    };
+
+    loadDraft();
+    syncAll();
+  </script>
+</body>
+</html>
